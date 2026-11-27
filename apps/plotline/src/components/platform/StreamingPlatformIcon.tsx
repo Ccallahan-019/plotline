@@ -2,14 +2,17 @@
 
 import type { StreamingPlatform, StreamingPlatformLucideIcon } from '@plotline/shared/constants'
 import type { LucideIcon } from 'lucide-react'
+import type { RefObject } from 'react'
 
 import { getStreamingPlatformMeta } from '@plotline/shared/constants'
-import { Clapperboard, Disc, MoreHorizontal, TvMinimal } from 'lucide-react'
+import { Clapperboard, Disc, MoreHorizontal } from 'lucide-react'
 import Image from 'next/image'
+import { useLayoutEffect, useRef } from 'react'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { tmdbLogoUrl } from '@/lib/tmdb/tmdb-image-url'
 import { cn } from '@/lib/utils'
+
+import { platformFallbackMark } from './platform-fallback-mark'
 
 const LUCIDE_ICONS = {
   clapperboard: Clapperboard,
@@ -20,64 +23,121 @@ const LUCIDE_ICONS = {
 export type StreamingPlatformIconProps = {
   className?: string
   logoPath?: null | string
+  onError?: () => void
+  onLoad?: () => void
   platform: StreamingPlatform
 }
 
 export function StreamingPlatformIcon({
   className,
   logoPath,
+  onError,
+  onLoad,
   platform,
 }: StreamingPlatformIconProps) {
-  const meta = getStreamingPlatformMeta(platform)
-  const glyph = <PlatformGlyph logoPath={logoPath} lucideIcon={meta.lucideIcon} />
-
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        delay={200}
-        render={
-          <span
-            aria-label={meta.label}
-            className={cn('flex flex-col items-center gap-2', className)}
-          >
-            {glyph}
-            <span className="text-sm">{meta.label}</span>
-          </span>
-        }
-      />
-      <TooltipContent>{meta.label}</TooltipContent>
-    </Tooltip>
-  )
-}
-
-function PlatformGlyph({
-  logoPath,
-  lucideIcon,
-}: {
-  logoPath?: null | string
-  lucideIcon?: StreamingPlatformLucideIcon
-}) {
-  const sizeClass = 'size-9'
-  const iconSizeClass = 'size-6'
-
   if (logoPath) {
     return (
-      <Image
-        alt=""
-        aria-hidden
-        className={cn(sizeClass, 'rounded-sm object-contain')}
-        height={28}
-        src={tmdbLogoUrl(logoPath)}
-        width={28}
+      <PlatformLogoImage
+        className={className}
+        key={logoPath}
+        logoPath={logoPath}
+        onError={onError}
+        onLoad={onLoad}
       />
     )
   }
 
-  const Icon = lucideIcon ? LUCIDE_ICONS[lucideIcon] : TvMinimal
+  return <PlatformGlyph platform={platform} />
+}
+
+function PlatformGlyph({ platform }: { platform: StreamingPlatform }) {
+  const { lucideIcon } = getStreamingPlatformMeta(platform)
+
+  if (lucideIcon) {
+    const Icon = LUCIDE_ICONS[lucideIcon]
+
+    return <Icon aria-hidden className="size-8" strokeWidth={1.5} />
+  }
 
   return (
-    <div className="rounded-sm bg-muted p-2">
-      <Icon aria-hidden className={iconSizeClass} strokeWidth={1.5} />
-    </div>
+    <span
+      aria-hidden
+      className="absolute inset-0 flex items-center justify-center bg-muted text-sm font-medium"
+    >
+      {platformFallbackMark(platform)}
+    </span>
   )
+}
+
+/**
+ * Logo image that reports ready and broken artwork to the parent.
+ *
+ * The parent owns the one loading placeholder. Eager loading lets a cached file
+ * be decoded before paint, so that placeholder does not flash on a repeat visit.
+ */
+function PlatformLogoImage({
+  className,
+  logoPath,
+  onError,
+  onLoad,
+}: {
+  className?: string
+  logoPath: string
+  onError?: () => void
+  onLoad?: () => void
+}) {
+  const imageRef = useRef<HTMLImageElement>(null)
+
+  useSettleCachedLogo(imageRef, logoPath, onLoad)
+
+  function handleError() {
+    onError?.()
+  }
+
+  function handleLoad() {
+    onLoad?.()
+  }
+
+  return (
+    <Image
+      alt=""
+      aria-hidden
+      className={cn('object-contain rounded-lg p-1', className)}
+      fill
+      loading="eager"
+      onError={handleError}
+      onLoad={handleLoad}
+      ref={imageRef}
+      sizes="64px"
+      src={tmdbLogoUrl(logoPath)}
+    />
+  )
+}
+
+/**
+ * Marks a logo loaded before paint when the browser already decoded it.
+ *
+ * `next/image` calls `onLoad` only after `img.decode()`, which resolves past the
+ * first paint. A cached tile would flash its placeholder unless this check
+ * settles the phase in `useLayoutEffect`.
+ *
+ * @param imageRef - The logo `img` rendered by `next/image`
+ * @param logoPath - Current logo path; the check runs again when it changes
+ * @param onLoad - Called when the image already has pixels. Omitted when the caller does not track load state
+ */
+function useSettleCachedLogo(
+  imageRef: RefObject<HTMLImageElement | null>,
+  logoPath: string,
+  onLoad: (() => void) | undefined,
+): void {
+  const onLoadRef = useRef(onLoad)
+  onLoadRef.current = onLoad
+
+  useLayoutEffect(() => {
+    const image = imageRef.current
+
+    if (image?.complete && image.naturalWidth > 0) {
+      onLoadRef.current?.()
+    }
+  }, [imageRef, logoPath])
 }

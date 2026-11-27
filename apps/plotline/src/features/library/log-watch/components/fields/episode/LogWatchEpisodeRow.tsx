@@ -33,7 +33,7 @@ export function LogWatchEpisodeRow({
         id={selectedId}
         onCheckedChange={handleSelectedChange}
       />
-      <FieldLabel className="min-w-0 truncate font-normal" htmlFor={selectedId}>
+      <FieldLabel className="min-w-0 truncate line-clamp-1 font-normal" htmlFor={selectedId}>
         {label}
       </FieldLabel>
 

@@ -1,24 +1,30 @@
 'use client'
 
+import { type ComponentProps, type ReactNode } from 'react'
+
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/utils'
 
 import { useFieldContext } from '../contexts/form-contexts'
 
 export type ToggleGroupFieldItem<T extends string = string> = {
+  className?: string
   disabled?: boolean
   label: string
   value: T
+  variant?: 'default' | 'outline'
 }
+
+type ToggleGroupBlurEvent = Parameters<NonNullable<ComponentProps<typeof ToggleGroup>['onBlur']>>[0]
 
 type ToggleGroupFieldProps<T extends string> = {
   allowDeselect?: boolean
   itemClassName?: string
   items: ReadonlyArray<ToggleGroupFieldItem<T>>
   onValueChange?: (value: T | undefined) => void
-  renderItem?: (item: ToggleGroupFieldItem<T>) => React.ReactNode
+  renderItem?: (item: ToggleGroupFieldItem<T>) => ReactNode
 } & Omit<
-  React.ComponentProps<typeof ToggleGroup>,
+  ComponentProps<typeof ToggleGroup>,
   'children' | 'defaultValue' | 'onValueChange' | 'value'
 >
 
@@ -33,7 +39,13 @@ export function ToggleGroupField<T extends string>({
   ...props
 }: ToggleGroupFieldProps<T>) {
   const field = useFieldContext<T | undefined>()
-  const handleValueChange = (values: string[]) => {
+
+  function handleBlur(event: ToggleGroupBlurEvent) {
+    field.handleBlur()
+    onBlur?.(event)
+  }
+
+  function handleValueChange(values: string[]) {
     const nextValue = values[0] as T | undefined
 
     if (nextValue == null && !allowDeselect) {
@@ -47,10 +59,7 @@ export function ToggleGroupField<T extends string>({
   return (
     <ToggleGroup
       className={cn('w-full', className)}
-      onBlur={(event) => {
-        field.handleBlur()
-        onBlur?.(event)
-      }}
+      onBlur={handleBlur}
       onValueChange={handleValueChange}
       value={field.state.value == null ? [] : [field.state.value]}
       {...props}
@@ -58,11 +67,11 @@ export function ToggleGroupField<T extends string>({
       {items.map((item) => (
         <ToggleGroupItem
           aria-label={item.label}
-          className={itemClassName}
+          className={cn(itemClassName, item.className)}
           disabled={item.disabled}
           key={item.value}
           value={item.value}
-          variant="outline"
+          variant={item.variant}
         >
           {renderItem?.(item) ?? item.label}
         </ToggleGroupItem>

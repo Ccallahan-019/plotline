@@ -96,11 +96,7 @@ export function SelectField<T extends number | string>({
       >
         <span className="min-w-0 flex-1 truncate text-left">{triggerContent}</span>
       </SelectTrigger>
-      <SelectContent
-        align={align}
-        alignItemWithTrigger={alignItemWithTrigger}
-        className="min-w-fit"
-      >
+      <SelectContent align={align} alignItemWithTrigger={alignItemWithTrigger}>
         <SelectGroup>
           {items.map((item) => (
             <SelectItem disabled={item.disabled} key={String(item.value)} value={item.value}>
