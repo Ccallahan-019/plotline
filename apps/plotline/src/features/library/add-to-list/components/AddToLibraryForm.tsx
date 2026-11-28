@@ -29,6 +29,8 @@ export function AddToLibraryForm({ existingLibraryItem, media, onSuccess }: AddT
     void form.handleSubmit()
   }
 
+  const submitLabel = isInLibrary ? 'Add to Watchlists' : 'Add to Library'
+
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
       <FieldGroup>
@@ -46,7 +48,7 @@ export function AddToLibraryForm({ existingLibraryItem, media, onSuccess }: AddT
       </FieldGroup>
 
       <form.AppForm>
-        <form.SubmitButton loadingLabel="Adding…">Add to Library</form.SubmitButton>
+        <form.SubmitButton loadingLabel="Adding…">{submitLabel}</form.SubmitButton>
       </form.AppForm>
     </form>
   )

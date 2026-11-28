@@ -27,6 +27,7 @@ export function LibraryItemDrawerContent({ item }: LibraryItemDrawerContentProps
       <LibraryItemDrawerProgressColumn viewModel={viewModel} />
       <LibraryItemDrawerDetailsColumn
         isLoadingWatchlists={isLoadingWatchlists}
+        libraryItem={item}
         viewModel={viewModel}
       />
     </div>
