@@ -1,14 +1,23 @@
 import { LucideIcon, MailQuestionMark } from 'lucide-react'
+import { PropsWithChildren } from 'react'
 
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 
-type DashboardWidgetEmptyProps = {
+type DashboardWidgetEmptyProps = PropsWithChildren<{
   description: string
   icon?: LucideIcon
   title: string
-}
+}>
 
 export function DashboardWidgetEmpty({
+  children,
   description,
   icon = MailQuestionMark,
   title,
@@ -24,6 +33,7 @@ export function DashboardWidgetEmpty({
         <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>
+      {children && <EmptyContent>{children}</EmptyContent>}
     </Empty>
   )
 }

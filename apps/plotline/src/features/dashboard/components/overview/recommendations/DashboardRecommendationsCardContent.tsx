@@ -9,7 +9,7 @@ import { DashboardRecommendations } from '@/features/dashboard/types'
 import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 
 import { DashboardWidgetError } from '../../state/DashboardWidgetError'
-import { DashboardWidgetSkeleton } from '../../state/DashboardWidgetSkeleton'
+import { DashboardRecommendationsCardContentSkeleton } from './DashboardRecommendationsCardContentSkeleton'
 
 type DashboardRecommendationsCardContentProps = {
   query: UseQueryResult<NoInfer<DashboardRecommendations>, Error>
@@ -21,7 +21,7 @@ export function DashboardRecommendationsCardContent({
   const { data, isError, isLoading, refetch } = query
 
   if (isLoading) {
-    return <DashboardWidgetSkeleton className="h-48" />
+    return <DashboardRecommendationsCardContentSkeleton />
   }
 
   if (isError) {
@@ -50,7 +50,9 @@ export function DashboardRecommendationsCardContent({
             </Link>
           </ItemHeader>
           <ItemContent>
-            <ItemTitle>{item.title}</ItemTitle>
+            <ItemTitle className="min-w-0 w-36 flex-1 truncate line-clamp-1">
+              {item.title}
+            </ItemTitle>
           </ItemContent>
         </Item>
       ))}

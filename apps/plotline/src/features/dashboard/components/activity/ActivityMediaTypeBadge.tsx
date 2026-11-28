@@ -13,5 +13,9 @@ export function ActivityMediaTypeBadge({ mediaType }: ActivityMediaTypeBadgeProp
     return null
   }
 
-  return <Badge variant="outline">{activityMediaTypeLabel(mediaType)}</Badge>
+  return (
+    <Badge className="hidden sm:block" variant="outline">
+      {activityMediaTypeLabel(mediaType)}
+    </Badge>
+  )
 }

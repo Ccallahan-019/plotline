@@ -30,7 +30,7 @@ export function ActivityRow({ isFirst, isLast, row, timeZone }: ActivityRowProps
       <div className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3">
         <ActivityRowPoster posterPath={row.posterPath} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-x-2 gap-y-0.5 flex-wrap">
             <span className="shrink-0 text-sm font-medium">{row.label}</span>
             <span className="min-w-0 truncate text-sm">{activityRowHeadline(row)}</span>
             <ActivityRowRating filterKind={row.filterKind} rating={row.rating} />

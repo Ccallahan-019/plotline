@@ -6,8 +6,8 @@ import { ButtonLink } from '@/components/buttons/ButtonLink'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useClientTimeZone } from '@/features/dashboard/hooks/use-client-time-zone'
 
-import { DashboardWidgetSkeleton } from '../../state/DashboardWidgetSkeleton'
 import { DashboardRecentlyWatchedList } from './DashboardRecentlyWatchedList'
+import { DashboardRecentlyWatchedListSkeleton } from './DashboardRecentlyWatchedListSkeleton'
 
 export function DashboardRecentlyWatched() {
   const timeZone = useClientTimeZone()
@@ -27,7 +27,7 @@ export function DashboardRecentlyWatched() {
         {timeZone ? (
           <DashboardRecentlyWatchedList timeZone={timeZone} />
         ) : (
-          <DashboardWidgetSkeleton className="h-40" />
+          <DashboardRecentlyWatchedListSkeleton />
         )}
       </CardContent>
     </Card>

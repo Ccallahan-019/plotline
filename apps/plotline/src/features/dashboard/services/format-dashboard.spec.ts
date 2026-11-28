@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  formatWatchedDate,
   monthAxisLetter,
   sparklinePoints,
   titlesPerMonthBars,
   titlesPerMonthMinPointSize,
 } from './format-dashboard'
+
+const TIME_ZONE = 'America/New_York'
 
 const MONTHS = [
   'January',
@@ -21,6 +24,47 @@ const MONTHS = [
   'November',
   'December',
 ]
+
+describe('formatWatchedDate', () => {
+  const now = new Date('2026-10-14T18:00:00.000Z')
+
+  it('uses today and yesterday for the two most recent days', () => {
+    expect(formatWatchedDate('2026-10-14T12:00:00.000Z', TIME_ZONE, now)).toBe('Today')
+    expect(formatWatchedDate('2026-10-13T12:00:00.000Z', TIME_ZONE, now)).toBe('Yesterday')
+  })
+
+  it('uses the month and day in the current year', () => {
+    expect(formatWatchedDate('2026-10-04T12:00:00.000Z', TIME_ZONE, now)).toBe('Oct 4')
+  })
+
+  it('includes the year outside the current year', () => {
+    expect(formatWatchedDate('2025-10-12T15:00:00.000Z', TIME_ZONE, now)).toBe('Oct 12, 2025')
+  })
+
+  it('uses the request timezone when a UTC instant is still the previous evening', () => {
+    expect(
+      formatWatchedDate(
+        '2026-10-14T02:00:00.000Z',
+        TIME_ZONE,
+        new Date('2026-10-14T15:00:00.000Z'),
+      ),
+    ).toBe('Yesterday')
+  })
+
+  it('includes the prior year when that evening is not yesterday', () => {
+    expect(
+      formatWatchedDate(
+        '2026-01-01T04:00:00.000Z',
+        TIME_ZONE,
+        new Date('2026-01-02T15:00:00.000Z'),
+      ),
+    ).toBe('Dec 31, 2025')
+  })
+
+  it('returns null when the timestamp cannot be read', () => {
+    expect(formatWatchedDate('not-a-date', TIME_ZONE, now)).toBeNull()
+  })
+})
 
 describe('monthAxisLetter', () => {
   it('uses the first letter of each month name', () => {

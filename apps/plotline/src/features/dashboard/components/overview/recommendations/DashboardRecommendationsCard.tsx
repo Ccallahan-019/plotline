@@ -18,7 +18,7 @@ export function DashboardRecommendationsCard() {
     <Card>
       <CardHeader>
         <CardTitle>Recommended For You</CardTitle>
-        <DashboardRecommendationsCardDescription recommendations={query.data} />
+        <DashboardRecommendationsCardDescription query={query} />
       </CardHeader>
       <CardContent>
         <ScrollArea>

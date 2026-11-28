@@ -12,14 +12,20 @@ type DashboardTrendingCardContentProps = {
 }
 
 export function DashboardTrendingCardContent({ query }: DashboardTrendingCardContentProps) {
-  const { data, isError, isLoading } = query
+  const { data, isError, isLoading, refetch } = query
 
   function handleRetry() {
-    void query.refetch()
+    void refetch()
   }
 
   if (isLoading) {
-    return <DashboardWidgetSkeleton className="h-48" />
+    return (
+      <div className="flex flex-col gap-2">
+        {Array.from({ length: 8 }, (_, index) => (
+          <DashboardWidgetSkeleton className="h-25.5" key={index} />
+        ))}
+      </div>
+    )
   }
 
   if (isError) {

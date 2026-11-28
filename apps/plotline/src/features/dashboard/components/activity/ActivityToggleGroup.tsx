@@ -32,7 +32,7 @@ export function ActivityToggleGroup<T extends string>({
       className="max-w-full flex-wrap"
       onValueChange={handleValueChange}
       size="sm"
-      spacing={0}
+      spacing={1}
       value={[value]}
       variant="outline"
     >
