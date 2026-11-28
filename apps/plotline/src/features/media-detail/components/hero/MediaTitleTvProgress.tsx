@@ -24,7 +24,7 @@ export function MediaTitleTvProgress({ progress }: MediaTitleTvProgressProps) {
     >
       <div className="flex gap-3 justify-between">
         <ProgressLabel>{watchedLabel}</ProgressLabel>
-        <ProgressLabel className="text-muted-foreground">
+        <ProgressLabel>
           Up Next S{progress.upNextSeason} E{progress.upNextEpisode}
         </ProgressLabel>
       </div>

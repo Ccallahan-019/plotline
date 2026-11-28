@@ -100,9 +100,16 @@ export function toMediaDisplayFromLibraryItem(item: LibraryItem): MediaDisplay |
   return toMediaDisplayFromMedia(media)
 }
 
+/**
+ * Card fields for a catalog media row.
+ *
+ * @param media - Payload media document
+ * @returns Display fields for grid cards and title links
+ */
 export function toMediaDisplayFromMedia(media: Media): MediaDisplay {
   if (media.mediaType === 'movie') {
     return {
+      backdropPath: media.backdropPath,
       mediaType: 'movie',
       overview: media.overview,
       posterPath: media.posterPath,
@@ -115,6 +122,7 @@ export function toMediaDisplayFromMedia(media: Media): MediaDisplay {
   }
 
   return {
+    backdropPath: media.backdropPath,
     episodeCount: media.tvMeta?.episodeCount,
     mediaType: 'tv',
     overview: media.overview,
@@ -128,6 +136,14 @@ export function toMediaDisplayFromMedia(media: Media): MediaDisplay {
   }
 }
 
+/**
+ * Card fields for a TMDB search hit.
+ *
+ * Results that are not a movie or series are dropped.
+ *
+ * @param result - TMDB search result
+ * @returns Display fields, or `null` when `media_type` is missing
+ */
 export function toMediaDisplayFromTmdbResult(result: TmdbSearchResultItem): MediaDisplay | null {
   const mediaType = result.media_type
 
@@ -142,6 +158,7 @@ export function toMediaDisplayFromTmdbResult(result: TmdbSearchResultItem): Medi
 
   if (mediaType === 'movie') {
     return {
+      backdropPath: result.backdrop_path,
       mediaType: 'movie',
       overview: result.overview,
       posterPath: result.poster_path,
@@ -154,6 +171,7 @@ export function toMediaDisplayFromTmdbResult(result: TmdbSearchResultItem): Medi
   }
 
   return {
+    backdropPath: result.backdrop_path,
     episodeCount: result.number_of_episodes,
     mediaType: 'tv',
     overview: result.overview,

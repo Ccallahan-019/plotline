@@ -51,7 +51,7 @@ export function MediaTitleTabs({ data, logWatchDisabled, onLogEpisode }: MediaTi
   return (
     <Tabs onValueChange={handleTabChange} value={tab}>
       <ScrollArea>
-        <div className="pb-5">
+        <div className="pb-2">
           <TabsList className="w-max min-w-full justify-start" variant="line">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             {showSeasons ? (

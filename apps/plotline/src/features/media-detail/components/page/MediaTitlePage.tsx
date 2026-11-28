@@ -48,7 +48,7 @@ export function MediaTitlePage({ initialData, mediaType, tmdbId }: MediaTitlePag
           onMarkWatched={handleMarkWatched}
           onStatusChange={handleStatusChange}
         />
-        <div className="px-4 py-4 md:px-8 md:pb-8">
+        <div className="px-4 py-4 md:px-8 md:pb-10">
           <MediaTitleTabs
             data={data}
             logWatchDisabled={isPending || logWatchSubmitting}

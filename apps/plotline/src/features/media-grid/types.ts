@@ -1,6 +1,7 @@
 export type MediaDisplay = MovieDisplay | TvDisplay
 
 type MediaDisplayBase = {
+  backdropPath?: null | string
   overview?: null | string
   posterPath?: null | string
   releaseDate?: null | string

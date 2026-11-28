@@ -48,7 +48,7 @@ export function DashboardTrendingTitleRow({ item }: DashboardTrendingTitleRowPro
             <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
               <ItemTitle className="min-w-0 line-clamp-1 truncate">{title}</ItemTitle>
               <ShowIf condition={releaseYear != null}>
-                <span className="shrink-0 text-xs text-muted-foreground">{releaseYear}</span>
+                <span className="shrink-0 text-xs">{releaseYear}</span>
               </ShowIf>
             </div>
             <ItemDescription>{description}</ItemDescription>
