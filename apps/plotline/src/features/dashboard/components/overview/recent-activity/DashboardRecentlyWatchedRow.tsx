@@ -97,7 +97,7 @@ function RecentlyWatchedEpisodeLine({
   detail: null | string
   lookup: null | WatchedEpisodeLookup
 }) {
-  const title = useEpisodeTitle(lookup)
+  const { title } = useEpisodeTitle(lookup)
 
   if (detail == null && title == null) {
     return null

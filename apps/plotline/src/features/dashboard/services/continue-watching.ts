@@ -200,6 +200,20 @@ export function continueWatchingHeroEyebrow(mediaType: MediaType): string {
 }
 
 /**
+ * Badge copy for a title that has gone 14 days without a watch.
+ *
+ * @param stalledDays - Whole days since the last watch, once the threshold is reached
+ * @returns `Stalled · 41d`, or null when the title is not stalled
+ */
+export function continueWatchingStalledLabel(stalledDays: null | number): null | string {
+  if (stalledDays == null) {
+    return null
+  }
+
+  return `Stalled · ${stalledDays}d`
+}
+
+/**
  * Counts films and series in the full watching set.
  *
  * @param items - Continue-watching rows before hero selection or filtering
@@ -533,7 +547,7 @@ function splitContinueWatchingHero(items: readonly ContinueWatchingItem[]): {
   return {
     hero: {
       ...heroSource,
-      stalledLabel: heroSource.stalledDays == null ? null : `Stalled · ${heroSource.stalledDays}d`,
+      stalledLabel: continueWatchingStalledLabel(heroSource.stalledDays),
     },
     rest: items.filter((item) => item.id !== heroSource.id),
   }

@@ -31,7 +31,7 @@ export function AlsoInProgressContent({
 
   return (
     <div className="@container/cw">
-      <ul className="flex min-w-0 flex-col @min-[48rem]/cw:grid @min-[48rem]/cw:grid-cols-[auto_minmax(0,1fr)_minmax(0,16rem)_minmax(0,max-content)_auto]">
+      <ul className="flex min-w-0 flex-col @min-[48rem]/cw:grid @min-[48rem]/cw:grid-cols-[auto_minmax(12rem,1fr)_minmax(0,16rem)_minmax(0,max-content)_auto]">
         {alsoInProgress.map((item) => (
           <li
             className="@min-[48rem]/cw:col-span-5 @min-[48rem]/cw:grid @min-[48rem]/cw:grid-cols-subgrid"
