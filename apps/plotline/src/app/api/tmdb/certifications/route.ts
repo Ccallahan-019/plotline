@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import type { TmdbMovieCertificationsResponse } from '@/features/search/types'
 
 import { movieCertificationsForRegion } from '@/features/search/services/certification-filter'
+import { getMovieCertificationList } from '@/features/search/services/get-movie-certification-list'
 import { getProfileWatchRegion } from '@/features/search/services/get-profile-watch-region'
 import { handlePayloadError } from '@/lib/api/handle-payload-error'
 import { requireClerkUserId } from '@/lib/api/require-clerk-user-id'
@@ -24,7 +25,7 @@ export async function GET() {
   try {
     const client = createTmdbClient(accessToken)
     const region = await getProfileWatchRegion(authResult.clerkUserId)
-    const list = await client.getMovieCertifications()
+    const list = await getMovieCertificationList(client)
     const response: TmdbMovieCertificationsResponse = {
       certifications: movieCertificationsForRegion(list.certifications, region),
       region,

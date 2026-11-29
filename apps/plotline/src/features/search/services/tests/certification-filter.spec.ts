@@ -114,6 +114,9 @@ describe('parseCertificationToken', () => {
   it('keeps a rating token and drops blank, NR, and unsafe text', () => {
     expect(parseCertificationToken(' PG-13 ')).toBe('PG-13')
     expect(parseCertificationToken('MA15+')).toBe('MA15+')
+    expect(parseCertificationToken(' Restricted Screening ')).toBe('Restricted Screening')
+    expect(parseCertificationToken('M/PG')).toBe('M/PG')
+    expect(parseCertificationToken('x'.repeat(33))).toBeUndefined()
     expect(parseCertificationToken('NR')).toBeUndefined()
     expect(parseCertificationToken('nr')).toBeUndefined()
     expect(parseCertificationToken('')).toBeUndefined()
@@ -282,9 +285,16 @@ describe('certificationFilterError', () => {
 })
 
 describe('shouldClearCertificationBounds', () => {
-  it('keeps an empty selection and keeps bounds while the first list is loading', () => {
+  it('keeps an empty selection and keeps bounds while the list is held', () => {
     expect(shouldClearCertificationBounds({}, [], false)).toBe(false)
     expect(shouldClearCertificationBounds({ certificationMin: 'PG-13' }, [], true)).toBe(false)
+  })
+
+  it('keeps bounds on a held list even when a loaded list would not offer the code', () => {
+    // A failed refetch or a switch to TV holds the bounds instead of discarding them.
+    expect(
+      shouldClearCertificationBounds({ certificationMin: '12A' }, US_CERTIFICATIONS, true),
+    ).toBe(false)
   })
 
   it('drops bounds when the settled list is empty', () => {

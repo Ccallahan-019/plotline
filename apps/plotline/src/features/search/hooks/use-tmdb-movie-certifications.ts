@@ -29,7 +29,9 @@ const CERTIFICATION_STALE_TIME_MS = 0
  * @param enabled - When `false`, the query does not run
  * @returns The region's certifications, whether discover may send those bounds, the region
  * code, and the query status. `isAwaitingList` stays true until a list is ready and is
- * false after an error, so unavailable bounds can be cleared
+ * false after an error. `isError` stays on the result so `SearchFilterRegistryProvider`
+ * can keep the viewer's bounds while the list is loading, after a failed request, and
+ * for TV. That provider drops them only once a movie list has settled.
  */
 export function useTmdbMovieCertifications(enabled: boolean) {
   const queryClient = useQueryClient()

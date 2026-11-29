@@ -18,9 +18,12 @@ type ChallengeProgressCardProps = {
 }
 
 export function ChallengeProgressCard({ watchlist }: ChallengeProgressCardProps) {
-  const { challenge, id, slug } = watchlist
-  const { display, measureOptions, periodOptions, setMeasure, setPeriod } =
-    useChallengePaceDisplay(id, challenge)
+  const { challenge, id, slug, statsCache } = watchlist
+  const { display, measureOptions, periodOptions, setMeasure, setPeriod } = useChallengePaceDisplay(
+    id,
+    challenge,
+    statsCache,
+  )
   const view = getChallengeDetailView(watchlist, display)
   const destructive = view.paceTone === 'destructive'
   const showMeasure = measureOptions.length > 1

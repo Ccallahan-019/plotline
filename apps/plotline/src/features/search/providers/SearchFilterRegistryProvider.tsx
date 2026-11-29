@@ -20,11 +20,16 @@ export function SearchFilterRegistryProvider({ children }: PropsWithChildren) {
   const {
     certifications,
     isAwaitingList,
+    isError: isCertificationError,
     region: certificationRegion,
   } = useTmdbMovieCertifications(mediaType === 'movie')
   const movieCertifications = mediaType === 'movie' ? certifications : EMPTY_CERTIFICATIONS
 
-  useClearUnavailableCertificationBounds(movieCertifications, isAwaitingList)
+  // Only a settled movie list may remove bounds. Loading, a failed request and TV keep them.
+  useClearUnavailableCertificationBounds(
+    movieCertifications,
+    mediaType !== 'movie' || isAwaitingList || isCertificationError,
+  )
 
   const context = useMemo(
     () => ({

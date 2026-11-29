@@ -80,17 +80,21 @@ type PaceUnit = 'films' | 'hrs' | 'titles'
  * Unit toggle for the original and required pace rows.
  *
  * Count and runtime goals have one measure, so the card hides this toggle.
- * A list goal offers titles (or films, when the list is movies only) and hours.
+ * A list goal offers titles (or films, when the list is movies only) and hours, but only
+ * while the cache holds a runtime total for the list. Without one, hours has nothing to
+ * show, so the list goal has the single titles measure and the toggle hides too.
  *
  * @param goalType - Challenge goal. A missing type is treated as count
  * @param tvCountRule - Movies-only lists label the count measure as films
+ * @param hasRuntimeTotal - Whether the list's runtime total is cached. See `hasListRuntimeTotal`
  * @returns The measures this goal can show, in toggle order
  */
 export function challengePaceMeasureOptions(
   goalType: ChallengeGoalType | null | undefined,
   tvCountRule: null | TvCountRule | undefined,
+  hasRuntimeTotal = true,
 ): ChallengePaceChoice<ChallengePaceMeasure>[] {
-  return paceMeasures(goalType).map((measure) => ({
+  return paceMeasures(goalType, hasRuntimeTotal).map((measure) => ({
     label: paceMeasureLabel(measure, tvCountRule),
     value: measure,
   }))
@@ -129,7 +133,11 @@ export function getChallengeDetailView(
   display?: ChallengePaceDisplay,
 ): ChallengeDetailView {
   const { challenge, statsCache: stats } = watchlist
-  const paceDisplay = resolveChallengePaceDisplay(challenge?.goalType, display)
+  const paceDisplay = resolveChallengePaceDisplay(
+    challenge?.goalType,
+    display,
+    hasListRuntimeTotal(stats),
+  )
   const pace = paceBadge(watchlist, paceDisplay)
   const progressLabel = formatChallengeProgress({
     completed: stats?.completed ?? 0,
@@ -157,6 +165,21 @@ export function getChallengeDetailView(
 }
 
 /**
+ * Whether the cache holds a runtime total for a list-size challenge.
+ *
+ * The total is stored only when every counted title has a length, and lists calculated
+ * before the field existed lack it until they are recalculated. Hours pace needs it.
+ *
+ * @param statsCache - Cached stats on the watchlist document
+ * @returns `true` when `eligibleRuntimeMinutes` is a finite number
+ */
+export function hasListRuntimeTotal(
+  statsCache: null | undefined | Watchlist['statsCache'],
+): boolean {
+  return finiteAmount(statsCache?.eligibleRuntimeMinutes) != null
+}
+
+/**
  * Pace selection for the watchlist on screen.
  *
  * The same watchlist keeps the member's period and measure, and the measure is
@@ -166,22 +189,24 @@ export function getChallengeDetailView(
  * @param watchlistId - Challenge whose selection this is
  * @param goalType - Challenge goal. A missing type is treated as count
  * @param selection - Selection already on screen. Omitted, or a different id, starts fresh
+ * @param hasRuntimeTotal - Whether the list's runtime total is cached. See `hasListRuntimeTotal`
  * @returns The selection to store for this watchlist
  */
 export function paceDisplayForWatchlist(
   watchlistId: number,
   goalType: ChallengeGoalType | null | undefined,
   selection?: ChallengePaceSelection,
+  hasRuntimeTotal = true,
 ): ChallengePaceSelection {
   if (selection != null && selection.watchlistId === watchlistId) {
     return {
-      display: resolveChallengePaceDisplay(goalType, selection.display),
+      display: resolveChallengePaceDisplay(goalType, selection.display, hasRuntimeTotal),
       watchlistId,
     }
   }
 
   return {
-    display: resolveChallengePaceDisplay(goalType),
+    display: resolveChallengePaceDisplay(goalType, undefined, hasRuntimeTotal),
     watchlistId,
   }
 }
@@ -209,15 +234,17 @@ export function requiredPerDayInDisplayUnits(watchlist: ChallengePaceSource): nu
  * Measure and period the pace rows use for this goal.
  *
  * A runtime goal stays on hours. Count and list goals stay on titles unless the
- * caller asked a list goal for hours. Week is kept either way.
+ * caller asked a list goal for hours and the list has a runtime total. Week is kept either way.
  *
  * @param goalType - Challenge goal. A missing type is treated as count
  * @param display - Requested measure and period. Omitted means the goal default, per day
+ * @param hasRuntimeTotal - Whether the list's runtime total is cached. See `hasListRuntimeTotal`
  * @returns A display this goal is allowed to show
  */
 export function resolveChallengePaceDisplay(
   goalType: ChallengeGoalType | null | undefined,
   display?: ChallengePaceDisplay,
+  hasRuntimeTotal = true,
 ): ChallengePaceDisplay {
   const fallback = defaultChallengePaceDisplay(goalType)
 
@@ -225,7 +252,7 @@ export function resolveChallengePaceDisplay(
     return fallback
   }
 
-  const measure = paceMeasures(goalType).includes(display.measure)
+  const measure = paceMeasures(goalType, hasRuntimeTotal).includes(display.measure)
     ? display.measure
     : fallback.measure
 
@@ -406,11 +433,17 @@ function paceMeasureLabel(
   return 'Titles'
 }
 
-// Count and runtime goals have one measure. A list goal has both.
+// Count and runtime goals have one measure. A list goal has both, unless the cache has no
+// runtime total for it, in which case hours has nothing to show.
 function paceMeasures(
   goalType: ChallengeGoalType | null | undefined,
+  hasRuntimeTotal: boolean,
 ): readonly ChallengePaceMeasure[] {
   if (goalType == null) {
+    return PACE_MEASURES.count
+  }
+
+  if (goalType === 'list_size' && !hasRuntimeTotal) {
     return PACE_MEASURES.count
   }
 

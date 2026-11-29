@@ -21,7 +21,7 @@ export type BuildWatchlistCardsInput = {
  *
  * Memberships must already be ordered by `sortOrder`, then `addedAt`, and may be
  * only the first few per watchlist. `titleCount` comes from `titleCounts` when
- * given, otherwise from the supplied memberships. `previews` is the first three
+ * given, otherwise from the supplied memberships. `previews` is the first four
  * titles; a missing library item or poster stays in its slot with a null poster.
  * `coverPath` is the cover title's backdrop, then its poster, then the first
  * preview backdrop, and null when none of those images exist. `challenge` and
@@ -100,7 +100,7 @@ export function collectCoverMediaIds(
 }
 
 /**
- * Library item ids for the first three memberships of each watchlist.
+ * Library item ids for the first four memberships of each watchlist.
  *
  * Memberships must already be ordered by `sortOrder`, then `addedAt`. Ids are
  * de-duplicated so one library-item query can load every poster.

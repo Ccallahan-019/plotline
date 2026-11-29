@@ -6,7 +6,7 @@ export type { WatchlistCardFilter } from '../types'
  * Watchlist row for the cards grid.
  *
  * `titleCount` is the membership count, not a challenge goal. `previews` holds
- * the first three titles in list order; a null `posterPath` is an empty frame.
+ * the first four titles in list order; a null `posterPath` is an empty frame.
  * `coverPath` is a TMDB image path for the card backdrop: the cover title's
  * backdrop, its poster when the backdrop is missing, or the first preview backdrop.
  * It is null when none of those images exist. `challenge` and `statsCache` are

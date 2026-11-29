@@ -20,6 +20,8 @@ vi.mock('@plotline/shared/tmdb', async (importOriginal) => ({
   createTmdbClient: () => ({ getMovieCertifications }),
 }))
 
+import { resetMovieCertificationListCache } from '@/features/search/services/get-movie-certification-list'
+
 import { GET } from '../route'
 
 describe('GET /api/tmdb/certifications', () => {
@@ -27,6 +29,27 @@ describe('GET /api/tmdb/certifications', () => {
     vi.stubEnv('TMDB_READ_ACCESS_TOKEN', 'token')
     getMovieCertifications.mockReset()
     getProfileWatchRegion.mockReset()
+    resetMovieCertificationListCache()
+  })
+
+  it('reuses the TMDB list across requests and still follows each profile region', async () => {
+    getMovieCertifications.mockResolvedValue({
+      certifications: {
+        GB: [{ certification: '12A', order: 3 }],
+        US: [{ certification: 'PG-13', order: 3 }],
+      },
+    })
+    getProfileWatchRegion.mockResolvedValueOnce('US').mockResolvedValueOnce('GB')
+
+    const us = await (await GET()).json()
+    const gb = await (await GET()).json()
+
+    expect(getMovieCertifications).toHaveBeenCalledTimes(1)
+    expect(us.region).toBe('US')
+    expect(gb).toEqual({
+      certifications: [{ certification: '12A', order: 3 }],
+      region: 'GB',
+    })
   })
 
   it('returns the profile region list and does not share the response', async () => {

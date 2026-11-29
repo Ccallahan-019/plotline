@@ -130,14 +130,15 @@ function useSettleCachedLogo(
   logoPath: string,
   onLoad: (() => void) | undefined,
 ): void {
-  const onLoadRef = useRef(onLoad)
-  onLoadRef.current = onLoad
-
+  // `onLoad` is a dependency, so a new callback re-runs the check. That is harmless: the
+  // check only reads the image, and the parent's load handler ignores a repeat for a path
+  // it already marked ready. The installed react-hooks lint plugin does not know Effect
+  // Events, so this avoids both a ref write during render and a lint suppression.
   useLayoutEffect(() => {
     const image = imageRef.current
 
     if (image?.complete && image.naturalWidth > 0) {
-      onLoadRef.current?.()
+      onLoad?.()
     }
-  }, [imageRef, logoPath])
+  }, [imageRef, logoPath, onLoad])
 }

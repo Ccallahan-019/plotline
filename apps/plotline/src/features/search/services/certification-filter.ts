@@ -10,7 +10,8 @@ export type MovieCertification = {
   order: number
 }
 
-const CERTIFICATION_TOKEN = /^[A-Za-z0-9][A-Za-z0-9+-]{0,15}$/
+// Some countries' codes contain spaces or slashes, such as `Restricted Screening`.
+const CERTIFICATION_TOKEN = /^[A-Za-z0-9][A-Za-z0-9 +/-]{0,31}$/
 const UNRATED_CERTIFICATION = 'NR'
 const EMPTY_CERTIFICATIONS: MovieCertification[] = []
 
@@ -297,7 +298,8 @@ export function movieCertificationsForRegion(
 
 /**
  * Accepts one movie certification code.
- * Blank values, `NR`, and anything that is not a short rating token are dropped.
+ * Blank values, `NR`, and anything that is not a short rating token are dropped. A token may
+ * contain spaces and slashes, because some countries' codes do.
  *
  * @param value - Raw query or list value
  * @returns The trimmed code, or `undefined` when it cannot be sent to discover
@@ -342,20 +344,20 @@ export function placeholderMovieCertifications<T extends { region: string }>(
 /**
  * Whether content-rating bounds should be removed.
  *
- * The control and its badge hide when no ratings are available, so a minimum or maximum
- * left in place would keep filtering discover with no way to remove it. A list that is still
- * loading keeps existing bounds. An empty settled list drops them. A loaded list drops a
- * code that is not one of its ratings.
+ * The control and its badge hide when no ratings are available. While the list is held
+ * (still loading, failed, or not for this media type) it says nothing about the bounds, so
+ * they stay. A settled empty list drops them. A settled list drops a code that is not one
+ * of its ratings.
  *
  * @param bounds - Applied or draft minimum and maximum
  * @param certifications - Ratings offered for the current view
- * @param isLoading - Whether the movie certification query is still fetching its first list
+ * @param holdBounds - Whether the list is not a settled answer yet, so existing bounds stay
  * @returns `true` when the content-rating filter should be removed
  */
 export function shouldClearCertificationBounds(
   bounds: CertificationBounds,
   certifications: readonly MovieCertification[],
-  isLoading: boolean,
+  holdBounds: boolean,
 ): boolean {
   const { certificationMax, certificationMin } = bounds
 
@@ -363,7 +365,7 @@ export function shouldClearCertificationBounds(
     return false
   }
 
-  if (isLoading) {
+  if (holdBounds) {
     return false
   }
 

@@ -8,24 +8,26 @@ import {
 } from '@/features/search/services/certification-filter'
 
 /**
- * Drops content-rating bounds the current list cannot display.
+ * Drops content-rating bounds that a settled movie list cannot display.
  *
- * A failed request, TV, and a region with no ratings all hide the control and its badge.
- * Bounds left behind would keep filtering discover with no remove affordance. The first
- * load keeps existing bounds. A loaded list also drops a code that is not one of its ratings.
+ * A region with no ratings, or a loaded list that lacks a selected code, removes the
+ * filter. A list that is still loading, a failed request, and TV keep the bounds in state:
+ * the control and its badge hide and discover omits the bounds meanwhile, but a network
+ * blip or a switch to TV must not discard what the viewer chose.
  * Removal runs before paint so a bound select does not show Any for a code that is leaving.
  *
  * @param certifications - Ratings shown for the current media type
- * @param isLoading - Whether the movie certification query is still fetching its first list
+ * @param holdBounds - `true` while the list is loading, after a failed request, or when the
+ * media type is not movies, so existing bounds stay
  */
 export function useClearUnavailableCertificationBounds(
   certifications: readonly MovieCertification[],
-  isLoading: boolean,
+  holdBounds: boolean,
 ): void {
   const { appliedFilters, draftFilters, removeFilter } = useFilters()
   const shouldClear =
-    shouldClearCertificationBounds(appliedFilters, certifications, isLoading) ||
-    shouldClearCertificationBounds(draftFilters, certifications, isLoading)
+    shouldClearCertificationBounds(appliedFilters, certifications, holdBounds) ||
+    shouldClearCertificationBounds(draftFilters, certifications, holdBounds)
 
   useLayoutEffect(() => {
     if (!shouldClear) {

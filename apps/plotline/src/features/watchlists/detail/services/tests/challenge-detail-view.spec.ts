@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   challengePaceMeasureOptions,
   getChallengeDetailView,
+  hasListRuntimeTotal,
   paceDisplayForWatchlist,
   resolveChallengePaceDisplay,
 } from '../challenge-detail-view'
@@ -356,9 +357,10 @@ describe('getChallengeDetailView', () => {
       { label: 'Original pace', value: '~ 70.0 hrs / week' },
       { label: 'Required pace', value: '~ 70.0 hrs / week' },
     ])
+    // Without a runtime total the hours request shows titles pace instead of blank rows.
     expect(unknown.paceRates).toEqual([
-      { label: 'Original pace', value: '—' },
-      { label: 'Required pace', value: '—' },
+      { label: 'Original pace', value: '~ 0.4 titles / day' },
+      { label: 'Required pace', value: '~ 0.4 titles / day' },
     ])
     expect(finished.paceRates).toEqual([
       { label: 'Original pace', value: '~ 1.5 hrs / day' },
@@ -432,18 +434,19 @@ describe('getChallengeDetailView', () => {
     )
 
     expect(getChallengeDetailView(behindInHours).paceTone).toBe('ahead')
-    expect(getChallengeDetailView(behindInHours, { measure: 'runtime', period: 'day' })).toMatchObject(
-      {
-        paceLabel: 'Behind pace · 10 days left',
-        paceTone: 'destructive',
-      },
-    )
+    expect(
+      getChallengeDetailView(behindInHours, { measure: 'runtime', period: 'day' }),
+    ).toMatchObject({
+      paceLabel: 'Behind pace · 10 days left',
+      paceTone: 'destructive',
+    })
     expect(getChallengeDetailView(aheadInHours).paceTone).toBe('destructive')
     expect(
       getChallengeDetailView(aheadInHours, { measure: 'runtime', period: 'day' }).paceTone,
     ).toBe('ahead')
-    expect(missingRuntime.paceTone).toBe('neutral')
-    expect(missingRuntime.paceLabel).toBe('Not started · 10 days left')
+    // No runtime total is cached, so the hours request falls back to titles pace.
+    expect(missingRuntime.paceTone).toBe('ahead')
+    expect(missingRuntime.paceLabel).toBe('Ahead of pace · 10 days left')
     expect(overdue.paceLabel).toBe('Overdue')
     expect(overdue.paceTone).toBe('destructive')
   })
@@ -463,6 +466,34 @@ describe('getChallengeDetailView', () => {
       measure: 'count',
       period: 'week',
     })
+  })
+
+  it('hides the hours measure for a list that has no runtime total', () => {
+    expect(hasListRuntimeTotal(stats({ eligibleRuntimeMinutes: 0 }))).toBe(true)
+    expect(hasListRuntimeTotal(stats({ eligibleRuntimeMinutes: 5460 }))).toBe(true)
+    expect(hasListRuntimeTotal(stats({}))).toBe(false)
+    expect(hasListRuntimeTotal(null)).toBe(false)
+    expect(challengePaceMeasureOptions('list_size', 'tv_by_episode', false)).toEqual([
+      { label: 'Titles', value: 'count' },
+    ])
+    expect(challengePaceMeasureOptions('list_size', 'movies_only', false)).toEqual([
+      { label: 'Films', value: 'count' },
+    ])
+    // Runtime goals use their own target, so they never depend on the list total.
+    expect(challengePaceMeasureOptions('runtime_minutes', null, false)).toEqual([
+      { label: 'Hours', value: 'runtime' },
+    ])
+    expect(
+      resolveChallengePaceDisplay('list_size', { measure: 'runtime', period: 'week' }, false),
+    ).toEqual({ measure: 'count', period: 'week' })
+    expect(
+      paceDisplayForWatchlist(
+        1,
+        'list_size',
+        { display: { measure: 'runtime', period: 'day' }, watchlistId: 1 },
+        false,
+      ).display,
+    ).toEqual({ measure: 'count', period: 'day' })
   })
 
   it('offers hours only on a list, and films when the list is movies only', () => {
