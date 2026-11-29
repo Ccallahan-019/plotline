@@ -8,7 +8,7 @@ type MediaTitleYourRatingProps = {
 
 export function MediaTitleYourRating({ className }: MediaTitleYourRatingProps) {
   return (
-    <div className={cn('flex items-center gap-4 justify-between', className)}>
+    <div className={cn('flex items-center justify-between gap-4', className)}>
       <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
         Your rating
       </p>

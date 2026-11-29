@@ -8,7 +8,7 @@ export default function HomePage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-16">
       <section className="flex max-w-3xl flex-col gap-6">
-        <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="text-sm font-medium tracking-widest text-muted-foreground uppercase">
           Media tracking for people who care what they watch
         </p>
         <h1 className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl">

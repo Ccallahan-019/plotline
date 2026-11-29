@@ -23,7 +23,7 @@ function PopoverContent({
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
-        className="isolate z-50 pointer-events-auto"
+        className="pointer-events-auto isolate z-50"
         side={side}
         sideOffset={sideOffset}
       >

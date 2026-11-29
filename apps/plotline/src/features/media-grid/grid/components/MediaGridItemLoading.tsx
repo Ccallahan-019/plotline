@@ -8,9 +8,9 @@ type MediaGridItemLoadingProps = {
 
 export function MediaGridItemLoading({ ratio }: MediaGridItemLoadingProps) {
   return (
-    <Item className="overflow-hidden p-0 items-start">
+    <Item className="items-start overflow-hidden p-0">
       <ItemHeader>
-        <AspectRatio className="w-full relative bg-muted rounded-md" ratio={ratio} />
+        <AspectRatio className="relative w-full rounded-md bg-muted" ratio={ratio} />
       </ItemHeader>
       <ItemContent>
         <Skeleton className="h-5 w-full" />

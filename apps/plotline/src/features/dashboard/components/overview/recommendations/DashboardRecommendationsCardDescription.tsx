@@ -38,7 +38,7 @@ export function DashboardRecommendationsCardDescription({
 
 function DashboardRecommendationsCardDescriptionSkeleton() {
   return (
-    <CardDescription aria-hidden className="flex flex-col gap-1.5 mt-0.5">
+    <CardDescription aria-hidden className="mt-0.5 flex flex-col gap-1.5">
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-3/5" />
     </CardDescription>

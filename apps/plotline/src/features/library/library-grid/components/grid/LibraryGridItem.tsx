@@ -27,10 +27,10 @@ export function LibraryGridItem({ item }: LibraryGridItemProps) {
       media={mediaDisplay}
       posterOverlay={(isHovered) => (
         <div className="absolute inset-1">
-          <div className="flex flex-col gap-2 justify-between h-full">
+          <div className="flex h-full flex-col justify-between gap-2">
             <AnimatedStatusBadge
               animationKey={item.id.toString()}
-              className="shadow-sm h-6.5 rounded-md"
+              className="h-6.5 rounded-md shadow-sm"
               status={item.status}
               triggerAnimation={isHovered}
             />

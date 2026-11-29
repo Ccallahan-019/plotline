@@ -49,7 +49,7 @@ type TmdbReviewBodyProps = {
 
 export function TmdbReviewBody({ body }: TmdbReviewBodyProps) {
   return (
-    <div className="flex flex-col gap-3 text-sm leading-relaxed wrap-break-word text-pretty">
+    <div className="flex flex-col gap-3 text-sm leading-relaxed text-pretty wrap-break-word">
       <Markdown
         allowedElements={[...REVIEW_MARKDOWN_ELEMENTS]}
         components={reviewMarkdownComponents}

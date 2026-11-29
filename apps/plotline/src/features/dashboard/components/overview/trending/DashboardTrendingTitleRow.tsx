@@ -37,7 +37,7 @@ export function DashboardTrendingTitleRow({ item }: DashboardTrendingTitleRowPro
             <Link href={href}>
               <MediaPoster
                 alt={title}
-                className="rounded-sm w-12"
+                className="w-12 rounded-sm"
                 ratio={2 / 3}
                 sizes="64px"
                 src={src}
@@ -45,8 +45,8 @@ export function DashboardTrendingTitleRow({ item }: DashboardTrendingTitleRowPro
             </Link>
           </ItemMedia>
           <ItemContent className="min-w-0">
-            <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
-              <ItemTitle className="min-w-0 line-clamp-1 truncate">{title}</ItemTitle>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <ItemTitle className="line-clamp-1 min-w-0 truncate">{title}</ItemTitle>
               <ShowIf condition={releaseYear != null}>
                 <span className="shrink-0 text-xs">{releaseYear}</span>
               </ShowIf>

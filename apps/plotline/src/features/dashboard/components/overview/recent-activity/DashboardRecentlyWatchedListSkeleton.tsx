@@ -42,7 +42,7 @@ function DashboardRecentlyWatchedRowSkeleton() {
           <Skeleton className="absolute inset-0 rounded-sm" />
         </AspectRatio>
       </ItemMedia>
-      <div className="flex items-center flex-wrap gap-2 justify-between flex-1 sm:contents">
+      <div className="flex flex-1 flex-wrap items-center justify-between gap-2 sm:contents">
         <ItemContent className="min-w-37.5 gap-2.5">
           <ItemTitle className="w-full">
             <Skeleton className="h-4 w-2/3 max-w-48" />

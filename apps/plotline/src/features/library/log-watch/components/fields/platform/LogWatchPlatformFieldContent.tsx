@@ -12,10 +12,7 @@ import {
 import { cn } from '@/lib/utils'
 
 import { useStreamingPlatformLogos } from '../../../hooks/use-streaming-platform-logos'
-import {
-  type PlatformLogoPhase,
-  showsPlatformGlyph,
-} from '../../../services/shows-platform-glyph'
+import { type PlatformLogoPhase, showsPlatformGlyph } from '../../../services/shows-platform-glyph'
 import { LogWatchPlatformPopoverField } from './LogWatchPlatformPopoverField'
 
 const PLATFORM_TOGGLE_GAP_CLASS_NAME =

@@ -41,7 +41,7 @@ export function MediaTitleActions({
 
   return (
     <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
-      <div className="flex flex-wrap w-full gap-2 md:w-auto">
+      <div className="flex w-full flex-wrap gap-2 md:w-auto">
         <Button disabled={isPending || logWatchSubmitting} onClick={onMarkWatched} type="button">
           <Check />
           Mark Watched

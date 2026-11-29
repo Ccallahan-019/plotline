@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  type TitleLogWatchSession,
-  titleLogWatchSessionAfter,
-} from '../title-log-watch-session'
+import { type TitleLogWatchSession, titleLogWatchSessionAfter } from '../title-log-watch-session'
 
 function session(overrides: Partial<TitleLogWatchSession> = {}): TitleLogWatchSession {
   return {

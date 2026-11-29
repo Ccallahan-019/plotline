@@ -46,7 +46,7 @@ export function CollapsibleSidebarMenuItem({
         <SidebarMenuSub>
           {items.map((item, index) => (
             <SidebarMenuSubItem key={`${item.label}-${item.href}-${index}`}>
-              <div className="w-full flex items-center gap-2">
+              <div className="flex w-full items-center gap-2">
                 <SidebarMenuSubLink href={item.href}>
                   <span>{item.label}</span>
                   <ShowIf condition={!!item.icon}>

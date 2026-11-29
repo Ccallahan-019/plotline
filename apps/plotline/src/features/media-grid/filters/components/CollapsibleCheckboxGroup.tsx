@@ -58,7 +58,7 @@ export function CollapsibleCheckboxGroup<T extends FilterCheckboxItem>({
   return (
     <Field>
       <ShowIf condition={!!label}>
-        <FieldLabel className="font-semibold mb-2">{label}</FieldLabel>
+        <FieldLabel className="mb-2 font-semibold">{label}</FieldLabel>
       </ShowIf>
       <ShowIf condition={hasHiddenItems}>
         <Collapsible onOpenChange={setExpanded} open={expanded}>

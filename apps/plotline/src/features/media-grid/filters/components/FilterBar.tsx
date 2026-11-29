@@ -33,7 +33,7 @@ export function FilterBar({ endActions, onApply, visible = true }: FilterBarProp
   return (
     <div className="flex flex-wrap items-center gap-4">
       <FilterSheet onApply={onApply} />
-      <div className="flex flex-1 items-center flex-wrap gap-2">
+      <div className="flex flex-1 flex-wrap items-center gap-2">
         <ShowIf condition={!hasFilters}>
           <NoFiltersBadge />
         </ShowIf>

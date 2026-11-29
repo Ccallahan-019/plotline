@@ -77,7 +77,7 @@ export function LogWatchWhenDialogField({ disabled = false, form }: LogWatchWhen
 
             return (
               <Field data-disabled={disabled}>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="mb-1 flex items-center gap-2">
                   <Calendar className="size-3 text-muted-foreground" />
                   <FieldLabel className="leading-none">When did you watch this?</FieldLabel>
                 </div>

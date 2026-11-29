@@ -92,7 +92,7 @@ const GridContent = ({
   }
 
   return (
-    <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4">
       {cards.map((card) => (
         <WatchlistGridCard card={card} key={card.id} />
       ))}

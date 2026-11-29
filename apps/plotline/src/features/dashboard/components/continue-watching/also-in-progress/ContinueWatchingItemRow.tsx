@@ -62,7 +62,7 @@ function ContinueWatchingItemEpisodeTitle({
   title: null | string
 }) {
   if (isLoading) {
-    return <Skeleton aria-hidden className="h-4 my-0.5 w-36" />
+    return <Skeleton aria-hidden className="my-0.5 h-4 w-36" />
   }
 
   if (title == null) {
@@ -83,7 +83,7 @@ function ContinueWatchingItemTitle({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <ItemTitle className="block w-auto min-w-0 shrink truncate line-clamp-none">
+      <ItemTitle className="line-clamp-none block w-auto min-w-0 shrink truncate">
         <Link
           className="block truncate rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-3 focus-visible:ring-ring/50"
           href={href}

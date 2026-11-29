@@ -18,11 +18,11 @@ export function MediaTitleTvProgress({ progress }: MediaTitleTvProgressProps) {
   return (
     <Progress
       aria-label={watchedLabel}
-      className="flex-col-reverse max-w-3xl"
+      className="max-w-3xl flex-col-reverse"
       max={progress.episodeCount}
       value={barValue}
     >
-      <div className="flex gap-3 justify-between">
+      <div className="flex justify-between gap-3">
         <ProgressLabel>{watchedLabel}</ProgressLabel>
         <ProgressLabel>
           Up Next S{progress.upNextSeason} E{progress.upNextEpisode}

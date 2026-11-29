@@ -43,7 +43,7 @@ export function MinMaxNumberFilterField({
 
   return (
     <Field>
-      <FieldLabel className="font-semibold mb-2">{label}</FieldLabel>
+      <FieldLabel className="mb-2 font-semibold">{label}</FieldLabel>
       <FieldGroup className="grid grid-cols-2 gap-3">
         <Field>
           <Input

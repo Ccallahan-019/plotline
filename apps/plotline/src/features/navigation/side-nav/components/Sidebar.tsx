@@ -26,7 +26,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <div className="pt-2 px-0.5">
+        <div className="px-0.5 pt-2">
           <UserProfileButton />
         </div>
       </SidebarHeader>
@@ -83,7 +83,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
-        <div className="px-2 py-1 flex items-center justify-center">
+        <div className="flex items-center justify-center px-2 py-1">
           <SidebarLogo />
         </div>
       </SidebarFooter>

@@ -41,7 +41,7 @@ function WatchlistFilterField({ context, draftFilters, setDraftFilters }: Filter
 
   return (
     <Field>
-      <FieldLabel className="font-semibold mb-2">Watchlists</FieldLabel>
+      <FieldLabel className="mb-2 font-semibold">Watchlists</FieldLabel>
       <FieldGroup className="gap-3">
         <Field orientation="horizontal">
           <Checkbox

@@ -15,7 +15,7 @@ export function LibraryItemDrawerWatchlistBadges({
   watchlists,
 }: LibraryItemDrawerWatchlistBadgesProps) {
   return (
-    <div className="flex gap-2 -ml-0.5 flex-wrap">
+    <div className="-ml-0.5 flex flex-wrap gap-2">
       {watchlists.map((watchlist) => (
         <Badge className="h-6.5" key={watchlist.id} variant="outline">
           <Bookmark data-icon="inline-start" fill="currentColor" />

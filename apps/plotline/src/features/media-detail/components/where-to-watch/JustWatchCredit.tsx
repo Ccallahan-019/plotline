@@ -13,7 +13,7 @@ export function JustWatchCredit() {
       rel="noopener noreferrer"
       target="_blank"
     >
-      <p className="text-xs text-muted-foreground leading-none">Powered by</p>
+      <p className="text-xs leading-none text-muted-foreground">Powered by</p>
       <Image
         alt="JustWatch"
         className="h-3 w-auto"

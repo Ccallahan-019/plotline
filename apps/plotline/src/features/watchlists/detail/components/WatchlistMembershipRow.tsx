@@ -118,7 +118,7 @@ export function WatchlistMembershipRow({
                 <RatingBadge className="relative top-0 right-0" rating={media?.voteAverage} />
               </div>
               <ShowIf condition={description != null}>
-                <ItemDescription className="text-xs line-clamp-1">{description}</ItemDescription>
+                <ItemDescription className="line-clamp-1 text-xs">{description}</ItemDescription>
               </ShowIf>
               <ShowIf condition={showGoalCounts}>
                 <div className="mt-0.5">

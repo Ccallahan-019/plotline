@@ -24,7 +24,7 @@ export function DashboardRecommendationsCardContentSkeleton() {
 
 function RecommendationPosterSkeleton({ titleClassName }: { titleClassName: string }) {
   return (
-    <Item className="w-36 flex-col items-start p-0 gap-3">
+    <Item className="w-36 flex-col items-start gap-3 p-0">
       <ItemHeader className="basis-auto">
         <AspectRatio className="w-36" ratio={2 / 3}>
           <Skeleton className="absolute inset-0 rounded-sm" />

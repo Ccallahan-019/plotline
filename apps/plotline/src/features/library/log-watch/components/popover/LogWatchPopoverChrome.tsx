@@ -41,7 +41,7 @@ export function LogWatchPopoverChrome({
     <Popover onOpenChange={handlePopoverOpenChange} open={isPopoverOpen}>
       <LogWatchPopoverTrigger accessibleName={accessibleName} disabled={disabled} />
 
-      <PopoverContent align="start" className="w-sm max-w-[90vw] mx-2" side="top" sideOffset={3}>
+      <PopoverContent align="start" className="mx-2 w-sm max-w-[90vw]" side="top" sideOffset={3}>
         <PopoverHeader>
           <PopoverTitle>Log Watch</PopoverTitle>
           <PopoverDescription className="line-clamp-2">{media.title}</PopoverDescription>

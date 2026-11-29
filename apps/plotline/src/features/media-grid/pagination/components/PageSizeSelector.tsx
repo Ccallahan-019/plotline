@@ -39,7 +39,7 @@ export function PageSizeSelector({
 
   return (
     <Field className="w-fit" orientation="horizontal">
-      <FieldLabel className="text-nowrap mr-1" htmlFor="page-size-selector">
+      <FieldLabel className="mr-1 text-nowrap" htmlFor="page-size-selector">
         Rows per Page
       </FieldLabel>
 

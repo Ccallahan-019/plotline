@@ -47,7 +47,7 @@ export function DashboardRecentlyWatchedRow({ row, timeZone }: DashboardRecently
           src={tmdbMediaUrl(posterPath, 'w185')}
         />
       </ItemMedia>
-      <div className="flex items-center gap-2 flex-wrap justify-between flex-1 sm:contents">
+      <div className="flex flex-1 flex-wrap items-center justify-between gap-2 sm:contents">
         <ItemContent className="min-w-37.5">
           <RowTitle href={href} title={title} />
 
@@ -104,9 +104,9 @@ function RecentlyWatchedEpisodeLine({
   }
 
   return (
-    <div className="flex min-w-0 items-baseline gap-2 mb-0.5">
+    <div className="mb-0.5 flex min-w-0 items-baseline gap-2">
       <ShowIf condition={detail != null}>
-        <ItemDescription className="text-foreground shrink-0 text-nowrap">{detail}</ItemDescription>
+        <ItemDescription className="shrink-0 text-nowrap text-foreground">{detail}</ItemDescription>
       </ShowIf>
       <ShowIf condition={title != null}>
         <ItemDescription className="min-w-0 truncate">{title}</ItemDescription>
@@ -147,7 +147,7 @@ function RowTrailing({
     <div className="flex items-center gap-2">
       {/* Stand in for inline ratings until ratings are implemented */}
       <RatingStars ratingOutOfTen={rating ?? 0} />
-      <span className={cn(hasRating ? 'text-foreground text-sm' : 'text-muted-foreground text-xs')}>
+      <span className={cn(hasRating ? 'text-sm text-foreground' : 'text-xs text-muted-foreground')}>
         {ratingText}
       </span>
     </div>

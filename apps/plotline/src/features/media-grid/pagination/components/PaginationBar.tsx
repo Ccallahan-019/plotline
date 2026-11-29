@@ -37,8 +37,8 @@ export function PaginationBar({
   const paginationRange = getPaginationRange(page, totalPages)
 
   return (
-    <div className={cn('flex flex-col items-center gap-3 w-full', className)}>
-      <div className="flex flex-wrap items-center gap-5 justify-center">
+    <div className={cn('flex w-full flex-col items-center gap-3', className)}>
+      <div className="flex flex-wrap items-center justify-center gap-5">
         {selector && selector}
         <Pagination className="w-fit">
           <PaginationContent>

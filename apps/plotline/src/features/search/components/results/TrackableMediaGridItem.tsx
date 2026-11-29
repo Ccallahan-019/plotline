@@ -25,12 +25,12 @@ export function TrackableMediaGridItem({
         <div className="absolute top-1 left-1">
           <AnimatedStatusBadge
             animationKey={existingLibraryItem?.id?.toString() ?? ''}
-            className="shadow-sm h-6.5 rounded-md"
+            className="h-6.5 rounded-md shadow-sm"
             status={existingLibraryItem?.status ?? 'untracked'}
             triggerAnimation={isRevealed}
           />
         </div>
-        <div className="absolute bottom-1 right-1">
+        <div className="absolute right-1 bottom-1">
           <AddToLibraryPopover existingLibraryItem={existingLibraryItem} media={media} />
         </div>
       </Fragment>

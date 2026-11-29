@@ -91,7 +91,7 @@ export function SelectField<T extends number | string>({
       <SelectTrigger
         aria-invalid={isInvalid}
         aria-label={ariaLabel}
-        className={cn('min-w-0 w-full', className)}
+        className={cn('w-full min-w-0', className)}
         id={triggerId}
       >
         <span className="min-w-0 flex-1 truncate text-left">{triggerContent}</span>

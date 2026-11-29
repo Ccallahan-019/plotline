@@ -36,7 +36,7 @@ export function FilterSheet({ onApply }: FilterSheetProps) {
           <Separator />
         </div>
 
-        <FieldGroup className="px-4 overflow-y-auto scrollbar-thin">
+        <FieldGroup className="scrollbar-thin overflow-y-auto px-4">
           {visibleDefinitions.map((definition, index) => (
             <Fragment key={definition.key}>
               {definition.render({

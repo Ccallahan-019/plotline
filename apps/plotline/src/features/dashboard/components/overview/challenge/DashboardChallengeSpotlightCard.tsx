@@ -59,7 +59,7 @@ export function DashboardChallengeSpotlightCard({ card }: DashboardChallengeSpot
           trackClassName="h-1.5"
           value={view.percentComplete}
         />
-        <div className="flex flex-wrap items-center gap-3 justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <DashboardChallengeSpotlightStats
             completedLabel={legend.completedLabel}
             destructive={destructive}

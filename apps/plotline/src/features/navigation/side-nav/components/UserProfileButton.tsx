@@ -16,7 +16,7 @@ export function UserProfileButton() {
     <div className="flex items-center gap-2">
       <UserButton fallback={<UserButtonSkeleton />} userProfileMode="modal" />
       <ShowIf condition={user != null}>
-        <span className="text-sm font-medium group-data-[collapsible=icon]:hidden overflow-hidden truncate">
+        <span className="truncate overflow-hidden text-sm font-medium group-data-[collapsible=icon]:hidden">
           {user?.fullName}
         </span>
       </ShowIf>

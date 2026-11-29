@@ -37,7 +37,7 @@ export function DashboardWatchlistRow({ card }: DashboardWatchlistRowProps) {
                 <ItemDescription>{card.description}</ItemDescription>
               </ShowIf>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground text-nowrap">
+                <span className="text-xs text-nowrap text-muted-foreground">
                   {card.titleCount} Titles
                 </span>
                 <WatchlistVisibilityBadge visibility={card.visibility} />

@@ -14,7 +14,7 @@ export function SidebarLogo() {
         src="/icon.png"
         width={35}
       />
-      <span className="text-lg font-medium truncate">Plotline</span>
+      <span className="truncate text-lg font-medium">Plotline</span>
     </Link>
   )
 }

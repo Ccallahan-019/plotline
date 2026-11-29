@@ -102,7 +102,7 @@ function PlatformLogoImage({
     <Image
       alt=""
       aria-hidden
-      className={cn('object-contain rounded-lg p-1', className)}
+      className={cn('rounded-lg object-contain p-1', className)}
       fill
       loading="eager"
       onError={handleError}

@@ -24,7 +24,7 @@ export function LogWatchPlatformField({
       {(field) => (
         <Field data-disabled={disabled}>
           <ShowIf condition={layout === 'expanded'}>
-            <div className="flex items-center gap-2 mb-1">
+            <div className="mb-1 flex items-center gap-2">
               <TvMinimal className="size-3 text-muted-foreground" />
               <FieldLabel className="leading-none">Where did you watch this?</FieldLabel>
             </div>

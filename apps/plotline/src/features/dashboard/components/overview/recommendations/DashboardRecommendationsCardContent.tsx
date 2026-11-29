@@ -37,12 +37,12 @@ export function DashboardRecommendationsCardContent({
   return (
     <ItemGroup className="flex-row">
       {data.items.map((item) => (
-        <Item className="p-0 flex-col items-start w-36" key={`${item.mediaType}-${item.tmdbId}`}>
+        <Item className="w-36 flex-col items-start p-0" key={`${item.mediaType}-${item.tmdbId}`}>
           <ItemHeader className="basis-auto">
             <Link href={dashboardTitleHref(item.mediaType, item.tmdbId)}>
               <MediaPoster
                 alt={item.title}
-                className="rounded-sm w-36"
+                className="w-36 rounded-sm"
                 ratio={2 / 3}
                 sizes="144px"
                 src={tmdbMediaUrl(item.posterPath, 'w185')}
@@ -50,7 +50,7 @@ export function DashboardRecommendationsCardContent({
             </Link>
           </ItemHeader>
           <ItemContent>
-            <ItemTitle className="min-w-0 w-36 flex-1 truncate line-clamp-1">
+            <ItemTitle className="line-clamp-1 w-36 min-w-0 flex-1 truncate">
               {item.title}
             </ItemTitle>
           </ItemContent>

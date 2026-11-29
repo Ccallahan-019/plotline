@@ -55,7 +55,7 @@ export function MediaGridItem({
   })
 
   return (
-    <Item className={cn('overflow-hidden p-0 content-start items-start', className)} ref={cardRef}>
+    <Item className={cn('content-start items-start overflow-hidden p-0', className)} ref={cardRef}>
       <ItemHeader className="relative w-full" ref={headerRef}>
         <MediaGridPoster media={media} ratio={2 / 3} />
         <MediaPosterReveal

@@ -45,7 +45,7 @@ export function DashboardStreaksSection() {
 
 function DashboardStatCardsSkeleton() {
   return (
-    <div className="grid sm:grid-cols-2 gap-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       {Array.from({ length: 4 }, (_, index) => (
         <DashboardWidgetSkeleton className="h-34" key={index} />
       ))}

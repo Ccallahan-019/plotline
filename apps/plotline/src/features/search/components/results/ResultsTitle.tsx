@@ -16,7 +16,7 @@ export function ResultsTitle() {
 
   if (isInitialLoading) {
     return (
-      <h1 className="flex text-muted-foreground items-center gap-2 text-xl font-medium">
+      <h1 className="flex items-center gap-2 text-xl font-medium text-muted-foreground">
         <Spinner aria-hidden="true" />
         Loading titles...
       </h1>

@@ -38,7 +38,7 @@ export function SliderRangeFilterField({
 
   return (
     <Field>
-      <FieldLabel className="font-semibold mb-2">{label}</FieldLabel>
+      <FieldLabel className="mb-2 font-semibold">{label}</FieldLabel>
       <Slider
         className="mb-1"
         max={max}
@@ -47,7 +47,7 @@ export function SliderRangeFilterField({
         step={step}
         value={range}
       />
-      <div className="flex items-center gap-2 justify-between">
+      <div className="flex items-center justify-between gap-2">
         <FieldDescription className="text-xs">{formatValue(range[0])}</FieldDescription>
         <FieldDescription className="text-xs">{formatValue(range[1])}</FieldDescription>
       </div>
