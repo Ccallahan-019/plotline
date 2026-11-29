@@ -77,7 +77,7 @@ export function MembershipCountsControl({
 
         <ShowIf condition={note != null}>
           <Tooltip>
-            <TooltipTrigger>
+            <TooltipTrigger delay={200}>
               <Info className="size-4 text-destructive" />
             </TooltipTrigger>
             <TooltipContent>{note}</TooltipContent>
