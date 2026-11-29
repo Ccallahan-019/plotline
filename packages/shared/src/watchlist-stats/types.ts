@@ -10,8 +10,14 @@ import type {
 export interface ComputeWatchlistStatsInput {
   challenge?: null | WatchlistChallengeConfig
   memberships: StatsMembershipInput[]
-  /** Completion latch from the stored cache. Reopen keeps it when the list is already fully watched. */
-  previousStats?: null | Pick<WatchlistStatsCache, 'completedAt' | 'completedTitleCount'>
+  /**
+   * Completion latch from the stored cache, plus the runtime total saved with it.
+   * Reopen keeps the latch when the list is already fully watched.
+   */
+  previousStats?: null | Pick<
+    WatchlistStatsCache,
+    'completedAt' | 'completedTitleCount' | 'eligibleRuntimeMinutes'
+  >
   referenceDate?: Date
   /**
    * Measure a latched list-size goal live again.
@@ -82,6 +88,12 @@ export interface WatchlistStatsCache {
   daysElapsed?: number
   daysRemaining?: number
   daysTotal?: number
+  /**
+   * Minutes of runtime for the titles in a list-size goal.
+   * Present only when every included title has a runtime. While a finish is latched this is the
+   * total stored at that finish, so later removals do not change it, and titles added after are left out.
+   */
+  eligibleRuntimeMinutes?: number
   goalCount?: number
   goalRuntimeMinutes?: number
   inProgress: number

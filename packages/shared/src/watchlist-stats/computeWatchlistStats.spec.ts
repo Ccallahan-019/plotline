@@ -75,6 +75,102 @@ describe('computeWatchlistStats list_size', () => {
     expect(stats.goalRuntimeMinutes).toBeUndefined()
   })
 
+  it('sums movie runtime and full series runtime for the hours pace', () => {
+    const stats = statsFor([
+      membership({
+        listStatus: 'completed',
+        media: { mediaType: 'movie', runtime: 120 },
+      }),
+      series({
+        listStatus: 'in_progress',
+        media: { mediaType: 'tv', runtime: 40, tvMeta: { episodeCount: 10 } },
+      }),
+      membership({
+        listStatus: 'planned',
+        media: { mediaType: 'movie', runtime: 90 },
+      }),
+    ])
+
+    expect(stats).toMatchObject({
+      completedRuntimeMinutes: 120,
+      eligibleRuntimeMinutes: 610,
+      remainingRuntimeMinutes: 490,
+    })
+  })
+
+  it('omits list runtime when a qualifying title has no length', () => {
+    const missingSeriesLength = statsFor([
+      membership({ listStatus: 'completed' }),
+      series({ listStatus: 'planned', media: { mediaType: 'tv', runtime: 40 } }),
+    ])
+    const emptyEpisodeCount = statsFor([
+      membership({
+        listStatus: 'planned',
+        media: { mediaType: 'tv', runtime: 40, tvMeta: { episodeCount: 0 } },
+      }),
+    ])
+
+    expect(missingSeriesLength.eligibleRuntimeMinutes).toBeUndefined()
+    expect(missingSeriesLength.completedRuntimeMinutes).toBeUndefined()
+    expect(missingSeriesLength.remainingRuntimeMinutes).toBeUndefined()
+    expect(emptyEpisodeCount.eligibleRuntimeMinutes).toBeUndefined()
+  })
+
+  it('leaves excluded titles and movies-only series out of the hours pace', () => {
+    const counted = statsFor(
+      [
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 50 },
+        }),
+        membership({
+          countsTowardGoal: false,
+          listStatus: 'planned',
+          media: { mediaType: 'movie', runtime: 400 },
+        }),
+        membership({ listStatus: 'skipped', media: { mediaType: 'movie', runtime: 80 } }),
+        series({
+          listStatus: 'planned',
+          media: { mediaType: 'tv', runtime: 40, tvMeta: { episodeCount: 8 } },
+        }),
+      ],
+      listSizeChallenge({ tvCountRule: 'movies_only' }),
+    )
+
+    expect(counted).toMatchObject({
+      completedRuntimeMinutes: 50,
+      eligibleRuntimeMinutes: 50,
+      remainingRuntimeMinutes: 0,
+    })
+  })
+
+  it('counts a movie with a zero runtime as a known length', () => {
+    const stats = statsFor([
+      membership({
+        listStatus: 'completed',
+        media: { mediaType: 'movie', runtime: 0 },
+      }),
+      membership({
+        listStatus: 'planned',
+        media: { mediaType: 'movie', runtime: 60 },
+      }),
+    ])
+
+    expect(stats).toMatchObject({
+      completedRuntimeMinutes: 0,
+      eligibleRuntimeMinutes: 60,
+      remainingRuntimeMinutes: 60,
+    })
+  })
+
+  it('stores zero runtime minutes for an empty list', () => {
+    const stats = statsFor([])
+
+    expect(stats.eligibleRuntimeMinutes).toBe(0)
+    expect(stats.completedRuntimeMinutes).toBe(0)
+    expect(stats.remainingRuntimeMinutes).toBe(0)
+  })
+
   it('drops series when the TV rule is movies only', () => {
     const stats = statsFor(
       [
@@ -325,6 +421,113 @@ describe('computeWatchlistStats list_size completion latch', () => {
       totalEligible: 3,
       unfinishedTitlesSinceCompletion: 2,
     })
+  })
+
+  it('keeps titles added after the finish out of the hours pace', () => {
+    const stats = withPrevious(
+      [
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 100 },
+        }),
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 80 },
+        }),
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 70 },
+        }),
+        membership({
+          addedAt: '2026-10-06T00:00:00.000Z',
+          listStatus: 'planned',
+          media: { mediaType: 'movie', runtime: 200 },
+        }),
+      ],
+      latched,
+    )
+
+    expect(stats).toMatchObject({
+      completedRuntimeMinutes: 250,
+      eligibleRuntimeMinutes: 250,
+      remaining: 0,
+      remainingRuntimeMinutes: 0,
+    })
+  })
+
+  it('keeps the finish-time runtime when a finished title is removed', () => {
+    const removed = withPrevious(
+      [
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 100 },
+        }),
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 80 },
+        }),
+      ],
+      { ...latched, eligibleRuntimeMinutes: 250 },
+    )
+    const cleared = withPrevious([], { ...latched, eligibleRuntimeMinutes: 250 })
+
+    expect(removed).toMatchObject({
+      completed: 3,
+      completedRuntimeMinutes: 250,
+      eligibleRuntimeMinutes: 250,
+      remainingRuntimeMinutes: 0,
+    })
+    expect(cleared).toMatchObject({
+      completed: 3,
+      completedTitleCount: 3,
+      eligibleRuntimeMinutes: 250,
+      remainingRuntimeMinutes: 0,
+    })
+  })
+
+  it('measures runtime live when the latch drops or a new finish replaces it', () => {
+    const unwatched = withPrevious(
+      [
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 100 },
+        }),
+        membership({
+          listStatus: 'in_progress',
+          media: { mediaType: 'movie', runtime: 80 },
+        }),
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 70 },
+        }),
+      ],
+      { ...latched, eligibleRuntimeMinutes: 250 },
+    )
+    const reset = computeWatchlistStats({
+      challenge: listSizeChallenge(),
+      memberships: [
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 40 },
+        }),
+        membership({
+          listStatus: 'completed',
+          media: { mediaType: 'movie', runtime: 60 },
+        }),
+      ],
+      previousStats: { ...latched, eligibleRuntimeMinutes: 999 },
+      referenceDate,
+      resetCompletion: true,
+    })
+
+    expect(unwatched.completedAt).toBeUndefined()
+    expect(unwatched).toMatchObject({
+      completedRuntimeMinutes: 170,
+      eligibleRuntimeMinutes: 250,
+      remainingRuntimeMinutes: 80,
+    })
+    expect(reset.completedAt).toBe(referenceDate.toISOString())
+    expect(reset.eligibleRuntimeMinutes).toBe(100)
   })
 
   it('counts a title added after the finish when an earlier title was removed', () => {

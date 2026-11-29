@@ -1,6 +1,8 @@
 import type { Watchlist } from '@plotline/payload-types'
+import type { ChallengeGoalType, TvCountRule } from '@plotline/shared/constants'
 import type {
   ChallengeMetaLabel,
+  ChallengePaceBadge,
   ChallengePaceInput,
   ChallengePaceTone,
 } from '@plotline/shared/watchlist-stats'
@@ -27,10 +29,45 @@ export type ChallengeDetailView = {
   unfinishedTitlesSinceCompletion: number
 }
 
+export type ChallengePaceChoice<Value extends string> = {
+  label: string
+  value: Value
+}
+
+export type ChallengePaceDisplay = {
+  measure: ChallengePaceMeasure
+  period: ChallengePacePeriod
+}
+
+export type ChallengePaceMeasure = 'count' | 'runtime'
+
+export type ChallengePacePeriod = 'day' | 'week'
+
 export type ChallengePaceRateLabel = {
   label: 'Original pace' | 'Required pace'
   value: string
 }
+
+export type ChallengePaceSelection = {
+  display: ChallengePaceDisplay
+  watchlistId: number
+}
+
+const PACE_MEASURES: Record<ChallengeGoalType, readonly ChallengePaceMeasure[]> = {
+  count: ['count'],
+  list_size: ['count', 'runtime'],
+  runtime_minutes: ['runtime'],
+}
+
+const PACE_PERIOD_DAYS: Record<ChallengePacePeriod, number> = {
+  day: 1,
+  week: 7,
+}
+
+export const CHALLENGE_PACE_PERIOD_OPTIONS: readonly ChallengePaceChoice<ChallengePacePeriod>[] = [
+  { label: 'Day', value: 'day' },
+  { label: 'Week', value: 'week' },
+]
 
 type ChallengePaceSource = {
   challenge?: null | Watchlist['challenge']
@@ -38,6 +75,26 @@ type ChallengePaceSource = {
 }
 
 type PaceUnit = 'films' | 'hrs' | 'titles'
+
+/**
+ * Unit toggle for the original and required pace rows.
+ *
+ * Count and runtime goals have one measure, so the card hides this toggle.
+ * A list goal offers titles (or films, when the list is movies only) and hours.
+ *
+ * @param goalType - Challenge goal. A missing type is treated as count
+ * @param tvCountRule - Movies-only lists label the count measure as films
+ * @returns The measures this goal can show, in toggle order
+ */
+export function challengePaceMeasureOptions(
+  goalType: ChallengeGoalType | null | undefined,
+  tvCountRule: null | TvCountRule | undefined,
+): ChallengePaceChoice<ChallengePaceMeasure>[] {
+  return paceMeasures(goalType).map((measure) => ({
+    label: paceMeasureLabel(measure, tvCountRule),
+    value: measure,
+  }))
+}
 
 /**
  * Daily rate still needed to finish the challenge by its due date.
@@ -48,7 +105,7 @@ type PaceUnit = 'films' | 'hrs' | 'titles'
  * @returns Copy such as `~ 1.5 titles / day`
  */
 export function formatRequiredChallengePace(watchlist: ChallengePaceSource): string {
-  return formatDailyPace(watchlist.statsCache?.requiredPerDay, getPaceUnit(watchlist))
+  return formatPace(watchlist.statsCache?.requiredPerDay, getPaceUnit(watchlist), 'day')
 }
 
 /**
@@ -56,39 +113,76 @@ export function formatRequiredChallengePace(watchlist: ChallengePaceSource): str
  *
  * Copy uses the detail variant (`31 / 52 titles`, or hours). Pace and the bar
  * come from `statsCache`. A missing cache stays "Not started" with an empty bar
- * so a new challenge is not marked complete. `paceTone` is `ahead` when the daily
- * rate is faster than required, and `destructive` when the challenge is behind or overdue.
+ * so a new challenge is not marked complete. The hero stays in the goal's own unit.
+ * Pace rows and the badge use `display` when that measure is allowed for the goal,
+ * and otherwise the goal's own measure. A list shown in hours judges ahead or behind
+ * from runtime per day, so the badge matches those rows. The period defaults to a day.
+ * `paceTone` is `ahead` when the selected rate is faster than required, and
+ * `destructive` when that rate is behind or the challenge is overdue.
  *
  * @param watchlist - Challenge settings and stats on the watchlist document
- * @returns Labels, tone, percent, meta rows, and daily pace rates for the progress card
+ * @param display - Measure and period for the original and required pace rows
+ * @returns Labels, tone, percent, meta rows, and pace rates for the progress card
  */
 export function getChallengeDetailView(
   watchlist: Pick<Watchlist, 'challenge' | 'statsCache'>,
+  display?: ChallengePaceDisplay,
 ): ChallengeDetailView {
-  const stats = watchlist.statsCache
-  const pace = formatChallengePace(toPaceInput(stats))
+  const { challenge, statsCache: stats } = watchlist
+  const paceDisplay = resolveChallengePaceDisplay(challenge?.goalType, display)
+  const pace = paceBadge(watchlist, paceDisplay)
   const progressLabel = formatChallengeProgress({
     completed: stats?.completed ?? 0,
-    goalCount: watchlist.challenge?.goalCount,
-    goalRuntimeMinutes: watchlist.challenge?.goalRuntimeMinutes,
-    goalType: watchlist.challenge?.goalType,
+    goalCount: challenge?.goalCount,
+    goalRuntimeMinutes: challenge?.goalRuntimeMinutes,
+    goalType: challenge?.goalType,
     totalEligible: stats?.totalEligible ?? 0,
-    tvCountRule: watchlist.challenge?.tvCountRule,
+    tvCountRule: challenge?.tvCountRule,
     variant: 'detail',
   })
   const progress = splitDetailProgressLabel(progressLabel)
 
   return {
-    meta: getChallengeMetaLabels(watchlist.challenge ?? {}),
+    meta: getChallengeMetaLabels(challenge ?? {}),
     newTitlesSinceCompletion: stats?.newTitlesSinceCompletion ?? 0,
     paceLabel: pace.label,
-    paceRates: getChallengePaceRates(watchlist),
+    paceRates: getChallengePaceRates(watchlist, paceDisplay),
     paceTone: pace.tone,
     percentComplete: stats?.percentComplete ?? 0,
     progressCompleted: progress.completed,
     progressGoal: progress.goal,
     progressLabel,
     unfinishedTitlesSinceCompletion: stats?.unfinishedTitlesSinceCompletion ?? 0,
+  }
+}
+
+/**
+ * Pace selection for the watchlist on screen.
+ *
+ * The same watchlist keeps the member's period and measure, and the measure is
+ * corrected when this goal cannot show it. A different watchlist starts at that
+ * goal's default, per day.
+ *
+ * @param watchlistId - Challenge whose selection this is
+ * @param goalType - Challenge goal. A missing type is treated as count
+ * @param selection - Selection already on screen. Omitted, or a different id, starts fresh
+ * @returns The selection to store for this watchlist
+ */
+export function paceDisplayForWatchlist(
+  watchlistId: number,
+  goalType: ChallengeGoalType | null | undefined,
+  selection?: ChallengePaceSelection,
+): ChallengePaceSelection {
+  if (selection != null && selection.watchlistId === watchlistId) {
+    return {
+      display: resolveChallengePaceDisplay(goalType, selection.display),
+      watchlistId,
+    }
+  }
+
+  return {
+    display: resolveChallengePaceDisplay(goalType),
+    watchlistId,
   }
 }
 
@@ -111,58 +205,109 @@ export function requiredPerDayInDisplayUnits(watchlist: ChallengePaceSource): nu
   return toDisplayAmountPerDay(amountPerDay, getPaceUnit(watchlist))
 }
 
-// `~10.2 hrs / day`. Runtime cache values are minutes per day.
-function formatDailyPace(amountPerDay: number | undefined, unit: PaceUnit): string {
+/**
+ * Measure and period the pace rows use for this goal.
+ *
+ * A runtime goal stays on hours. Count and list goals stay on titles unless the
+ * caller asked a list goal for hours. Week is kept either way.
+ *
+ * @param goalType - Challenge goal. A missing type is treated as count
+ * @param display - Requested measure and period. Omitted means the goal default, per day
+ * @returns A display this goal is allowed to show
+ */
+export function resolveChallengePaceDisplay(
+  goalType: ChallengeGoalType | null | undefined,
+  display?: ChallengePaceDisplay,
+): ChallengePaceDisplay {
+  const fallback = defaultChallengePaceDisplay(goalType)
+
+  if (!display) {
+    return fallback
+  }
+
+  const measure = paceMeasures(goalType).includes(display.measure)
+    ? display.measure
+    : fallback.measure
+
+  return { measure, period: display.period }
+}
+
+// List size uses the cached target, which changes as titles are added or removed.
+function countGoalUnits(watchlist: ChallengePaceSource): number | undefined {
+  const { challenge, statsCache } = watchlist
+
+  if (challenge?.goalType === 'list_size') {
+    return statsCache?.goalCount ?? statsCache?.totalEligible
+  }
+
+  return challenge?.goalCount ?? statsCache?.goalCount ?? statsCache?.totalEligible
+}
+
+// Films when the list ignores TV. Otherwise titles.
+function countPaceUnit(watchlist: ChallengePaceSource): PaceUnit {
+  if (watchlist.challenge?.tvCountRule === 'movies_only') {
+    return 'films'
+  }
+
+  return 'titles'
+}
+
+// Count goals start on titles. A runtime goal starts on hours. A list can switch later.
+function defaultChallengePaceDisplay(
+  goalType: ChallengeGoalType | null | undefined,
+): ChallengePaceDisplay {
+  return {
+    measure: goalType === 'runtime_minutes' ? 'runtime' : 'count',
+    period: 'day',
+  }
+}
+
+// A finite number, or nothing when the cache left the rate out.
+function finiteAmount(value: null | number | undefined): number | undefined {
+  if (value == null || !Number.isFinite(value)) {
+    return undefined
+  }
+
+  return value
+}
+
+// `~ 10.2 hrs / day`. Runtime amounts are minutes per day. Week is that rate times 7, rounded after scaling.
+function formatPace(
+  amountPerDay: number | undefined,
+  unit: PaceUnit,
+  period: ChallengePacePeriod,
+): string {
   if (amountPerDay == null || !Number.isFinite(amountPerDay)) {
     return '—'
   }
 
-  const display = toDisplayAmountPerDay(amountPerDay, unit)
-  const rounded = Math.round(display * 10) / 10
+  const scaled = toDisplayAmountPerDay(amountPerDay, unit) * PACE_PERIOD_DAYS[period]
+  const rounded = Math.round(scaled * 10) / 10
   const formatted = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 1,
     minimumFractionDigits: 1,
   }).format(rounded)
 
-  return `~ ${formatted} ${unit} / day`
+  return `~ ${formatted} ${unit} / ${period}`
 }
 
-/**
- * Original pace is the goal spread across the whole window. Required pace is the
- * rate still needed to finish by the due date.
- *
- * @param watchlist - Challenge settings plus cached pacing
- * @returns Original and required daily rates, or an em dash when a rate cannot be computed
- */
-function getChallengePaceRates(watchlist: ChallengePaceSource): ChallengePaceRateLabel[] {
-  const unit = getPaceUnit(watchlist)
-  const stats = watchlist.statsCache
-  const daysTotal = stats?.daysTotal
-  const goal = getGoalUnits(watchlist, unit)
-  const originalPerDay =
-    daysTotal != null && daysTotal > 0 && goal != null ? goal / daysTotal : undefined
+// Original pace is the goal spread across the whole window. Required pace is the rate still needed to finish on time.
+function getChallengePaceRates(
+  watchlist: ChallengePaceSource,
+  display: ChallengePaceDisplay,
+): ChallengePaceRateLabel[] {
+  const unit = paceUnitForMeasure(watchlist, display.measure)
 
   return [
-    { label: 'Original pace', value: formatDailyPace(originalPerDay, unit) },
-    { label: 'Required pace', value: formatRequiredChallengePace(watchlist) },
+    {
+      label: 'Original pace',
+      value: formatPace(originalAmountPerDay(watchlist, display.measure), unit, display.period),
+    },
+    {
+      label: 'Required pace',
+      value: formatPace(requiredAmountPerDay(watchlist, display.measure), unit, display.period),
+    },
   ]
-}
-
-// Goal size in the same units the cache uses for per-day rates (minutes or titles).
-// List size uses the cached target, which changes as titles are added or removed.
-function getGoalUnits(watchlist: ChallengePaceSource, unit: PaceUnit): number | undefined {
-  const challenge = watchlist.challenge
-  const stats = watchlist.statsCache
-
-  if (unit === 'hrs') {
-    return challenge?.goalRuntimeMinutes ?? stats?.goalRuntimeMinutes ?? stats?.totalEligible
-  }
-
-  if (challenge?.goalType === 'list_size') {
-    return stats?.goalCount ?? stats?.totalEligible
-  }
-
-  return challenge?.goalCount ?? stats?.goalCount ?? stats?.totalEligible
 }
 
 // Runtime rates display as hours. Count and list-size rates follow the progress copy: films or titles.
@@ -171,11 +316,158 @@ function getPaceUnit(watchlist: ChallengePaceSource): PaceUnit {
     return 'hrs'
   }
 
-  if (watchlist.challenge?.tvCountRule === 'movies_only') {
-    return 'films'
+  return countPaceUnit(watchlist)
+}
+
+// Titles, or minutes, that original pace divides by the length of the window.
+function goalAmount(
+  watchlist: ChallengePaceSource,
+  measure: ChallengePaceMeasure,
+): number | undefined {
+  if (measure === 'runtime') {
+    return runtimeGoalMinutes(watchlist)
   }
 
-  return 'titles'
+  return countGoalUnits(watchlist)
+}
+
+// Hours rates for a list, keeping the list status so complete and overdue still win.
+function listHoursPaceInput(
+  watchlist: ChallengePaceSource,
+  titleInput: ChallengePaceInput,
+): ChallengePaceInput {
+  const actualPerDay = listRuntimeActualPerDay(watchlist)
+  const requiredPerDay = requiredAmountPerDay(watchlist, 'runtime')
+
+  return {
+    ...titleInput,
+    actualPerDay,
+    onTrack:
+      actualPerDay != null && requiredPerDay != null ? actualPerDay >= requiredPerDay : undefined,
+    requiredPerDay,
+  }
+}
+
+// Completed minutes over days already elapsed. Day zero or a missing runtime leaves the rate out.
+function listRuntimeActualPerDay(watchlist: ChallengePaceSource): number | undefined {
+  const { statsCache } = watchlist
+  const daysElapsed = finiteAmount(statsCache?.daysElapsed)
+  const completedMinutes = finiteAmount(statsCache?.completedRuntimeMinutes)
+
+  if (daysElapsed == null || daysElapsed <= 0 || completedMinutes == null) {
+    return undefined
+  }
+
+  return completedMinutes / daysElapsed
+}
+
+// Goal size divided by the length of the window, in cache units (titles or minutes per day).
+function originalAmountPerDay(
+  watchlist: ChallengePaceSource,
+  measure: ChallengePaceMeasure,
+): number | undefined {
+  const daysTotal = watchlist.statsCache?.daysTotal
+  const goal = goalAmount(watchlist, measure)
+
+  if (daysTotal == null || daysTotal <= 0 || goal == null) {
+    return undefined
+  }
+
+  return goal / daysTotal
+}
+
+// Count goals and runtime goals use the cached rate. A list in hours uses minutes per day.
+function paceBadge(
+  watchlist: ChallengePaceSource,
+  display: ChallengePaceDisplay,
+): ChallengePaceBadge {
+  const titleInput = toPaceInput(watchlist.statsCache)
+
+  if (display.measure === 'count' || isRuntimeChallengeGoal(watchlist.challenge ?? {})) {
+    return formatChallengePace(titleInput)
+  }
+
+  return formatChallengePace(listHoursPaceInput(watchlist, titleInput))
+}
+
+// Movies-only count goals say Films. Every other count goal says Titles.
+function paceMeasureLabel(
+  measure: ChallengePaceMeasure,
+  tvCountRule: null | TvCountRule | undefined,
+): string {
+  if (measure === 'runtime') {
+    return 'Hours'
+  }
+
+  if (tvCountRule === 'movies_only') {
+    return 'Films'
+  }
+
+  return 'Titles'
+}
+
+// Count and runtime goals have one measure. A list goal has both.
+function paceMeasures(
+  goalType: ChallengeGoalType | null | undefined,
+): readonly ChallengePaceMeasure[] {
+  if (goalType == null) {
+    return PACE_MEASURES.count
+  }
+
+  return PACE_MEASURES[goalType]
+}
+
+// Hours, or the count unit the progress copy already uses.
+function paceUnitForMeasure(
+  watchlist: ChallengePaceSource,
+  measure: ChallengePaceMeasure,
+): PaceUnit {
+  if (measure === 'runtime') {
+    return 'hrs'
+  }
+
+  return countPaceUnit(watchlist)
+}
+
+// The cached title or minute rate, except a list shown in hours: that rate is remaining runtime over days left.
+// An empty list has no required title rate, so its hours pace stays blank too.
+function requiredAmountPerDay(
+  watchlist: ChallengePaceSource,
+  measure: ChallengePaceMeasure,
+): number | undefined {
+  const { statsCache } = watchlist
+  const requiredPerDay = finiteAmount(statsCache?.requiredPerDay)
+
+  if (measure === 'count' || isRuntimeChallengeGoal(watchlist.challenge ?? {})) {
+    return requiredPerDay
+  }
+
+  const daysRemaining = statsCache?.daysRemaining
+  const remainingMinutes = finiteAmount(statsCache?.remainingRuntimeMinutes)
+
+  if (
+    requiredPerDay == null ||
+    remainingMinutes == null ||
+    daysRemaining == null ||
+    daysRemaining <= 0
+  ) {
+    return undefined
+  }
+
+  return remainingMinutes / daysRemaining
+}
+
+// A runtime goal uses its stored minute target. A list uses the summed runtime of its titles.
+function runtimeGoalMinutes(watchlist: ChallengePaceSource): number | undefined {
+  const { challenge, statsCache } = watchlist
+
+  if (isRuntimeChallengeGoal(challenge ?? {})) {
+    return finiteAmount(
+      challenge?.goalRuntimeMinutes ?? statsCache?.goalRuntimeMinutes ?? statsCache?.totalEligible,
+    )
+  }
+
+  return finiteAmount(statsCache?.eligibleRuntimeMinutes)
 }
 
 // The hero styles the completed count apart from the goal (` / 52 titles`).

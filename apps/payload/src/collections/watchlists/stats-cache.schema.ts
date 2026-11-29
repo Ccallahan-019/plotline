@@ -13,6 +13,7 @@ export const watchlistStatsCacheObjectSchema: JSONSchema4 = {
     daysElapsed: { type: 'number' },
     daysRemaining: { type: 'number' },
     daysTotal: { type: 'number' },
+    eligibleRuntimeMinutes: { type: 'number' },
     goalCount: { type: 'number' },
     goalRuntimeMinutes: { type: 'number' },
     inProgress: { type: 'number' },
