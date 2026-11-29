@@ -122,6 +122,18 @@ export const tmdbGenreListSchema = z.object({
 export type TmdbGenre = z.infer<typeof genreSchema>
 export type TmdbGenreList = z.infer<typeof tmdbGenreListSchema>
 
+const tmdbCertificationSchema = z.object({
+  certification: z.string(),
+  order: z.number(),
+})
+
+export const tmdbCertificationListSchema = z.object({
+  certifications: z.record(z.string(), z.array(tmdbCertificationSchema)),
+})
+
+export type TmdbCertification = z.infer<typeof tmdbCertificationSchema>
+export type TmdbCertificationList = z.infer<typeof tmdbCertificationListSchema>
+
 const tmdbKeywordSchema = z.object({
   id: z.number(),
   name: z.string(),

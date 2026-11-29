@@ -2,6 +2,8 @@ import type { MediaType } from '../constants/media'
 
 import { includeVideoLanguage } from './include-video-language'
 import {
+  type TmdbCertificationList,
+  tmdbCertificationListSchema,
   type TmdbGenreList,
   tmdbGenreListSchema,
   type TmdbKeywordSearchResponse,
@@ -63,6 +65,15 @@ export class TmdbClient {
       sort_by: 'popularity.desc',
       ...params,
     })
+  }
+
+  /**
+   * Movie content ratings grouped by country.
+   *
+   * @returns Parsed `/certification/movie/list` payload, including each code's sort order
+   */
+  async getMovieCertifications(): Promise<TmdbCertificationList> {
+    return this.fetchValidated('/certification/movie/list', tmdbCertificationListSchema)
   }
 
   async getMovieDetails(id: number): Promise<TmdbMovieDetails> {

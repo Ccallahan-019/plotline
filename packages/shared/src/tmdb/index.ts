@@ -1,5 +1,8 @@
 export { createTmdbClient, TmdbClient, TmdbError } from './client'
 export {
+  type TmdbCertification,
+  type TmdbCertificationList,
+  tmdbCertificationListSchema,
   type TmdbGenre,
   type TmdbGenreList,
   tmdbGenreListSchema,

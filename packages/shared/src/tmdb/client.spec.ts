@@ -2,6 +2,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { TmdbClient } from './client'
 
+describe('TmdbClient movie certifications', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('loads the movie certification list', async () => {
+    const fetchMock = stubTitleFetch({
+      certifications: {
+        US: [{ certification: 'PG-13', meaning: 'Parents strongly cautioned.', order: 3 }],
+      },
+    })
+    const client = new TmdbClient({ accessToken: 'token' })
+
+    const list = await client.getMovieCertifications()
+
+    expect(requestUrl(fetchMock).pathname).toBe('/3/certification/movie/list')
+    expect(list.certifications.US?.[0]?.certification).toBe('PG-13')
+  })
+})
+
 describe('TmdbClient title videos', () => {
   afterEach(() => {
     vi.unstubAllGlobals()

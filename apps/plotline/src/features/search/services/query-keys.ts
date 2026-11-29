@@ -7,6 +7,9 @@ export const searchQueryKeys = {
   tmdbGenres: () => ['tmdb-genres'] as const,
   // TMDB keyword search is case-insensitive, so case variants share one cache entry.
   tmdbKeywords: (query: string) => ['tmdb-keywords', query.toLowerCase()] as const,
+  // `current` is used until watch providers report a region. A concrete code is that profile region.
+  tmdbMovieCertifications: (region?: string) =>
+    ['tmdb-movie-certifications', region ?? 'current'] as const,
   tmdbSearch: (
     mode: BrowseMode,
     q: string,

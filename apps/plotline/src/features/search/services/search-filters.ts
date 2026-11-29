@@ -5,6 +5,7 @@ import type {
   SearchSort,
 } from '@/features/search/types'
 
+import { parseCertificationToken } from '@/features/search/services/certification-filter'
 import { DEFAULT_SEARCH_SORT } from '@/features/search/types'
 
 export const MIN_TMDB_QUERY_LENGTH = 2
@@ -31,12 +32,15 @@ const MAX_ID_LIST_LENGTH = 50
 /**
  * Reads discover filters from the search request query string.
  * `genreIds`, `keywordIds` and `providerIds` are comma-separated positive integers; invalid values are dropped.
+ * `certificationMin` and `certificationMax` are movie content-rating codes; blank, `NR`, and other invalid tokens are dropped.
  *
  * @param searchParams - Request search params
  * @returns Filters passed to TMDB discover
  */
 export function parseSearchFilters(searchParams: URLSearchParams): SearchFilters {
   return {
+    certificationMax: parseCertificationToken(searchParams.get('certificationMax')),
+    certificationMin: parseCertificationToken(searchParams.get('certificationMin')),
     genreIds: parseIdList(searchParams.get('genreIds')),
     keywordIds: parseIdList(searchParams.get('keywordIds')),
     providerIds: parseIdList(searchParams.get('providerIds')),

@@ -26,6 +26,8 @@ function createClient() {
 describe('parseSearchFilters', () => {
   it('reads keyword ids and drops non-numeric values', () => {
     expect(parseSearchFilters(new URLSearchParams('keywordIds=1721,nope,9715'))).toEqual({
+      certificationMax: undefined,
+      certificationMin: undefined,
       genreIds: undefined,
       keywordIds: KEYWORD_IDS,
       providerIds: undefined,

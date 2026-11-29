@@ -1,5 +1,6 @@
 import type { FilterDefinition } from '../types'
 
+import { certificationFilterDefinition } from './certification-filter'
 import { genreFilterDefinition } from './genre-filter'
 import { keywordFilterDefinition } from './keyword-filter'
 import { mediaTypeFilterDefinition } from './media-type-filter'
@@ -35,6 +36,7 @@ export const TMDB_FILTER_DEFINITIONS: FilterDefinition[] = [
   keywordFilterDefinition,
   releaseYearFilterDefinition,
   ratingFilterDefinition,
+  certificationFilterDefinition,
   providerFilterDefinition,
   runtimeFilterDefinition,
 ]

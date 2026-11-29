@@ -2,6 +2,7 @@
 
 import { formatNumber } from '@plotline/shared/utils'
 
+import { Spinner } from '@/components/ui/spinner'
 import { ShowIf } from '@/components/utils/ShowIf'
 
 import { useBrowseMode } from '../../providers/BrowseModeProvider'
@@ -10,8 +11,17 @@ import { useTmdbBrowse } from '../../providers/TmdbBrowseProvider'
 
 export function ResultsTitle() {
   const { mode } = useBrowseMode()
-  const { query, searchResults } = useTmdbBrowse()
+  const { isInitialLoading, query, searchResults } = useTmdbBrowse()
   const { mediaType } = useMediaType()
+
+  if (isInitialLoading) {
+    return (
+      <h1 className="flex text-muted-foreground items-center gap-2 text-xl font-medium">
+        <Spinner aria-hidden="true" />
+        Loading titles...
+      </h1>
+    )
+  }
 
   const hasQuery = query.trim() !== ''
   const isMovie = mediaType === 'movie'
