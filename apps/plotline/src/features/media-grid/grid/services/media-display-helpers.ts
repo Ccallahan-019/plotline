@@ -6,12 +6,13 @@ import { MediaDisplay } from '../../types'
 const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p'
 const DEFAULT_POSTER_SIZE = 'w342'
 
+// Series length for a card: `1 episode`, `12 episodes`, or `null` when the count is missing.
 export function formatEpisodeCount(episodeCount?: null | number): null | string {
   if (!episodeCount) {
     return null
   }
 
-  return `${episodeCount} episodes`
+  return episodeCount === 1 ? '1 episode' : `${episodeCount} episodes`
 }
 
 export function formatReleaseYear(releaseDate?: null | string): null | string {

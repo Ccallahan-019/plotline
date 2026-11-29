@@ -71,7 +71,6 @@ export function WatchlistMembershipGridItem({
                 onRemove={onRemove}
                 slug={slug}
                 title={media.title}
-                triggerSize="icon"
               />
             </div>
           </div>

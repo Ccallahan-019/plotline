@@ -2,7 +2,24 @@ import type { Media } from '@plotline/payload-types'
 
 import { describe, expect, it } from 'vitest'
 
-import { toMediaDisplayFromMedia, toMediaDisplayFromTmdbResult } from '../media-display-helpers'
+import {
+  formatEpisodeCount,
+  toMediaDisplayFromMedia,
+  toMediaDisplayFromTmdbResult,
+} from '../media-display-helpers'
+
+describe('formatEpisodeCount', () => {
+  it('uses the singular when the series has one episode', () => {
+    expect(formatEpisodeCount(1)).toBe('1 episode')
+    expect(formatEpisodeCount(12)).toBe('12 episodes')
+  })
+
+  it('returns null when the count is missing', () => {
+    expect(formatEpisodeCount(null)).toBeNull()
+    expect(formatEpisodeCount(undefined)).toBeNull()
+    expect(formatEpisodeCount(0)).toBeNull()
+  })
+})
 
 describe('toMediaDisplayFromMedia', () => {
   it('keeps a movie backdrop', () => {

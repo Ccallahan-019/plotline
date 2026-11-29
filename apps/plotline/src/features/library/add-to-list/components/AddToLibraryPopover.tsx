@@ -95,7 +95,7 @@ export function AddToLibraryPopover({
             <PopoverTrigger
               aria-label={`Add ${media.title} to library`}
               render={
-                <Button className="shadow-sm backdrop-blur-sm" size="icon" variant="secondary" />
+                <Button className="shadow-sm backdrop-blur-sm" size="icon-sm" variant="secondary" />
               }
             >
               {triggerContent}

@@ -1,6 +1,10 @@
 import type { Media } from '@plotline/payload-types'
 
-import { formatReleaseYear } from '@/features/media-grid/grid/services/media-display-helpers'
+import {
+  formatEpisodeCount,
+  formatReleaseYear,
+  formatRuntime,
+} from '@/features/media-grid/grid/services/media-display-helpers'
 
 /**
  * Second metadata line for a membership row: when the title was added.
@@ -36,6 +40,31 @@ export function formatMembershipDescription(
 }
 
 /**
+ * Facts line under a membership description: primary genre and length.
+ *
+ * Films use runtime. Series use the episode count. Either part is omitted when
+ * it is missing. Returns `null` when media is absent or both parts are, so the
+ * row can skip an empty line.
+ *
+ * @param media - Populated media, or `null` when the row has no title metadata
+ * @returns A middle-dot separated line, or `null` when there is nothing to show
+ */
+export function formatMembershipFactsLabel(media: Media | null): null | string {
+  if (!media) {
+    return null
+  }
+
+  const { genres, mediaType, runtime, tvMeta } = media
+  const length =
+    mediaType === 'movie' ? formatRuntime(runtime) : formatEpisodeCount(tvMeta?.episodeCount)
+  const line = [primaryGenreName(genres), length]
+    .filter((part): part is string => part != null && part.length > 0)
+    .join(' · ')
+
+  return line.length > 0 ? line : null
+}
+
+/**
  * First metadata line for a membership row: release year and Film/Series.
  *
  * A missing year is omitted. Returns `null` when media was not populated.
@@ -65,4 +94,11 @@ function formatAddedToListDate(addedAt: string): null | string {
   }
 
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date)
+}
+
+// First non-blank genre, or `null` when the title lists none.
+function primaryGenreName(genres: Media['genres']): null | string {
+  const name = genres?.map((genre) => genre.name.trim()).find((genreName) => genreName.length > 0)
+
+  return name ?? null
 }
