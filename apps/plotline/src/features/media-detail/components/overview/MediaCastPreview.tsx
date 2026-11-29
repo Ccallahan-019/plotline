@@ -88,7 +88,7 @@ function MediaCastPreviewCard({ member }: MediaCastPreviewCardProps) {
   const { character, name, profilePath } = member
 
   return (
-    <Item className="flex-col items-start w-32 p-0" size="xs">
+    <Item className="w-32 flex-col items-start p-0" size="xs">
       <MediaCastAvatar profilePath={profilePath} />
       <ItemContent>
         <ItemTitle className="line-clamp-2">{name}</ItemTitle>

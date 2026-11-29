@@ -6,7 +6,7 @@ import { useDashboardActivity } from '@/features/dashboard/hooks/use-dashboard-a
 
 import { DashboardWidgetEmpty } from '../../state/DashboardWidgetEmpty'
 import { DashboardWidgetError } from '../../state/DashboardWidgetError'
-import { DashboardWidgetSkeleton } from '../../state/DashboardWidgetSkeleton'
+import { DashboardRecentlyWatchedListSkeleton } from './DashboardRecentlyWatchedListSkeleton'
 import { DashboardRecentlyWatchedRow } from './DashboardRecentlyWatchedRow'
 
 const RECENTLY_WATCHED_LIMIT = 4
@@ -24,15 +24,15 @@ export function DashboardRecentlyWatchedList({ timeZone }: DashboardRecentlyWatc
     timeZone,
   })
 
+  function handleRetry() {
+    void refetch()
+  }
+
   if (isPending) {
-    return <DashboardWidgetSkeleton className="h-40" />
+    return <DashboardRecentlyWatchedListSkeleton />
   }
 
   if (isError) {
-    const handleRetry = () => {
-      void refetch()
-    }
-
     return (
       <DashboardWidgetError
         message="Couldn't load recently watched titles."
@@ -56,7 +56,7 @@ export function DashboardRecentlyWatchedList({ timeZone }: DashboardRecentlyWatc
     <ItemGroup className="gap-2">
       {rows.map((row, index) => (
         <Fragment key={row.id}>
-          <DashboardRecentlyWatchedRow row={row} />
+          <DashboardRecentlyWatchedRow row={row} timeZone={timeZone} />
           <ShowIf condition={index !== rows.length - 1}>
             <ItemSeparator />
           </ShowIf>

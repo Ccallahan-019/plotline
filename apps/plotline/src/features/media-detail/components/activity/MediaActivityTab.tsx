@@ -27,14 +27,14 @@ export function MediaActivityTab({ watchEvents }: MediaActivityTabProps) {
   }
 
   return (
-    <div className="overflow-hidden border rounded-md">
+    <div className="overflow-hidden rounded-md border">
       <Table>
         <TableHeader className="bg-muted/50">
           <TableRow>
-            <TableHead className="uppercase tracking-wide text-xs">Activity Type</TableHead>
-            <TableHead className="uppercase tracking-wide text-xs">Platform</TableHead>
-            <TableHead className="uppercase tracking-wide text-xs">Watched On</TableHead>
-            <TableHead className="text-right uppercase tracking-wide text-xs">Runtime</TableHead>
+            <TableHead className="text-xs tracking-wide uppercase">Activity Type</TableHead>
+            <TableHead className="text-xs tracking-wide uppercase">Platform</TableHead>
+            <TableHead className="text-xs tracking-wide uppercase">Watched On</TableHead>
+            <TableHead className="text-right text-xs tracking-wide uppercase">Runtime</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -6,6 +6,7 @@ import type {
   SearchMediaType,
   SearchSort,
   TmdbGenresResponse,
+  TmdbMovieCertificationsResponse,
   TmdbWatchProvidersResponse,
 } from '@/features/search/types'
 
@@ -41,6 +42,8 @@ export function fetchTmdbBrowse(
 
   return fetchJson<TmdbSearchResponse>(
     `/api/tmdb/search${buildSearchParams({
+      certificationMax: discoverFilters.certificationMax,
+      certificationMin: discoverFilters.certificationMin,
       genreIds: discoverFilters.genreIds?.join(','),
       keywordIds: discoverFilters.keywordIds?.join(','),
       mediaType,
@@ -73,6 +76,15 @@ export function fetchTmdbKeywords(query: string): Promise<TmdbKeywordSearchRespo
   return fetchJson<TmdbKeywordSearchResponse>(
     `/api/tmdb/keywords${buildSearchParams({ q: query })}`,
   )
+}
+
+/**
+ * Loads movie content ratings for the signed-in viewer's region.
+ *
+ * @returns Certifications with `NR` removed, plus the region they belong to
+ */
+export function fetchTmdbMovieCertifications(): Promise<TmdbMovieCertificationsResponse> {
+  return fetchJson<TmdbMovieCertificationsResponse>('/api/tmdb/certifications')
 }
 
 export function fetchTmdbSearch(

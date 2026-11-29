@@ -7,7 +7,7 @@ import { DashboardWidgetError } from '../../state/DashboardWidgetError'
 import { DashboardWidgetSkeleton } from '../../state/DashboardWidgetSkeleton'
 import { DashboardWatchlistRows } from './DashboardWatchlistRows'
 
-const WATCHLIST_PREVIEW_LIMIT = 4
+const WATCHLIST_PREVIEW_LIMIT = 3
 
 type DashboardWatchlistsContentProps = {
   query: UseQueryResult<NoInfer<WatchlistCard[]>, Error>
@@ -16,15 +16,21 @@ type DashboardWatchlistsContentProps = {
 export function DashboardWatchlistsContent({ query }: DashboardWatchlistsContentProps) {
   const { data, isError, isLoading, refetch } = query
 
+  const handleRetry = () => {
+    void refetch()
+  }
+
   if (isLoading) {
-    return <DashboardWidgetSkeleton className="h-40" />
+    return (
+      <div className="flex flex-col gap-2">
+        {Array.from({ length: WATCHLIST_PREVIEW_LIMIT }, (_, index) => (
+          <DashboardWidgetSkeleton className="h-30.5" key={index} />
+        ))}
+      </div>
+    )
   }
 
   if (isError) {
-    const handleRetry = () => {
-      void refetch()
-    }
-
     return <DashboardWidgetError message="Couldn't load watchlists." onRetry={handleRetry} />
   }
 

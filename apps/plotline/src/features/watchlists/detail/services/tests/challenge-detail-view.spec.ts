@@ -2,7 +2,13 @@ import type { Watchlist } from '@plotline/payload-types'
 
 import { describe, expect, it } from 'vitest'
 
-import { getChallengeDetailView } from '../challenge-detail-view'
+import {
+  challengePaceMeasureOptions,
+  getChallengeDetailView,
+  hasListRuntimeTotal,
+  paceDisplayForWatchlist,
+  resolveChallengePaceDisplay,
+} from '../challenge-detail-view'
 
 describe('getChallengeDetailView', () => {
   it('uses the detail progress line and lists the four meta labels', () => {
@@ -222,6 +228,307 @@ describe('getChallengeDetailView', () => {
       { label: 'Original pace', value: '—' },
       { label: 'Required pace', value: '—' },
     ])
+  })
+
+  it('scales the same daily rate to a week and keeps a count goal on titles', () => {
+    const titles = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalCount: 52, goalType: 'count' },
+        statsCache: stats({
+          daysTotal: 20,
+          requiredPerDay: 1.54,
+          totalEligible: 40,
+        }),
+      }),
+      { measure: 'runtime', period: 'week' },
+    )
+    const films = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalCount: 10, goalType: 'count', tvCountRule: 'movies_only' },
+        statsCache: stats({ daysTotal: 4, requiredPerDay: 3 }),
+      }),
+      { measure: 'count', period: 'week' },
+    )
+    const hours = getChallengeDetailView(
+      watchlist({
+        challenge: {
+          enabled: true,
+          goalRuntimeMinutes: 2400,
+          goalType: 'runtime_minutes',
+        },
+        statsCache: stats({
+          daysTotal: 20,
+          goalRuntimeMinutes: 2400,
+          requiredPerDay: 614.4,
+          totalEligible: 2400,
+        }),
+      }),
+      { measure: 'count', period: 'week' },
+    )
+
+    expect(titles.paceRates).toEqual([
+      { label: 'Original pace', value: '~ 18.2 titles / week' },
+      { label: 'Required pace', value: '~ 10.8 titles / week' },
+    ])
+    expect(films.paceRates).toEqual([
+      { label: 'Original pace', value: '~ 17.5 films / week' },
+      { label: 'Required pace', value: '~ 21.0 films / week' },
+    ])
+    expect(hours.paceRates).toEqual([
+      { label: 'Original pace', value: '~ 14.0 hrs / week' },
+      { label: 'Required pace', value: '~ 71.7 hrs / week' },
+    ])
+  })
+
+  it('uses list runtime for an hours pace and leaves the rate blank when a title has no length', () => {
+    const hours = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalType: 'list_size' },
+        statsCache: stats({
+          daysRemaining: 5,
+          daysTotal: 10,
+          eligibleRuntimeMinutes: 6000,
+          goalCount: 4,
+          remainingRuntimeMinutes: 3000,
+          requiredPerDay: 0.4,
+        }),
+      }),
+      { measure: 'runtime', period: 'day' },
+    )
+    const week = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalType: 'list_size', tvCountRule: 'movies_only' },
+        statsCache: stats({
+          daysRemaining: 5,
+          daysTotal: 10,
+          eligibleRuntimeMinutes: 6000,
+          goalCount: 4,
+          remainingRuntimeMinutes: 3000,
+          requiredPerDay: 0.4,
+        }),
+      }),
+      { measure: 'runtime', period: 'week' },
+    )
+    const unknown = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalType: 'list_size' },
+        statsCache: stats({
+          daysRemaining: 5,
+          daysTotal: 10,
+          goalCount: 4,
+          requiredPerDay: 0.4,
+        }),
+      }),
+      { measure: 'runtime', period: 'day' },
+    )
+    const finished = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalType: 'list_size' },
+        statsCache: stats({
+          daysRemaining: 5,
+          daysTotal: 10,
+          eligibleRuntimeMinutes: 900,
+          goalCount: 3,
+          remainingRuntimeMinutes: 0,
+          requiredPerDay: 0,
+        }),
+      }),
+      { measure: 'runtime', period: 'day' },
+    )
+    const empty = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalType: 'list_size' },
+        statsCache: stats({
+          daysRemaining: 20,
+          daysTotal: 30,
+          eligibleRuntimeMinutes: 0,
+          goalCount: 0,
+          remainingRuntimeMinutes: 0,
+        }),
+      }),
+      { measure: 'runtime', period: 'day' },
+    )
+
+    expect(hours.paceRates).toEqual([
+      { label: 'Original pace', value: '~ 10.0 hrs / day' },
+      { label: 'Required pace', value: '~ 10.0 hrs / day' },
+    ])
+    expect(week.paceRates).toEqual([
+      { label: 'Original pace', value: '~ 70.0 hrs / week' },
+      { label: 'Required pace', value: '~ 70.0 hrs / week' },
+    ])
+    // Without a runtime total the hours request shows titles pace instead of blank rows.
+    expect(unknown.paceRates).toEqual([
+      { label: 'Original pace', value: '~ 0.4 titles / day' },
+      { label: 'Required pace', value: '~ 0.4 titles / day' },
+    ])
+    expect(finished.paceRates).toEqual([
+      { label: 'Original pace', value: '~ 1.5 hrs / day' },
+      { label: 'Required pace', value: '~ 0.0 hrs / day' },
+    ])
+    expect(empty.paceRates).toEqual([
+      { label: 'Original pace', value: '~ 0.0 hrs / day' },
+      { label: 'Required pace', value: '—' },
+    ])
+  })
+
+  it('judges a list in hours by runtime pace', () => {
+    const behindInHours = watchlist({
+      challenge: { enabled: true, goalType: 'list_size' },
+      statsCache: stats({
+        actualPerDay: 2,
+        completedRuntimeMinutes: 60,
+        daysElapsed: 10,
+        daysRemaining: 10,
+        daysTotal: 20,
+        eligibleRuntimeMinutes: 5460,
+        onTrack: true,
+        remaining: 4,
+        remainingRuntimeMinutes: 5400,
+        requiredPerDay: 0.4,
+        status: 'active',
+      }),
+    })
+    const aheadInHours = watchlist({
+      challenge: { enabled: true, goalType: 'list_size' },
+      statsCache: stats({
+        actualPerDay: 0.1,
+        completedRuntimeMinutes: 3000,
+        daysElapsed: 10,
+        daysRemaining: 10,
+        eligibleRuntimeMinutes: 3600,
+        onTrack: false,
+        remaining: 4,
+        remainingRuntimeMinutes: 600,
+        requiredPerDay: 1,
+        status: 'active',
+      }),
+    })
+    const missingRuntime = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalType: 'list_size' },
+        statsCache: stats({
+          actualPerDay: 2,
+          daysElapsed: 10,
+          daysRemaining: 10,
+          onTrack: true,
+          requiredPerDay: 0.4,
+          status: 'active',
+        }),
+      }),
+      { measure: 'runtime', period: 'day' },
+    )
+    const overdue = getChallengeDetailView(
+      watchlist({
+        challenge: { enabled: true, goalType: 'list_size' },
+        statsCache: stats({
+          completedRuntimeMinutes: 3000,
+          daysElapsed: 10,
+          daysRemaining: 0,
+          eligibleRuntimeMinutes: 3600,
+          remainingRuntimeMinutes: 600,
+          status: 'overdue',
+        }),
+      }),
+      { measure: 'runtime', period: 'day' },
+    )
+
+    expect(getChallengeDetailView(behindInHours).paceTone).toBe('ahead')
+    expect(
+      getChallengeDetailView(behindInHours, { measure: 'runtime', period: 'day' }),
+    ).toMatchObject({
+      paceLabel: 'Behind pace · 10 days left',
+      paceTone: 'destructive',
+    })
+    expect(getChallengeDetailView(aheadInHours).paceTone).toBe('destructive')
+    expect(
+      getChallengeDetailView(aheadInHours, { measure: 'runtime', period: 'day' }).paceTone,
+    ).toBe('ahead')
+    // No runtime total is cached, so the hours request falls back to titles pace.
+    expect(missingRuntime.paceTone).toBe('ahead')
+    expect(missingRuntime.paceLabel).toBe('Ahead of pace · 10 days left')
+    expect(overdue.paceLabel).toBe('Overdue')
+    expect(overdue.paceTone).toBe('destructive')
+  })
+
+  it('resets pace display for another watchlist and keeps it on the same one', () => {
+    const hoursWeek = paceDisplayForWatchlist(1, 'list_size', {
+      display: { measure: 'runtime', period: 'week' },
+      watchlistId: 1,
+    })
+
+    expect(hoursWeek.display).toEqual({ measure: 'runtime', period: 'week' })
+    expect(paceDisplayForWatchlist(2, 'list_size', hoursWeek)).toEqual({
+      display: { measure: 'count', period: 'day' },
+      watchlistId: 2,
+    })
+    expect(paceDisplayForWatchlist(1, 'count', hoursWeek).display).toEqual({
+      measure: 'count',
+      period: 'week',
+    })
+  })
+
+  it('hides the hours measure for a list that has no runtime total', () => {
+    expect(hasListRuntimeTotal(stats({ eligibleRuntimeMinutes: 0 }))).toBe(true)
+    expect(hasListRuntimeTotal(stats({ eligibleRuntimeMinutes: 5460 }))).toBe(true)
+    expect(hasListRuntimeTotal(stats({}))).toBe(false)
+    expect(hasListRuntimeTotal(null)).toBe(false)
+    expect(challengePaceMeasureOptions('list_size', 'tv_by_episode', false)).toEqual([
+      { label: 'Titles', value: 'count' },
+    ])
+    expect(challengePaceMeasureOptions('list_size', 'movies_only', false)).toEqual([
+      { label: 'Films', value: 'count' },
+    ])
+    // Runtime goals use their own target, so they never depend on the list total.
+    expect(challengePaceMeasureOptions('runtime_minutes', null, false)).toEqual([
+      { label: 'Hours', value: 'runtime' },
+    ])
+    expect(
+      resolveChallengePaceDisplay('list_size', { measure: 'runtime', period: 'week' }, false),
+    ).toEqual({ measure: 'count', period: 'week' })
+    expect(
+      paceDisplayForWatchlist(
+        1,
+        'list_size',
+        { display: { measure: 'runtime', period: 'day' }, watchlistId: 1 },
+        false,
+      ).display,
+    ).toEqual({ measure: 'count', period: 'day' })
+  })
+
+  it('offers hours only on a list, and films when the list is movies only', () => {
+    expect(challengePaceMeasureOptions('count', 'tv_as_series')).toEqual([
+      { label: 'Titles', value: 'count' },
+    ])
+    expect(challengePaceMeasureOptions('count', 'movies_only')).toEqual([
+      { label: 'Films', value: 'count' },
+    ])
+    expect(challengePaceMeasureOptions('runtime_minutes', null)).toEqual([
+      { label: 'Hours', value: 'runtime' },
+    ])
+    expect(challengePaceMeasureOptions('list_size', 'tv_by_episode')).toEqual([
+      { label: 'Titles', value: 'count' },
+      { label: 'Hours', value: 'runtime' },
+    ])
+    expect(challengePaceMeasureOptions('list_size', 'movies_only')).toEqual([
+      { label: 'Films', value: 'count' },
+      { label: 'Hours', value: 'runtime' },
+    ])
+    expect(challengePaceMeasureOptions(null, null)).toEqual([{ label: 'Titles', value: 'count' }])
+    expect(resolveChallengePaceDisplay('count', { measure: 'runtime', period: 'week' })).toEqual({
+      measure: 'count',
+      period: 'week',
+    })
+    expect(resolveChallengePaceDisplay('runtime_minutes')).toEqual({
+      measure: 'runtime',
+      period: 'day',
+    })
+    expect(
+      resolveChallengePaceDisplay('list_size', { measure: 'runtime', period: 'week' }),
+    ).toEqual({
+      measure: 'runtime',
+      period: 'week',
+    })
   })
 
   it('keeps a challenge without stats neutral instead of complete', () => {

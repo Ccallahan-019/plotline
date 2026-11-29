@@ -9,7 +9,7 @@ import { DashboardRecommendations } from '@/features/dashboard/types'
 import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 
 import { DashboardWidgetError } from '../../state/DashboardWidgetError'
-import { DashboardWidgetSkeleton } from '../../state/DashboardWidgetSkeleton'
+import { DashboardRecommendationsCardContentSkeleton } from './DashboardRecommendationsCardContentSkeleton'
 
 type DashboardRecommendationsCardContentProps = {
   query: UseQueryResult<NoInfer<DashboardRecommendations>, Error>
@@ -21,7 +21,7 @@ export function DashboardRecommendationsCardContent({
   const { data, isError, isLoading, refetch } = query
 
   if (isLoading) {
-    return <DashboardWidgetSkeleton className="h-48" />
+    return <DashboardRecommendationsCardContentSkeleton />
   }
 
   if (isError) {
@@ -37,12 +37,12 @@ export function DashboardRecommendationsCardContent({
   return (
     <ItemGroup className="flex-row">
       {data.items.map((item) => (
-        <Item className="p-0 flex-col items-start w-36" key={`${item.mediaType}-${item.tmdbId}`}>
+        <Item className="w-36 flex-col items-start p-0" key={`${item.mediaType}-${item.tmdbId}`}>
           <ItemHeader className="basis-auto">
             <Link href={dashboardTitleHref(item.mediaType, item.tmdbId)}>
               <MediaPoster
                 alt={item.title}
-                className="rounded-sm w-36"
+                className="w-36 rounded-sm"
                 ratio={2 / 3}
                 sizes="144px"
                 src={tmdbMediaUrl(item.posterPath, 'w185')}
@@ -50,7 +50,9 @@ export function DashboardRecommendationsCardContent({
             </Link>
           </ItemHeader>
           <ItemContent>
-            <ItemTitle>{item.title}</ItemTitle>
+            <ItemTitle className="line-clamp-1 w-36 min-w-0 flex-1 truncate">
+              {item.title}
+            </ItemTitle>
           </ItemContent>
         </Item>
       ))}

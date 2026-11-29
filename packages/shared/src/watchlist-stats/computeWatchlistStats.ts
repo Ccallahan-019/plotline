@@ -10,6 +10,12 @@ type LatchedCompletion = CompletionLatch &
     Pick<WatchlistStatsCache, 'newTitlesSinceCompletion' | 'unfinishedTitlesSinceCompletion'>
   >
 
+type ListRuntimeMinutes = {
+  completed: number
+  remaining: number
+  total: number
+}
+
 type MembershipTotals = {
   completed: number
   inProgress: number
@@ -34,8 +40,12 @@ type TitlesAddedSinceCompletion = {
  * Reopen measures the list live, and keeps the stored finish when every current title is
  * already watched. Reset ignores the stored finish, for a change to which titles qualify.
  * An empty list-size goal that never finished is not started, or overdue past due.
+ * A list-size goal also stores the runtime of those titles when every one of them
+ * has a length, so the detail card can show an hours pace. The first finish stores
+ * that total on the latch. Later recalculations keep it, so removing a finished title
+ * does not shrink the hours, and titles added after the finish stay out of the sum.
  *
- * @param input.previousStats - Stored latch fields. A missing latch starts a new one when the list is fully watched
+ * @param input.previousStats - Stored latch fields and the runtime total saved with that finish. A missing latch starts a new one when the list is fully watched
  * @param input.reopenCompletion - Measure live again. A fully watched list keeps `previousStats`
  * @param input.resetCompletion - Discard `previousStats`. A fully watched list latches a new finish
  * @returns The stats cache, with pacing when the challenge is enabled
@@ -130,6 +140,16 @@ export function computeWatchlistStats(input: ComputeWatchlistStatsInput): Watchl
     stats.remainingRuntimeMinutes = remainingRuntimeMinutes
   }
 
+  if (isListSizeGoal) {
+    const runtime = listGoalRuntime(qualifyingMemberships, completion, input.previousStats)
+
+    if (runtime) {
+      stats.eligibleRuntimeMinutes = runtime.total
+      stats.completedRuntimeMinutes = runtime.completed
+      stats.remainingRuntimeMinutes = runtime.remaining
+    }
+  }
+
   if (challenge?.enabled) {
     return refreshChallengePacing({
       challenge,
@@ -199,6 +219,77 @@ function isAddedAfterCompletion(addedAt: string, completedAt: string): boolean {
   return !Number.isNaN(added) && !Number.isNaN(completed) && added > completed
 }
 
+// The runtime total saved with this same finish. A new latch, or a latch that never stored
+// one, has nothing to reuse. A negative or non-finite value is ignored.
+function latchedRuntimeMinutes(
+  completion: LatchedCompletion | null,
+  previous: ComputeWatchlistStatsInput['previousStats'],
+): number | undefined {
+  if (completion == null || previous?.completedAt !== completion.completedAt) {
+    return undefined
+  }
+
+  const minutes = previous.eligibleRuntimeMinutes
+
+  if (minutes == null || !Number.isFinite(minutes) || minutes < 0) {
+    return undefined
+  }
+
+  return minutes
+}
+
+// Minutes for the list-size hours pace. A continuing latch reuses the total stored at the
+// finish. Otherwise the sum comes from the titles on the list now.
+function listGoalRuntime(
+  memberships: readonly StatsMembershipInput[],
+  completion: LatchedCompletion | null,
+  previous: ComputeWatchlistStatsInput['previousStats'],
+): ListRuntimeMinutes | undefined {
+  const snapshot = latchedRuntimeMinutes(completion, previous)
+
+  if (snapshot != null) {
+    return { completed: snapshot, remaining: 0, total: snapshot }
+  }
+
+  return listGoalRuntimeMinutes(memberships, completion?.completedAt)
+}
+
+// Minutes for the titles a list-size hours pace covers. An unfinished title keeps its full
+// runtime in the remainder until it is completed. A latched finish excludes later adds and
+// has nothing left. One title without a length omits the whole sum.
+function listGoalRuntimeMinutes(
+  memberships: readonly StatsMembershipInput[],
+  completedAt: string | undefined,
+): ListRuntimeMinutes | undefined {
+  const included =
+    completedAt == null
+      ? memberships
+      : memberships.filter((membership) => !isAddedAfterCompletion(membership.addedAt, completedAt))
+
+  let completed = 0
+  let total = 0
+
+  for (const membership of included) {
+    const minutes = titleRuntimeMinutes(membership)
+
+    if (minutes == null) {
+      return undefined
+    }
+
+    total += minutes
+
+    if (completedAt != null || membership.listStatus === 'completed') {
+      completed += minutes
+    }
+  }
+
+  if (completedAt != null) {
+    return { completed: total, remaining: 0, total }
+  }
+
+  return { completed, remaining: total - completed, total }
+}
+
 // The stored latch while it still holds, or a new one when every qualifying title on a
 // non-empty list is done. Reopen drops the latch unless the list is already fully watched, so
 // that finish time stays put. Reset ignores the stored latch, for rule changes that alter
@@ -253,6 +344,27 @@ function sumWeightedUnits(memberships: StatsMembershipInput[]): MembershipTotals
     inProgress: memberships.reduce((sum, membership) => sum + getInProgressWeight(membership), 0),
     totalEligible: memberships.reduce((sum, membership) => sum + getEligibleWeight(membership), 0),
   }
+}
+
+// A movie is its runtime. A series is episode count times average episode runtime, because
+// `media.runtime` stores the typical episode length. A missing length cannot be summed.
+function titleRuntimeMinutes(membership: StatsMembershipInput): number | undefined {
+  const { mediaType, runtime, tvMeta } = membership.media
+  const episodeCount = tvMeta?.episodeCount
+
+  if (runtime == null || !Number.isFinite(runtime) || runtime < 0) {
+    return undefined
+  }
+
+  if (mediaType === 'movie') {
+    return runtime
+  }
+
+  if (episodeCount == null || !Number.isFinite(episodeCount) || episodeCount <= 0) {
+    return undefined
+  }
+
+  return episodeCount * runtime
 }
 
 // Qualifying titles added strictly after the finish. Removing an older title does not cancel a later add.

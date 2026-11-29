@@ -10,7 +10,7 @@ export function MediaTitleHeroBackdrop({ backdropUrl }: MediaTitleHeroBackdropPr
       {backdropUrl ? (
         <Image alt="" className="object-cover" fill priority sizes="100vw" src={backdropUrl} />
       ) : null}
-      <div className="absolute inset-0 bg-background/80" />
+      <div className="absolute inset-0 bg-background/75" />
     </div>
   )
 }

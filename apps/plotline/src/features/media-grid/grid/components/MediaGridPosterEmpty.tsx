@@ -17,7 +17,7 @@ export function MediaGridPosterEmpty({ className, rating, ratio }: MediaGridPost
 
   return (
     <AspectRatio
-      className={cn('w-full relative bg-muted rounded-md overflow-hidden', className)}
+      className={cn('relative w-full overflow-hidden rounded-md bg-muted', className)}
       ratio={ratio}
     >
       <ShowIf condition={showRating}>

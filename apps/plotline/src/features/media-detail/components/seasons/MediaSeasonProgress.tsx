@@ -32,7 +32,7 @@ export function MediaSeasonProgress({ episodeCount, progress }: MediaSeasonProgr
   return (
     <Progress
       aria-hidden
-      className="w-full gap-1 flex-col-reverse"
+      className="w-full flex-col-reverse gap-1"
       max={episodeCount}
       value={watchedCount}
     >

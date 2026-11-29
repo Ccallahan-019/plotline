@@ -15,7 +15,7 @@ export function LibraryPage() {
 
           <LibraryFilterBar />
 
-          <section className="flex flex-col gap-5 scroll-mt-6" id="library-results">
+          <section className="flex scroll-mt-6 flex-col gap-5" id="library-results">
             <LibraryGrid />
             <LibraryPagination />
           </section>

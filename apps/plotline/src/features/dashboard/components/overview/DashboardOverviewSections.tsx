@@ -12,7 +12,7 @@ export function DashboardMonthlyChartSection() {
     <DashboardOverviewSlot
       emptyMessage="No titles per month found."
       errorMessage="Couldn't load titles per month."
-      skeleton={<DashboardWidgetSkeleton className="h-64" />}
+      skeleton={<DashboardWidgetSkeleton className="h-71.5" />}
     >
       {(summary) => <DashboardMonthlyChart summary={summary} />}
     </DashboardOverviewSlot>
@@ -36,7 +36,7 @@ export function DashboardStreaksSection() {
     <DashboardOverviewSlot
       emptyMessage="No streaks found."
       errorMessage="Couldn't load streaks."
-      skeleton={<DashboardWidgetSkeleton className="h-64" />}
+      skeleton={<DashboardWidgetSkeleton className="h-47.5" />}
     >
       {(summary) => <DashboardStreaks summary={summary} />}
     </DashboardOverviewSlot>
@@ -45,9 +45,9 @@ export function DashboardStreaksSection() {
 
 function DashboardStatCardsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       {Array.from({ length: 4 }, (_, index) => (
-        <DashboardWidgetSkeleton className="h-28" key={index} />
+        <DashboardWidgetSkeleton className="h-34" key={index} />
       ))}
     </div>
   )

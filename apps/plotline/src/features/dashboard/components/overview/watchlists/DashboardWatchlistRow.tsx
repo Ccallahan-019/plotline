@@ -15,6 +15,8 @@ type DashboardWatchlistRowProps = {
 }
 
 export function DashboardWatchlistRow({ card }: DashboardWatchlistRowProps) {
+  const titlesLabel = card.titleCount === 1 ? 'Title' : 'Titles'
+
   return (
     <Link
       className="block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -34,11 +36,11 @@ export function DashboardWatchlistRow({ card }: DashboardWatchlistRowProps) {
             <ItemContent>
               <ItemTitle className="line-clamp-2">{card.name}</ItemTitle>
               <ShowIf condition={card.description != null}>
-                <ItemDescription>{card.description}</ItemDescription>
+                <ItemDescription className="text-foreground">{card.description}</ItemDescription>
               </ShowIf>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground text-nowrap">
-                  {card.titleCount} Titles
+                <span className="text-xs text-nowrap">
+                  {card.titleCount} {titlesLabel}
                 </span>
                 <WatchlistVisibilityBadge visibility={card.visibility} />
               </div>

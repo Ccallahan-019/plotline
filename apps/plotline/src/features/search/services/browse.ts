@@ -8,6 +8,7 @@ import type {
   SearchSort,
 } from '@/features/search/types'
 
+import { certificationDiscoverParams } from '@/features/search/services/certification-filter'
 import { getDiscoverSortParams } from '@/features/search/services/resolve-sort-by'
 import { MIN_TMDB_QUERY_LENGTH } from '@/features/search/services/search-filters'
 
@@ -38,10 +39,12 @@ export async function browseTmdb(
 /**
  * Builds TMDB discover query params from parsed search filters.
  * Keywords use comma-separated `with_keywords` so a title must include every selected keyword.
+ * Movie content ratings use an exact `certification` when both bounds match, and a
+ * `certification.gte` / `certification.lte` span otherwise. The viewer's region is `certification_country`.
  *
  * @param filters - Parsed discover filters; keyword names are already reduced to ids
  * @param mediaType - Movie or TV, which selects the release-date param names
- * @param watchRegion - Region sent when watch providers are set
+ * @param watchRegion - Region sent with watch providers and movie content ratings
  * @returns Discover query params without sort
  */
 function buildDiscoverParams(
@@ -49,55 +52,70 @@ function buildDiscoverParams(
   mediaType: SearchMediaType,
   watchRegion: string,
 ): Record<string, string> {
-  const params: Record<string, string> = {}
-
-  if (filters.genreIds?.length) {
-    params.with_genres = filters.genreIds.join('|')
+  const {
+    certificationMax,
+    certificationMin,
+    genreIds,
+    keywordIds,
+    providerIds,
+    ratingMax,
+    ratingMin,
+    runtimeMax,
+    runtimeMin,
+    yearMax,
+    yearMin,
+  } = filters
+  const params: Record<string, string> = {
+    ...certificationDiscoverParams(mediaType, { certificationMax, certificationMin }, watchRegion),
   }
 
-  if (filters.keywordIds?.length) {
-    params.with_keywords = filters.keywordIds.join(',')
+  if (genreIds?.length) {
+    params.with_genres = genreIds.join('|')
   }
 
-  if (filters.providerIds?.length) {
-    params.with_watch_providers = filters.providerIds.join('|')
+  if (keywordIds?.length) {
+    params.with_keywords = keywordIds.join(',')
+  }
+
+  if (providerIds?.length) {
+    params.with_watch_providers = providerIds.join('|')
     params.with_watch_monetization_types = 'flatrate'
     params.watch_region = watchRegion
   }
 
-  if (filters.ratingMin !== undefined) {
-    params['vote_average.gte'] = String(filters.ratingMin)
+  if (ratingMin !== undefined) {
+    params['vote_average.gte'] = String(ratingMin)
   }
 
-  if (filters.ratingMax !== undefined) {
-    params['vote_average.lte'] = String(filters.ratingMax)
+  if (ratingMax !== undefined) {
+    params['vote_average.lte'] = String(ratingMax)
   }
 
-  if (filters.runtimeMin !== undefined) {
-    params['with_runtime.gte'] = String(filters.runtimeMin)
+  if (runtimeMin !== undefined) {
+    params['with_runtime.gte'] = String(runtimeMin)
   }
 
-  if (filters.runtimeMax !== undefined) {
-    params['with_runtime.lte'] = String(filters.runtimeMax)
+  if (runtimeMax !== undefined) {
+    params['with_runtime.lte'] = String(runtimeMax)
   }
 
   if (mediaType === 'movie') {
-    if (filters.yearMin !== undefined) {
-      params['primary_release_date.gte'] = `${filters.yearMin}-01-01`
+    if (yearMin !== undefined) {
+      params['primary_release_date.gte'] = `${yearMin}-01-01`
     }
 
-    if (filters.yearMax !== undefined) {
-      params['primary_release_date.lte'] = `${filters.yearMax}-12-31`
+    if (yearMax !== undefined) {
+      params['primary_release_date.lte'] = `${yearMax}-12-31`
     }
   }
 
   if (mediaType === 'tv') {
-    if (filters.yearMin !== undefined) {
-      params['first_air_date.gte'] = `${filters.yearMin}-01-01`
+    if (yearMin !== undefined) {
+      params['first_air_date.gte'] = `${yearMin}-01-01`
     }
 
-    if (filters.yearMax !== undefined) {
-      params['first_air_date.lte'] = `${filters.yearMax}-12-31`
+    if (yearMax !== undefined) {
+      params['first_air_date.lte'] = `${yearMax}-12-31`
     }
   }
 

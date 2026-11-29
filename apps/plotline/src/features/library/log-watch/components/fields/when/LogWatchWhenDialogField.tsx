@@ -77,13 +77,13 @@ export function LogWatchWhenDialogField({ disabled = false, form }: LogWatchWhen
 
             return (
               <Field data-disabled={disabled}>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="mb-1 flex items-center gap-2">
                   <Calendar className="size-3 text-muted-foreground" />
                   <FieldLabel className="leading-none">When did you watch this?</FieldLabel>
                 </div>
                 <FieldContent>
                   <ToggleGroup
-                    className="w-full"
+                    className="w-full flex-wrap"
                     disabled={disabled}
                     onBlur={() => {
                       whenPresetField.handleBlur()
@@ -112,7 +112,7 @@ export function LogWatchWhenDialogField({ disabled = false, form }: LogWatchWhen
 
                     <DatePicker
                       aria-invalid={isWatchedAtInvalid}
-                      className="min-w-0 flex-1 max-w-fit"
+                      className="max-w-fit"
                       disabled={disabled}
                       id={watchedAtField.name}
                       maxDate={startOfDay(new Date())}

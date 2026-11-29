@@ -20,7 +20,7 @@ export function RecentActivityPage() {
       ) : (
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-6">
-            <div className="flex items-center gap-2 flex-wrap justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <DashboardWidgetSkeleton className="h-8 w-full max-w-92" />
               <DashboardWidgetSkeleton className="h-8 w-full max-w-64" />
             </div>

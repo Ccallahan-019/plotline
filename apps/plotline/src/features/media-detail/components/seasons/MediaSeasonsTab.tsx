@@ -88,7 +88,7 @@ export function MediaSeasonsTab({
 
         <ShowIf condition={overview != null}>
           <div className="flex flex-col gap-1">
-            <h3 className="text-sm lg:text-base font-medium">Season Synopsis</h3>
+            <h3 className="text-sm font-medium lg:text-base">Season Synopsis</h3>
             <p className="text-xs leading-relaxed text-pretty lg:text-sm">{overview}</p>
           </div>
         </ShowIf>

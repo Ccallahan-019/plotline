@@ -17,6 +17,7 @@ import {
   watchedEpisodeLookup,
   type WatchedEpisodeLookup,
 } from '@/features/dashboard/services/episode-title'
+import { formatWatchedDate } from '@/features/dashboard/services/format-dashboard'
 import { DashboardActivityRow } from '@/features/dashboard/types'
 import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 import { cn } from '@/lib/utils'
@@ -25,12 +26,15 @@ const WATCHED_LABEL = 'Watched'
 
 type DashboardRecentlyWatchedRowProps = {
   row: DashboardActivityRow
+  timeZone: string
 }
 
-export function DashboardRecentlyWatchedRow({ row }: DashboardRecentlyWatchedRowProps) {
-  const ratingText = row.rating != null ? `${row.rating.toFixed(1)} / 10` : 'Not Rated'
-  const hasRating = row.rating != null
+export function DashboardRecentlyWatchedRow({ row, timeZone }: DashboardRecentlyWatchedRowProps) {
+  const { detail, href, label, occurredAt, posterPath, rating, title } = row
+  const ratingText = rating != null ? `${rating.toFixed(1)} / 10` : 'Not Rated'
+  const hasRating = rating != null
   const episodeLookup = watchedEpisodeLookup(row)
+  const watchedOn = formatWatchedDate(occurredAt, timeZone, new Date())
 
   return (
     <Item className="p-0">
@@ -40,17 +44,29 @@ export function DashboardRecentlyWatchedRow({ row }: DashboardRecentlyWatchedRow
           className="w-16 rounded-sm"
           ratio={2 / 3}
           sizes="64px"
-          src={tmdbMediaUrl(row.posterPath, 'w185')}
+          src={tmdbMediaUrl(posterPath, 'w185')}
         />
       </ItemMedia>
-      <ItemContent>
-        <RowTitle href={row.href} title={row.title} />
+      <div className="flex flex-1 flex-wrap items-center justify-between gap-2 sm:contents">
+        <ItemContent className="min-w-37.5">
+          <RowTitle href={href} title={title} />
 
-        <EpisodeDetail detail={row.detail} lookup={episodeLookup} mediaType={row.mediaType} />
-      </ItemContent>
-      <ItemActions>
-        <RowTrailing hasRating={hasRating} ratingText={ratingText} row={row} />
-      </ItemActions>
+          <EpisodeDetail
+            detail={detail}
+            lookup={episodeLookup}
+            occurredAt={occurredAt}
+            watchedOn={watchedOn}
+          />
+        </ItemContent>
+        <ItemActions>
+          <RowTrailing
+            hasRating={hasRating}
+            label={label}
+            rating={rating}
+            ratingText={ratingText}
+          />
+        </ItemActions>
+      </div>
     </Item>
   )
 }
@@ -58,47 +74,55 @@ export function DashboardRecentlyWatchedRow({ row }: DashboardRecentlyWatchedRow
 function EpisodeDetail({
   detail,
   lookup,
-  mediaType,
+  occurredAt,
+  watchedOn,
 }: {
   detail: null | string
   lookup: null | WatchedEpisodeLookup
-  mediaType: 'movie' | 'tv' | null
+  occurredAt: string
+  watchedOn: null | string
 }) {
-  const mediaTypeText = mediaType === 'movie' ? 'Film' : 'Series'
-
   return (
     <div className="flex min-w-0 flex-col">
-      <div className="flex items-start gap-x-2 gap-y-0.5">
-        <ItemDescription>{mediaTypeText}</ItemDescription>
-        <ShowIf condition={detail != null}>
-          <ItemDescription className="text-foreground text-nowrap">{detail}</ItemDescription>
-        </ShowIf>
-      </div>
-      <ShowIf condition={lookup != null}>
-        <RecentlyWatchedEpisodeTitle lookup={lookup} />
+      <RecentlyWatchedEpisodeLine detail={detail} lookup={lookup} />
+      <WatchedOnDate dateTime={occurredAt} label={watchedOn} />
+    </div>
+  )
+}
+
+function RecentlyWatchedEpisodeLine({
+  detail,
+  lookup,
+}: {
+  detail: null | string
+  lookup: null | WatchedEpisodeLookup
+}) {
+  const { title } = useEpisodeTitle(lookup)
+
+  if (detail == null && title == null) {
+    return null
+  }
+
+  return (
+    <div className="mb-0.5 flex min-w-0 items-baseline gap-2">
+      <ShowIf condition={detail != null}>
+        <ItemDescription className="shrink-0 text-nowrap text-foreground">{detail}</ItemDescription>
+      </ShowIf>
+      <ShowIf condition={title != null}>
+        <ItemDescription className="min-w-0 truncate">{title}</ItemDescription>
       </ShowIf>
     </div>
   )
 }
 
-function RecentlyWatchedEpisodeTitle({ lookup }: { lookup: null | WatchedEpisodeLookup }) {
-  const title = useEpisodeTitle(lookup)
-
-  if (title == null) {
-    return null
-  }
-
-  return <ItemDescription className="text-nowrap">{title}</ItemDescription>
-}
-
 function RowTitle({ href, title }: { href: null | string; title: string }) {
   if (href == null) {
-    return <ItemTitle className="text-base">{title}</ItemTitle>
+    return <ItemTitle>{title}</ItemTitle>
   }
 
   return (
     <Link href={href}>
-      <ItemTitle className="text-base">{title}</ItemTitle>
+      <ItemTitle>{title}</ItemTitle>
     </Link>
   )
 }
@@ -106,24 +130,38 @@ function RowTitle({ href, title }: { href: null | string; title: string }) {
 // Dropped and on-hold events stay in the watched feed, so they show their status in place of a rating.
 function RowTrailing({
   hasRating,
+  label,
+  rating,
   ratingText,
-  row,
 }: {
   hasRating: boolean
+  label: string
+  rating: null | number
   ratingText: string
-  row: DashboardActivityRow
 }) {
-  if (row.label !== WATCHED_LABEL) {
-    return <Badge variant="secondary">{row.label}</Badge>
+  if (label !== WATCHED_LABEL) {
+    return <Badge variant="secondary">{label}</Badge>
   }
 
   return (
     <div className="flex items-center gap-2">
       {/* Stand in for inline ratings until ratings are implemented */}
-      <RatingStars ratingOutOfTen={row.rating ?? 0} />
-      <span className={cn(hasRating ? 'text-foreground text-sm' : 'text-muted-foreground text-xs')}>
+      <RatingStars ratingOutOfTen={rating ?? 0} />
+      <span className={cn(hasRating ? 'text-sm text-foreground' : 'text-xs text-muted-foreground')}>
         {ratingText}
       </span>
     </div>
+  )
+}
+
+function WatchedOnDate({ dateTime, label }: { dateTime: string; label: null | string }) {
+  if (label == null) {
+    return null
+  }
+
+  return (
+    <ItemDescription className="text-xs">
+      <time dateTime={dateTime}>{label}</time>
+    </ItemDescription>
   )
 }

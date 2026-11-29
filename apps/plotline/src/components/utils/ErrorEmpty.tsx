@@ -31,7 +31,7 @@ export const ErrorEmpty = ({ description, errorMessage, title }: ErrorEmptyProps
   const showErrorMessageContent = !!errorMessage && process.env.NODE_ENV === 'development'
 
   return (
-    <Card className="max-w-3xl w-full mx-auto">
+    <Card className="mx-auto w-full max-w-3xl">
       <CardContent>
         <Empty>
           <EmptyHeader>
@@ -49,7 +49,7 @@ export const ErrorEmpty = ({ description, errorMessage, title }: ErrorEmptyProps
                   </Button>
 
                   <ShowIf condition={showErrorMessage}>
-                    <p className="text-muted-foreground text-sm">{errorMessage}</p>
+                    <p className="text-sm text-muted-foreground">{errorMessage}</p>
                   </ShowIf>
                 </div>
               </EmptyContent>

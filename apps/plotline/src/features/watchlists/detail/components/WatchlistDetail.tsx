@@ -63,7 +63,7 @@ export function WatchlistDetail({
   return (
     <TitleBreadcrumbParentProvider href={parentHref} label={watchlist.name}>
       <div className="flex flex-col gap-4">
-        <Item className="px-0 rounded-none border-b-border">
+        <Item className="rounded-none border-b-border px-0">
           <ItemContent>
             <div className="flex flex-wrap items-center gap-2">
               <ItemTitle className="text-2xl">{watchlist.name}</ItemTitle>
@@ -94,7 +94,7 @@ export function WatchlistDetail({
         </Item>
 
         <ShowIf condition={isChallenge}>
-          <ChallengeProgressCard watchlist={watchlist} />
+          <ChallengeProgressCard key={watchlist.id} watchlist={watchlist} />
         </ShowIf>
 
         <div className="flex flex-wrap items-center justify-between gap-2">

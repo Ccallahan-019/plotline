@@ -71,13 +71,13 @@ export function MembershipCountsControl({
             {note}
           </span>
         </ShowIf>
-        <FieldLabel className={cn(note && 'text-muted-foreground')} htmlFor={checkboxId}>
+        <FieldLabel className={cn(note && 'flex-0! text-muted-foreground')} htmlFor={checkboxId}>
           Counts
         </FieldLabel>
 
         <ShowIf condition={note != null}>
           <Tooltip>
-            <TooltipTrigger>
+            <TooltipTrigger delay={200}>
               <Info className="size-4 text-destructive" />
             </TooltipTrigger>
             <TooltipContent>{note}</TooltipContent>

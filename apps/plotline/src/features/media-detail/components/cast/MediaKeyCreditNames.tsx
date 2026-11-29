@@ -14,7 +14,7 @@ export function MediaKeyCreditNames({ label, names }: MediaKeyCreditNamesProps) 
   const hiddenCount = names.length - visibleNames.length
 
   return (
-    <dd className="text-sm inline-flex flex-wrap items-center gap-1">
+    <dd className="inline-flex flex-wrap items-center gap-1 text-sm">
       {visibleNames.join(', ')}
       <ShowIf condition={hiddenCount > 0}>
         <Tooltip>

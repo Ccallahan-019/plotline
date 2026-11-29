@@ -52,7 +52,7 @@ export function DashboardStatCards({ summary }: DashboardStatCardsProps) {
   ]
 
   return (
-    <div className="grid sm:grid-cols-2 gap-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       {cards.map((card) => (
         <Card key={card.label}>
           <CardHeader>

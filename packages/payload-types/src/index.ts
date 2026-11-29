@@ -299,6 +299,7 @@ export interface Watchlist {
     daysElapsed?: number;
     daysRemaining?: number;
     daysTotal?: number;
+    eligibleRuntimeMinutes?: number;
     goalCount?: number;
     goalRuntimeMinutes?: number;
     inProgress: number;

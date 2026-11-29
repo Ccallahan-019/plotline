@@ -37,7 +37,7 @@ export function LibraryItemDrawer({ item }: LibraryItemDrawerProps) {
       <DrawerTrigger asChild>
         <Button
           aria-label={`View details for ${title}`}
-          size="icon"
+          size="icon-sm"
           type="button"
           variant="secondary"
         >

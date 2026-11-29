@@ -48,6 +48,7 @@ export function EpisodeNumberField({
               <field.SelectField
                 align="start"
                 aria-label="Episode"
+                className="max-w-screen"
                 disabled={disabled}
                 items={toEpisodeSelectItems(season, tmdbEpisodes)}
               />

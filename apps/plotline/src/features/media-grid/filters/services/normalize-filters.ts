@@ -1,5 +1,7 @@
 import type { SearchFilters } from '@/features/search/types'
 
+import { parseCertificationToken } from '@/features/search/services/certification-filter'
+
 import type { LibraryItemSource } from '../constants'
 import type { MediaFilters } from '../types'
 
@@ -18,7 +20,8 @@ export function hasActiveFilters(filters: MediaFilters): boolean {
 }
 
 /**
- * Drops empty lists and default ranges, and sorts list filters so Apply and query keys stay stable.
+ * Drops empty lists, default ranges, and certification tokens that cannot be sent to discover.
+ * Sorts list filters so Apply and query keys stay stable.
  * Non-empty keywords are kept in selection order so badges match what the user picked.
  *
  * @param filters - Draft or applied media filters
@@ -47,6 +50,17 @@ export function normalizeMediaFilters(filters: MediaFilters): MediaFilters {
 
   if (filters.onWatchlist !== undefined) {
     normalized.onWatchlist = filters.onWatchlist
+  }
+
+  const certificationMax = parseCertificationToken(filters.certificationMax ?? null)
+  const certificationMin = parseCertificationToken(filters.certificationMin ?? null)
+
+  if (certificationMax !== undefined) {
+    normalized.certificationMax = certificationMax
+  }
+
+  if (certificationMin !== undefined) {
+    normalized.certificationMin = certificationMin
   }
 
   if (filters.genreIds?.length) {
@@ -112,6 +126,8 @@ export function toTmdbDiscoverFilters(filters: MediaFilters): SearchFilters {
   const normalized = normalizeMediaFilters(filters)
 
   return {
+    certificationMax: normalized.certificationMax,
+    certificationMin: normalized.certificationMin,
     genreIds: normalized.genreIds,
     keywordIds: normalized.keywords
       ?.map((keyword) => keyword.id)

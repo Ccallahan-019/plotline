@@ -40,7 +40,7 @@ export function MediaTitlePage({ initialData, mediaType, tmdbId }: MediaTitlePag
 
   return (
     <>
-      <div className="-mx-4 -mt-4 md:-mx-8 md:-my-8 flex flex-col">
+      <div className="-mx-4 -mt-4 flex flex-col md:-mx-8 md:-my-8">
         <MediaTitleHero
           data={data}
           isPending={isPending}
@@ -48,7 +48,7 @@ export function MediaTitlePage({ initialData, mediaType, tmdbId }: MediaTitlePag
           onMarkWatched={handleMarkWatched}
           onStatusChange={handleStatusChange}
         />
-        <div className="px-4 py-4 md:px-8 md:pb-8">
+        <div className="px-4 py-4 md:px-8 md:pb-10">
           <MediaTitleTabs
             data={data}
             logWatchDisabled={isPending || logWatchSubmitting}

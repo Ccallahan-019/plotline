@@ -4,6 +4,7 @@ import { Film, TvMinimal } from 'lucide-react'
 
 import { ToggleGroupItem } from '@/components/ui/toggle-group'
 import { ToggleGroup } from '@/components/ui/toggle-group'
+import { CONTENT_RATING_FILTER_KEY } from '@/features/media-grid/filters/definitions/certification-filter'
 import { GENRE_FILTER_KEY } from '@/features/media-grid/filters/definitions/genre-filter'
 import { PROVIDER_FILTER_KEY } from '@/features/media-grid/filters/definitions/provider-filter'
 import { useFilters } from '@/features/media-grid/filters/providers/FiltersProvider'
@@ -26,6 +27,7 @@ export function MediaTypeToggle() {
     setMediaType(value[0] as SearchMediaType)
     removeFilter(GENRE_FILTER_KEY)
     removeFilter(PROVIDER_FILTER_KEY)
+    removeFilter(CONTENT_RATING_FILTER_KEY)
     setPage(1)
   }
 

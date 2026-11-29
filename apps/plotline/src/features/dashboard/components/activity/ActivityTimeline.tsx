@@ -46,7 +46,7 @@ function ActivityTimelineGroup({
   timeZone: string
 }) {
   return (
-    <section className="grid grid-cols-1 gap-1 lg:gap-0 lg:grid-cols-[12rem_1fr]">
+    <section className="grid grid-cols-1 gap-1 lg:grid-cols-[12rem_1fr] lg:gap-0">
       <header>
         <h2 className="text-sm font-semibold">{group.label}</h2>
         <ShowIf condition={group.dateLabel != null}>

@@ -9,6 +9,7 @@ import {
   continueWatchingHeroDetail,
   continueWatchingHeroEyebrow,
   type ContinueWatchingItem,
+  continueWatchingStalledLabel,
   countContinueWatchingItems,
   formatContinueWatchingRelativeTime,
   seasonPipProgress,
@@ -296,6 +297,13 @@ describe('continueWatchingHeroEyebrow', () => {
   it('names the media kind', () => {
     expect(continueWatchingHeroEyebrow('movie')).toBe('Up Next · Film')
     expect(continueWatchingHeroEyebrow('tv')).toBe('Up Next · TV')
+  })
+})
+
+describe('continueWatchingStalledLabel', () => {
+  it('formats stalled days and skips titles that are not stalled', () => {
+    expect(continueWatchingStalledLabel(41)).toBe('Stalled · 41d')
+    expect(continueWatchingStalledLabel(null)).toBeNull()
   })
 })
 

@@ -103,7 +103,7 @@ export function LogWatchEpisodesField({
               return (
                 <Field data-disabled={disabled}>
                   <ShowIf condition={otherSeasonCount > 0}>
-                    <FieldDescription>
+                    <FieldDescription className="mb-1">
                       {otherSeasonCount} episode{otherSeasonCount === 1 ? '' : 's'} from other
                       seasons also selected
                     </FieldDescription>

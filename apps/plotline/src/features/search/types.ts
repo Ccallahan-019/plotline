@@ -7,6 +7,8 @@ export type SearchMediaType = 'movie' | 'tv'
 export const DEFAULT_SEARCH_MEDIA_TYPE: SearchMediaType = 'movie'
 
 export type SearchFilters = {
+  certificationMax?: string
+  certificationMin?: string
   /** TMDB keyword ids. Names are not sent; discover ANDs these with `with_keywords`. */
   keywordIds?: number[]
 } & Pick<
@@ -39,6 +41,11 @@ export type Genre = { id: number; name: string }
 export type TmdbGenresResponse = {
   movie: { id: number; name: string }[]
   tv: { id: number; name: string }[]
+}
+
+export type TmdbMovieCertificationsResponse = {
+  certifications: { certification: string; order: number }[]
+  region: string
 }
 
 export type TmdbWatchProvidersResponse = {

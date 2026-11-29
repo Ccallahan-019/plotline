@@ -58,7 +58,7 @@ export function MediaSeasonEpisodeDetail({
             type="button"
           >
             <Check />
-            Log watch
+            Log Watch
           </Button>
         </ItemActions>
       </Item>

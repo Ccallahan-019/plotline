@@ -30,16 +30,16 @@ export function LibraryItemDrawerPrimaryColumn({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Item className="p-0 items-start">
+        <Item className="items-start p-0">
           <ItemMedia>
-            <MediaGridPoster className="w-32 h-auto" media={viewModel.media} ratio={2 / 3} />
+            <MediaGridPoster className="h-auto w-32" media={viewModel.media} ratio={2 / 3} />
           </ItemMedia>
 
           <ItemContent>
             <ItemTitle>{viewModel.title}</ItemTitle>
             <ItemDescription>{itemDescription}</ItemDescription>
 
-            <StatusBadge className="h-6 -ml-0.5 mt-1.5" status={viewModel.status} />
+            <StatusBadge className="mt-1.5 -ml-0.5 h-6" status={viewModel.status} />
           </ItemContent>
         </Item>
       </div>

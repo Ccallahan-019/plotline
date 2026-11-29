@@ -50,7 +50,9 @@ export function DashboardHeatmap({
     <Card aria-busy={busy}>
       <CardHeader>
         <CardTitle>Your Viewing Year</CardTitle>
-        <CardDescription>Click a day to jump to that date in the feed</CardDescription>
+        <CardDescription className="text-xs">
+          Click a day to jump to that date in the feed
+        </CardDescription>
         <CardAction>
           <ViewingYearSelector onYearChange={onYearChange} year={year} years={years} />
         </CardAction>

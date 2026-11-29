@@ -11,10 +11,12 @@ import {
 } from 'react'
 
 import { useFilters } from '@/features/media-grid/filters/providers/FiltersProvider'
+import { discoverFiltersForCertificationList } from '@/features/search/services/certification-filter'
 import { isBrowseRequestEnabled } from '@/features/search/services/search-filters'
 import { getErrorMessage } from '@/utils/get-error-message'
 
 import { useTmdbBrowse as useTmdbBrowseHook } from '../hooks/use-tmdb-browse'
+import { useTmdbMovieCertifications } from '../hooks/use-tmdb-movie-certifications'
 import { useBrowseMode } from './BrowseModeProvider'
 import { useMediaType } from './MediaTypeProvider'
 import { useSearchSort } from './SearchSortProvider'
@@ -40,6 +42,12 @@ export function TmdbBrowseProvider({ children }: PropsWithChildren) {
   const { mediaType } = useMediaType()
   const { appliedFilters } = useFilters()
   const { sort } = useSearchSort()
+  const { certifications, isListReady } = useTmdbMovieCertifications(mediaType === 'movie')
+  const browseFilters = discoverFiltersForCertificationList(
+    appliedFilters,
+    mediaType === 'movie' ? certifications : [],
+    mediaType !== 'movie' || isListReady,
+  )
 
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
@@ -49,7 +57,7 @@ export function TmdbBrowseProvider({ children }: PropsWithChildren) {
   const isDiscoverMode = mode === 'discover'
 
   const { data, error, isFetching, isLoading } = useTmdbBrowseHook(trimmedQuery, {
-    filters: appliedFilters,
+    filters: browseFilters,
     mediaType,
     mode,
     page,

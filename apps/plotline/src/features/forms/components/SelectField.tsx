@@ -91,16 +91,12 @@ export function SelectField<T extends number | string>({
       <SelectTrigger
         aria-invalid={isInvalid}
         aria-label={ariaLabel}
-        className={cn('min-w-0 w-full', className)}
+        className={cn('w-full min-w-0', className)}
         id={triggerId}
       >
         <span className="min-w-0 flex-1 truncate text-left">{triggerContent}</span>
       </SelectTrigger>
-      <SelectContent
-        align={align}
-        alignItemWithTrigger={alignItemWithTrigger}
-        className="min-w-fit"
-      >
+      <SelectContent align={align} alignItemWithTrigger={alignItemWithTrigger}>
         <SelectGroup>
           {items.map((item) => (
             <SelectItem disabled={item.disabled} key={String(item.value)} value={item.value}>

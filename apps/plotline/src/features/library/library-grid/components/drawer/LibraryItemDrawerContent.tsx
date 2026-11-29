@@ -22,11 +22,12 @@ export function LibraryItemDrawerContent({ item }: LibraryItemDrawerContentProps
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-3 md:gap-8 p-4 overflow-y-auto scrollbar-none">
+    <div className="grid scrollbar-none gap-6 overflow-y-auto p-4 md:grid-cols-3 md:gap-8">
       <LibraryItemDrawerPrimaryColumn libraryItem={item} viewModel={viewModel} />
       <LibraryItemDrawerProgressColumn viewModel={viewModel} />
       <LibraryItemDrawerDetailsColumn
         isLoadingWatchlists={isLoadingWatchlists}
+        libraryItem={item}
         viewModel={viewModel}
       />
     </div>

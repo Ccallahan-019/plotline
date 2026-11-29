@@ -23,7 +23,7 @@ export function ContinueWatchingPage({ initialData }: ContinueWatchingPageProps)
     <div className="flex flex-col gap-4">
       <PageHeading
         description="Series and films you've started but not finished."
-        title="Continue watching"
+        title="Continue Watching"
       />
       <ContinueWatchingBody initialData={initialData} />
     </div>

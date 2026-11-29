@@ -14,7 +14,7 @@ export function MediaCreditListItem({ member }: MediaCreditListItemProps) {
 
   return (
     <li className="min-w-0">
-      <Item className="flex-col items-start h-full p-0">
+      <Item className="h-full flex-col items-start p-0">
         <MediaCastAvatar profilePath={profilePath} />
         <ItemContent className="min-w-0 gap-0">
           <ItemTitle className="line-clamp-2">{name}</ItemTitle>

@@ -18,7 +18,7 @@ export type FilterDefinition = {
   remove: (filters: MediaFilters) => MediaFilters
   render: (props: FilterFieldRenderProps) => ReactNode
   toBadge?: (filters: MediaFilters, context: FilterRenderContext) => FilterBadge | null
-  validate?: (filters: MediaFilters) => FilterValidationErrors
+  validate?: (filters: MediaFilters, context: FilterRenderContext) => FilterValidationErrors
 }
 
 export type FilterFieldRenderProps = {
@@ -34,6 +34,8 @@ export type FilterRegistry = {
 }
 
 export type FilterRenderContext = {
+  certificationRegion?: string
+  certifications?: { certification: string; order: number }[]
   genreNameById?: Map<number, string>
   genres?: FilterCheckboxItem[]
   mediaTypeOptions?: FilterCheckboxItem[]
@@ -53,6 +55,8 @@ export type FilterValidationErrors = Record<string, null | string>
  * Route-based library segments will collapse into this shape for server-side filtering.
  */
 export type MediaFilters = {
+  certificationMax?: string
+  certificationMin?: string
   genreIds?: number[]
   /** Selected TMDB keywords. Names stay here so badges can label chips after typeahead results change. */
   keywords?: { id: number; name: string }[]

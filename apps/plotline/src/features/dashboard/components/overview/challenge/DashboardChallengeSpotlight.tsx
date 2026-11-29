@@ -4,33 +4,33 @@ import { pickChallengeSpotlight } from '@/features/dashboard/services/challenge-
 import { useWatchlistCards } from '@/features/watchlists/cards/hooks/use-watchlist-cards'
 
 import { DashboardWidgetError } from '../../state/DashboardWidgetError'
-import { DashboardWidgetSkeleton } from '../../state/DashboardWidgetSkeleton'
 import { DashboardChallengeSpotlightCard } from './DashboardChallengeSpotlightCard'
 import { DashboardChallengeSpotlightEmpty } from './DashboardChallengeSpotlightEmpty'
+import { DashboardChallengeSpotlightSkeleton } from './DashboardChallengeSpotlightSkeleton'
 
 export function DashboardChallengeSpotlight() {
   const { data, isError, isLoading, refetch } = useWatchlistCards({ filter: 'challenge' })
 
+  function handleRetry() {
+    void refetch()
+  }
+
   if (isLoading) {
-    return <DashboardWidgetSkeleton className="h-48" />
+    return <DashboardChallengeSpotlightSkeleton />
   }
 
   if (isError) {
-    const handleRetry = () => {
-      void refetch()
-    }
-
     return <DashboardWidgetError message="Couldn't load challenges." onRetry={handleRetry} />
   }
 
   if (!data || data.length === 0) {
-    return <DashboardChallengeSpotlightEmpty />
+    return <DashboardChallengeSpotlightEmpty reason="none" />
   }
 
   const card = pickChallengeSpotlight(data)
 
   if (!card) {
-    return <DashboardChallengeSpotlightEmpty />
+    return <DashboardChallengeSpotlightEmpty reason="inactive" />
   }
 
   return <DashboardChallengeSpotlightCard card={card} />

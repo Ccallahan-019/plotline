@@ -12,7 +12,7 @@ export function MediaKeyCredits({ groups }: MediaKeyCreditsProps) {
   }
 
   return (
-    <dl className="flex gap-x-8 gap-y-4 flex-wrap">
+    <dl className="flex flex-wrap gap-x-8 gap-y-4">
       {groups.map((group) => (
         <div className="flex flex-col gap-1" key={group.label}>
           <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">

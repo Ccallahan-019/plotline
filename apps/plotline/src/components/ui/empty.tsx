@@ -6,7 +6,7 @@ function Empty({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'flex w-full min-w-0 max-w-5xl mx-auto flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-8 text-center text-balance',
+        'mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-8 text-center text-balance',
         className,
       )}
       data-slot="empty"
@@ -84,7 +84,7 @@ function EmptyMedia({
 function EmptyTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
-      className={cn('font-heading text-md font-medium tracking-tight', className)}
+      className={cn('text-md font-heading font-medium tracking-tight', className)}
       data-slot="empty-title"
       {...props}
     />

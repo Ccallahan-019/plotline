@@ -99,7 +99,7 @@ describe('buildWatchlistCards', () => {
     expect(cards[1]?.titleCount).toBe(0)
   })
 
-  it('counts every membership and previews only the first three in list order', () => {
+  it('counts every membership and previews only the first four in list order', () => {
     const list = watchlist({
       id: 1,
       name: 'Queue',
@@ -113,7 +113,7 @@ describe('buildWatchlistCards', () => {
         totalEligible: 40,
       },
     })
-    const items = [10, 11, 12, 13].map((id, index) =>
+    const items = [10, 11, 12, 13, 14].map((id, index) =>
       libraryItem({
         id,
         media: media({ id, posterPath: `/p${id}.jpg`, title: `Title ${index + 1}` }),
@@ -135,16 +135,18 @@ describe('buildWatchlistCards', () => {
         membership({ id: 3, libraryItem: 12, watchlist: 1 }),
         membership({ id: 4, libraryItem: 13, watchlist: 1 }),
         membership({ id: 5, libraryItem: 99, watchlist: 2 }),
+        membership({ id: 6, libraryItem: 14, watchlist: 1 }),
       ],
       watchlists: [list],
     })
 
     expect(cards).toHaveLength(1)
-    expect(cards[0]?.titleCount).toBe(4)
+    expect(cards[0]?.titleCount).toBe(5)
     expect(cards[0]?.previews).toEqual([
       { posterPath: '/p10.jpg', title: 'Title 1' },
       { posterPath: '/p11.jpg', title: 'Title 2' },
       { posterPath: '/p12.jpg', title: 'Title 3' },
+      { posterPath: '/p13.jpg', title: 'Title 4' },
     ])
   })
 
@@ -165,7 +167,11 @@ describe('buildWatchlistCards', () => {
         }),
         libraryItem({
           id: 5,
-          media: media({ id: 5, posterPath: '/later.jpg', title: 'Fourth title' }),
+          media: media({ id: 5, posterPath: '/fourth.jpg', title: 'Fourth title' }),
+        }),
+        libraryItem({
+          id: 6,
+          media: media({ id: 6, posterPath: '/later.jpg', title: 'Fifth title' }),
         }),
       ],
       memberships: [
@@ -174,6 +180,7 @@ describe('buildWatchlistCards', () => {
         membership({ id: 3, libraryItem: 4, watchlist: 1 }),
         membership({ id: 4, libraryItem: 5, watchlist: 1 }),
         membership({ id: 5, libraryItem: 3, watchlist: 2 }),
+        membership({ id: 6, libraryItem: 6, watchlist: 1 }),
       ],
       watchlists: [
         watchlist({ id: 1, name: 'Gaps', slug: 'gaps' }),
@@ -181,11 +188,12 @@ describe('buildWatchlistCards', () => {
       ],
     })
 
-    expect(cards[0]?.titleCount).toBe(4)
+    expect(cards[0]?.titleCount).toBe(5)
     expect(cards[0]?.previews).toEqual([
       { posterPath: null, title: 'No poster' },
       { posterPath: null, title: 'Blank poster' },
       { posterPath: null, title: '' },
+      { posterPath: '/fourth.jpg', title: 'Fourth title' },
     ])
     expect(cards[1]?.previews).toEqual([{ posterPath: null, title: '' }])
   })
@@ -339,7 +347,7 @@ describe('collectCoverMediaIds', () => {
 })
 
 describe('collectPreviewLibraryItemIds', () => {
-  it('returns the first three ids per list and skips duplicates and later titles', () => {
+  it('returns the first four ids per list and skips duplicates and later titles', () => {
     const ids = collectPreviewLibraryItemIds(
       [{ id: 1 }, { id: 2 }],
       [
@@ -349,10 +357,11 @@ describe('collectPreviewLibraryItemIds', () => {
         membership({ id: 4, libraryItem: 13, watchlist: 1 }),
         membership({ id: 5, libraryItem: 10, watchlist: 2 }),
         membership({ id: 6, libraryItem: 20, watchlist: 2 }),
+        membership({ id: 7, libraryItem: 14, watchlist: 1 }),
       ],
     )
 
-    expect(ids).toEqual([10, 11, 12, 20])
+    expect(ids).toEqual([10, 11, 12, 13, 20])
   })
 })
 

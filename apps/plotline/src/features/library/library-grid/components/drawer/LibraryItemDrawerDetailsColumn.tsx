@@ -1,23 +1,23 @@
-import { formatDate } from '@plotline/shared/utils'
-import { Bookmark } from 'lucide-react'
+import type { LibraryItem } from '@plotline/payload-types'
 
-import { Badge } from '@/components/ui/badge'
-import { Spinner } from '@/components/ui/spinner'
+import { formatDate } from '@plotline/shared/utils'
 
 import { formatNumber } from '../../services/drawer-helpers'
 import { getLibraryItemSourceLabel } from '../../services/to-library-item-drawer-view-model'
 import { LibraryItemDrawerViewModel } from '../../types'
 import { LibraryItemDrawerField } from './LibraryItemDrawerField'
-import { LibraryItemDrawerPlaceholder } from './LibraryItemDrawerPlaceholder'
 import { LibraryItemDrawerSection } from './LibraryItemDrawerSection'
+import { LibraryItemDrawerWatchlistSection } from './LibraryItemDrawerWatchlistSection'
 
 type LibraryItemDrawerDetailsColumnProps = {
   isLoadingWatchlists: boolean
+  libraryItem: LibraryItem
   viewModel: LibraryItemDrawerViewModel
 }
 
 export function LibraryItemDrawerDetailsColumn({
   isLoadingWatchlists,
+  libraryItem,
   viewModel,
 }: LibraryItemDrawerDetailsColumnProps) {
   return (
@@ -41,25 +41,11 @@ export function LibraryItemDrawerDetailsColumn({
         </div>
       </LibraryItemDrawerSection>
 
-      <LibraryItemDrawerSection title="On Watchlists">
-        {isLoadingWatchlists ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Spinner />
-            Loading watchlists…
-          </div>
-        ) : viewModel.watchlists.length === 0 ? (
-          <LibraryItemDrawerPlaceholder value="Not on any watchlists" />
-        ) : (
-          <div className="flex gap-2 -ml-0.5 flex-wrap">
-            {viewModel.watchlists.map((watchlist) => (
-              <Badge className="h-6.5" key={watchlist.id} variant="outline">
-                <Bookmark data-icon="inline-start" fill="currentColor" />
-                {watchlist.name}
-              </Badge>
-            ))}
-          </div>
-        )}
-      </LibraryItemDrawerSection>
+      <LibraryItemDrawerWatchlistSection
+        isLoadingWatchlists={isLoadingWatchlists}
+        libraryItem={libraryItem}
+        viewModel={viewModel}
+      />
     </div>
   )
 }

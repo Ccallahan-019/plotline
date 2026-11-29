@@ -15,7 +15,7 @@ export function SearchPage() {
   return (
     <TitleBreadcrumbParentProvider href="/dashboard/search" label="Discover">
       <div className="flex flex-col gap-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <BrowseModeToggle />
             <IsFetchingIndicator />
@@ -28,8 +28,8 @@ export function SearchPage() {
         <SearchFilterBar />
         <SearchFilterBarSeparator />
 
-        <section className="flex flex-col gap-5 scroll-mt-6" id="search-results">
-          <div className="flex items-end justify-between ">
+        <section className="flex scroll-mt-6 flex-col gap-5" id="search-results">
+          <div className="flex items-end justify-between">
             <ResultsTitle />
             <SearchSortSelector />
           </div>

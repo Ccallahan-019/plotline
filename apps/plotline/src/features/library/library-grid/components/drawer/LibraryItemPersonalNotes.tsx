@@ -25,7 +25,7 @@ export function LibraryItemPersonalNotes({
 
   return (
     <LibraryItemDrawerSection title="Personal Notes">
-      <div className="flex flex-col gap-2 items-end">
+      <div className="flex flex-col items-end gap-2">
         <Textarea
           aria-label="Personal notes"
           onChange={(event) => {

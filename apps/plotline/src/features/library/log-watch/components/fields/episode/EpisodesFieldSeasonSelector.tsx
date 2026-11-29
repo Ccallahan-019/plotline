@@ -24,7 +24,7 @@ export function EpisodesFieldSeasonSelector({
       <SelectTrigger aria-label="Season" className="w-full" id="log-watch-dialog-season">
         Season {season}
       </SelectTrigger>
-      <SelectContent className="p-1">
+      <SelectContent alignItemWithTrigger={false} className="p-1">
         {seasonOptions.map((option) => (
           <SelectItem key={option} value={option}>
             Season {option}

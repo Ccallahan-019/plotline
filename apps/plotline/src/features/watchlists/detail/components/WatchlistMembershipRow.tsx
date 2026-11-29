@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils'
 import {
   formatAddedToListLabel,
   formatMembershipDescription,
+  formatMembershipFactsLabel,
   formatMembershipMediaLabel,
 } from '../services/format-membership-metadata'
 import {
@@ -78,6 +79,7 @@ export function WatchlistMembershipRow({
   })
 
   const description = formatMembershipDescription(mediaLabel, addedLabel)
+  const factsLabel = formatMembershipFactsLabel(media)
 
   return (
     <div
@@ -118,7 +120,10 @@ export function WatchlistMembershipRow({
                 <RatingBadge className="relative top-0 right-0" rating={media?.voteAverage} />
               </div>
               <ShowIf condition={description != null}>
-                <ItemDescription className="text-xs line-clamp-1">{description}</ItemDescription>
+                <ItemDescription className="line-clamp-1 text-xs">{description}</ItemDescription>
+              </ShowIf>
+              <ShowIf condition={factsLabel != null}>
+                <ItemDescription className="line-clamp-1 text-xs">{factsLabel}</ItemDescription>
               </ShowIf>
               <ShowIf condition={showGoalCounts}>
                 <div className="mt-0.5">

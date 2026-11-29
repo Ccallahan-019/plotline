@@ -19,7 +19,7 @@ const PAYLOAD_PAGE_SIZE = 100
 // Keeps each library-item request URL short. Must stay under PAYLOAD_PAGE_SIZE.
 const LIBRARY_ITEM_CHUNK_SIZE = 50
 
-/** List order for "first three titles": manual order, then when added, then id so ties are stable. */
+/** List order for the first four titles: manual order, then when added, then id so ties are stable. */
 const WATCHLIST_CARD_MEMBERSHIP_SORT = 'sortOrder,addedAt,id'
 
 /**
@@ -27,7 +27,7 @@ const WATCHLIST_CARD_MEMBERSHIP_SORT = 'sortOrder,addedAt,id'
  *
  * `filter` selects challenge lists or lists that are not challenges, using the
  * same watchlist set as `getWatchlists`. Each list asks Payload for only its
- * first three memberships, in parallel, and reads the list's full title count
+ * first four memberships, in parallel, and reads the list's full title count
  * from `totalDocs`. Preview titles for those memberships, and cover images
  * stored as media ids, then load in a few chunked requests. The result is not name-sorted;
  * callers apply `sortWatchlistCards`.
@@ -175,7 +175,7 @@ function mediaSearchParams(
   return searchParams
 }
 
-// Depth 0 memberships are enough to pick the first three ids. `totalDocs` is the full count.
+// Depth 0 memberships are enough to pick the first four ids. `totalDocs` is the full count.
 function membershipPreviewSearchParams(watchlistId: number): Record<string, number | string> {
   return {
     depth: 0,

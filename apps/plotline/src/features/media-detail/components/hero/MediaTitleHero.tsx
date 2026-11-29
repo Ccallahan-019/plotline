@@ -57,7 +57,7 @@ export function MediaTitleHero({
       <MediaTitleHeroBackdrop backdropUrl={backdropUrl} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-background to-transparent" />
 
-      <div className="relative z-10 flex flex-col gap-5 px-4 pt-4 pb-8 text-foreground md:px-8 md:pt-8">
+      <div className="relative z-10 flex flex-col gap-5 px-4 pt-4 pb-8 md:px-8 md:pt-8">
         <MediaTitleBackButton />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-[14rem_minmax(0,1fr)] md:items-start md:gap-x-10">
@@ -69,7 +69,7 @@ export function MediaTitleHero({
                 {title}
               </h1>
               <ShowIf condition={metaLine.length > 0}>
-                <p className="text-sm text-muted-foreground">{metaLine}</p>
+                <p className="text-sm">{metaLine}</p>
               </ShowIf>
             </div>
           </div>

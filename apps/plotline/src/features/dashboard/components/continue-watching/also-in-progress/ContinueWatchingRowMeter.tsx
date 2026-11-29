@@ -15,7 +15,7 @@ export function ContinueWatchingRowMeter({ item }: ContinueWatchingRowMeterProps
 
   return (
     <div className="order-4 flex w-full min-w-0 basis-full flex-wrap items-center gap-x-3 gap-y-1.5 @min-[48rem]/cw:contents">
-      <div className="w-full min-w-0 max-w-full">
+      <div className="w-full max-w-full min-w-0">
         <ShowIf condition={percent != null}>
           <Progress
             aria-label={progressLabel}

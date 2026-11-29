@@ -1,6 +1,12 @@
 import type { MediaType } from '@plotline/shared/constants'
 
-import { monthDayLabel, parseCalendarDateKey } from './calendar'
+import {
+  addCalendarDays,
+  calendarDateInTimeZone,
+  compareCalendarDates,
+  monthDayLabel,
+  parseCalendarDateKey,
+} from './calendar'
 
 /** January through December, used by the monthly chart and heatmap. */
 export const DASHBOARD_MONTH_LABELS = [
@@ -153,6 +159,44 @@ export function formatHeatmapDayLabel(date: string, count: number): string {
   const titles = count === 1 ? '1 title' : `${formatDashboardCount(count)} titles`
 
   return `${day}, ${titles}`
+}
+
+/**
+ * Calendar day for a recently watched row in the viewer's zone.
+ *
+ * Today and yesterday use those words. A day in the current year is `Oct 12`.
+ * Any other year includes the year, such as `Oct 12, 2025`.
+ *
+ * @param iso - Watch timestamp
+ * @param timeZone - IANA zone for the calendar day
+ * @param now - Instant that defines today
+ * @returns The day label, or null when `iso` is not a date
+ */
+export function formatWatchedDate(iso: string, timeZone: string, now: Date): null | string {
+  const time = Date.parse(iso)
+
+  if (Number.isNaN(time)) {
+    return null
+  }
+
+  const watched = calendarDateInTimeZone(new Date(time), timeZone)
+  const today = calendarDateInTimeZone(now, timeZone)
+
+  if (compareCalendarDates(watched, today) === 0) {
+    return 'Today'
+  }
+
+  if (compareCalendarDates(watched, addCalendarDays(today, -1)) === 0) {
+    return 'Yesterday'
+  }
+
+  const label = monthDayLabel(watched)
+
+  if (watched.year === today.year) {
+    return label
+  }
+
+  return `${label}, ${watched.year}`
 }
 
 // First letter of a month name, for the titles-per-month axis (`J`–`D`).
