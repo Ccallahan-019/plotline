@@ -4,7 +4,7 @@ import type { WatchlistCard, WatchlistCardPreview, WatchlistCardSort } from '../
 
 import { DEFAULT_WATCHLIST_CARD_SORT } from '../types'
 
-export const WATCHLIST_CARD_PREVIEW_LIMIT = 3
+export const WATCHLIST_CARD_PREVIEW_LIMIT = 4
 
 export type BuildWatchlistCardsInput = {
   /** Cover documents for watchlists whose `coverMedia` is still an id. */

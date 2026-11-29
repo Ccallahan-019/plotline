@@ -23,7 +23,7 @@ export function DashboardWatchlistPosters({ previews }: DashboardWatchlistPoster
             <AspectRatio
               className={cn(
                 'w-16 overflow-hidden rounded-md border-2 border-card bg-muted shadow-lg',
-                index > 0 && '-ml-1.5',
+                index > 0 && '-ml-9',
               )}
               ratio={2 / 3}
             >

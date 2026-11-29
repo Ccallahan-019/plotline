@@ -2,7 +2,8 @@ import Link from 'next/link'
 
 import { MediaBackdropCard } from '@/components/media/MediaBackdropCard'
 import { Badge } from '@/components/ui/badge'
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CardContent } from '@/components/ui/card'
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { ShowIf } from '@/components/utils/ShowIf'
 import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 
@@ -23,30 +24,30 @@ export function WatchlistGridCard({ card }: WatchlistGridCardProps) {
     ? `/dashboard/challenges/${card.slug}`
     : `/dashboard/watchlists/${card.slug}`
 
-  const badgeContent = isChallenge ? 'Challenge' : 'Watchlist'
-
   return (
     <MediaBackdropCard backdropUrl={tmdbMediaUrl(card.coverPath, 'w780')}>
-      <div className="px-(--card-spacing)">
-        <WatchlistPosterStack previews={card.previews} />
-      </div>
-      <CardHeader>
-        <Link className="w-fit" href={href}>
-          <CardTitle className="line-clamp-2">{card.name}</CardTitle>
-        </Link>
+      <CardContent className="flex flex-col gap-3">
+        <Item className="p-0">
+          <ItemMedia>
+            <WatchlistPosterStack previews={card.previews} />
+          </ItemMedia>
 
-        <ShowIf condition={card.description != null}>
-          <CardDescription className="line-clamp-3">{card.description}</CardDescription>
-        </ShowIf>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{badgeContent}</Badge>
-          <WatchlistVisibilityBadge variant="outline" visibility={card.visibility} />
-          <p className="text-sm leading-none text-muted-foreground">
-            {formatWatchlistTitleCount(card.titleCount)}
-          </p>
-        </div>
+          <ItemContent className="min-w-42">
+            <Link className="w-fit" href={href}>
+              <ItemTitle className="line-clamp-2">{card.name}</ItemTitle>
+            </Link>
+            <ShowIf condition={card.description != null}>
+              <ItemDescription className="line-clamp-3 text-foreground">
+                {card.description}
+              </ItemDescription>
+            </ShowIf>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <WatchlistVisibilityBadge variant="default" visibility={card.visibility} />
+              <Badge variant="secondary">{formatWatchlistTitleCount(card.titleCount)}</Badge>
+            </div>
+          </ItemContent>
+        </Item>
 
         <ShowIf condition={isChallenge}>
           <ChallengeCardProgress card={card} />

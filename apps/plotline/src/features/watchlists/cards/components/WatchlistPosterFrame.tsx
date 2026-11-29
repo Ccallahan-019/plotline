@@ -22,18 +22,12 @@ export function WatchlistPosterFrame({
 }: WatchlistPosterFrameProps) {
   const posterUrl = preview ? getPosterUrl(preview.posterPath) : undefined
 
-  const widthClasses = {
-    0: 'w-32',
-    1: 'w-28',
-    2: 'w-24',
-  }
-
   return (
     <div className={cn('relative shrink-0', className)} style={style}>
       <AspectRatio
         className={cn(
-          'overflow-hidden rounded-md border-2 border-card bg-muted shadow-md',
-          widthClasses[index as keyof typeof widthClasses],
+          'w-30 overflow-hidden rounded-md border-2 border-card bg-muted shadow-md',
+          index > 0 && '-ml-9',
         )}
         ratio={2 / 3}
       >
