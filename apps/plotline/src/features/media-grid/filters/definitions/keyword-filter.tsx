@@ -30,10 +30,6 @@ const EMPTY_KEYWORDS: TmdbKeyword[] = []
 
 type KeywordListState = 'empty' | 'error' | 'loading' | 'results' | 'too-short'
 
-function getKeywordBadgeLabel(keywords: readonly { name: string }[]): string {
-  return keywords.map((keyword) => keyword.name).join(', ')
-}
-
 function getKeywordEmptyMessage(state: KeywordListState): string {
   switch (state) {
     // 'results' never renders this message (the popup lists the rows); it shares the text for exhaustiveness.
@@ -206,14 +202,16 @@ export const keywordFilterDefinition: FilterDefinition = {
   },
   render: (props) => <KeywordFilterField {...props} />,
   toBadge: (filters) => {
-    if (!filters.keywords?.length) {
+    const keywords = filters.keywords
+
+    if (!keywords?.length) {
       return null
     }
 
     return {
       key: KEYWORD_FILTER_KEY,
-      label: getKeywordBadgeLabel(filters.keywords),
       prefix: 'Keywords',
+      values: keywords.map((keyword) => keyword.name),
     }
   },
 }

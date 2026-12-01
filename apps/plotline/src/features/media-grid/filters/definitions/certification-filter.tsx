@@ -169,8 +169,8 @@ export const certificationFilterDefinition: FilterDefinition = {
 
     return {
       key: CONTENT_RATING_FILTER_KEY,
-      label,
       prefix: 'Content rating',
+      values: [label],
     }
   },
   validate: validateContentRating,

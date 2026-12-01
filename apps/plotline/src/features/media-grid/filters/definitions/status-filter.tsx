@@ -8,10 +8,10 @@ import { CollapsibleCheckboxGroup } from '../components/CollapsibleCheckboxGroup
 
 export const STATUS_FILTER_KEY = 'status'
 
-function getStatusBadgeLabel(statuses: MediaStatus[], context: FilterRenderContext): string {
+function getStatusBadgeValues(statuses: MediaStatus[], context: FilterRenderContext): string[] {
   const labelById = new Map((context.statusOptions ?? []).map((option) => [option.id, option.name]))
 
-  return statuses.map((status) => labelById.get(status) ?? MEDIA_STATUS_LABELS[status]).join(', ')
+  return statuses.map((status) => labelById.get(status) ?? MEDIA_STATUS_LABELS[status])
 }
 
 function StatusFilterField({ context, draftFilters, setDraftFilters }: FilterFieldRenderProps) {
@@ -54,14 +54,16 @@ export const statusFilterDefinition: FilterDefinition = {
   },
   render: (props) => <StatusFilterField {...props} />,
   toBadge: (filters, context) => {
-    if (!filters.statuses?.length) {
+    const statuses = filters.statuses
+
+    if (!statuses?.length) {
       return null
     }
 
     return {
       key: STATUS_FILTER_KEY,
-      label: getStatusBadgeLabel(filters.statuses, context),
       prefix: 'Status',
+      values: getStatusBadgeValues(statuses, context),
     }
   },
 }

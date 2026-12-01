@@ -10,14 +10,15 @@ const DEFAULT_SOURCE_OPTIONS = LIBRARY_ITEM_SOURCES.map((source) => ({
   name: LIBRARY_ITEM_SOURCE_LABELS[source],
 }))
 
-function getSourceBadgeLabel(sources: LibraryItemSource[], context: FilterRenderContext): string {
+function getSourceBadgeValues(
+  sources: LibraryItemSource[],
+  context: FilterRenderContext,
+): string[] {
   const labelById = new Map(
     (context.sourceOptions ?? DEFAULT_SOURCE_OPTIONS).map((option) => [option.id, option.name]),
   )
 
-  return sources
-    .map((source) => labelById.get(source) ?? LIBRARY_ITEM_SOURCE_LABELS[source])
-    .join(', ')
+  return sources.map((source) => labelById.get(source) ?? LIBRARY_ITEM_SOURCE_LABELS[source])
 }
 
 function SourceFilterField({ context, draftFilters, setDraftFilters }: FilterFieldRenderProps) {
@@ -53,14 +54,16 @@ export const sourceFilterDefinition: FilterDefinition = {
   },
   render: (props) => <SourceFilterField {...props} />,
   toBadge: (filters, context) => {
-    if (!filters.sources?.length) {
+    const sources = filters.sources
+
+    if (!sources?.length) {
       return null
     }
 
     return {
       key: SOURCE_FILTER_KEY,
-      label: getSourceBadgeLabel(filters.sources, context),
       prefix: 'Source',
+      values: getSourceBadgeValues(sources, context),
     }
   },
 }

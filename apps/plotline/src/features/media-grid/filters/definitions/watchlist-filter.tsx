@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import type { FilterDefinition, FilterFieldRenderProps } from '../types'
 
 import { CollapsibleCheckboxGroup } from '../components/CollapsibleCheckboxGroup'
-import { getWatchlistBadgeLabel } from '../services/get-watchlist-badge-label'
+import { getWatchlistBadgeValues } from '../services/get-watchlist-badge-values'
 
 export const WATCHLIST_FILTER_KEY = 'watchlist'
 
@@ -103,8 +103,8 @@ export const watchlistFilterDefinition: FilterDefinition = {
 
     return {
       key: WATCHLIST_FILTER_KEY,
-      label: getWatchlistBadgeLabel(filters, context),
       prefix: 'Watchlist',
+      values: getWatchlistBadgeValues(filters, context),
     }
   },
 }

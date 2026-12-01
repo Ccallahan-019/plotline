@@ -4,12 +4,10 @@ import { CollapsibleCheckboxGroup } from '../components/CollapsibleCheckboxGroup
 
 export const PROVIDER_FILTER_KEY = 'streaming'
 
-function getProviderBadgeLabel(providerIds: number[], context: FilterRenderContext): string {
+function getProviderBadgeValues(providerIds: number[], context: FilterRenderContext): string[] {
   const labelById = context.providerNameById
 
-  return providerIds
-    .map((providerId) => labelById?.get(providerId) ?? `Provider ${providerId}`)
-    .join(', ')
+  return providerIds.map((providerId) => labelById?.get(providerId) ?? `Provider ${providerId}`)
 }
 
 function ProviderFilterField({ context, draftFilters, setDraftFilters }: FilterFieldRenderProps) {
@@ -52,14 +50,16 @@ export const providerFilterDefinition: FilterDefinition = {
   },
   render: (props) => <ProviderFilterField {...props} />,
   toBadge: (filters, context) => {
-    if (!filters.providerIds?.length) {
+    const providerIds = filters.providerIds
+
+    if (!providerIds?.length) {
       return null
     }
 
     return {
       key: PROVIDER_FILTER_KEY,
-      label: getProviderBadgeLabel(filters.providerIds, context),
       prefix: 'Streaming',
+      values: getProviderBadgeValues(providerIds, context),
     }
   },
 }

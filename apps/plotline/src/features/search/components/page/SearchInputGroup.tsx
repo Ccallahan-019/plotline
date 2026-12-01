@@ -9,7 +9,6 @@ import {
   InputGroupInput,
 } from '@/components/ui/input-group'
 import { ShowIf } from '@/components/utils/ShowIf'
-import { cn } from '@/lib/utils'
 
 import { useBrowseMode } from '../../providers/BrowseModeProvider'
 import { useTmdbBrowse } from '../../providers/TmdbBrowseProvider'
@@ -23,24 +22,25 @@ export function SearchInputGroup({ placeholder = 'Search by title…' }: SearchI
   const { mode } = useBrowseMode()
 
   const isDiscoverMode = mode === 'discover'
-  const isDisabled = isDiscoverMode || isInitialLoading
-  const showClearCondition = !isDisabled && query.length > 0
+  const isVisible = !isDiscoverMode && !isInitialLoading
+  const showClearCondition = query.length > 0
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(event.target.value)
   }
 
+  if (!isVisible) return null
+
   return (
-    <InputGroup className={cn('h-10', isDisabled && 'opacity-60')}>
+    <InputGroup className="h-10">
       <InputGroupAddon align="inline-start">
         <Search />
       </InputGroupAddon>
 
       <InputGroupInput
         aria-label="Search by title"
-        disabled={isDisabled}
         onChange={handleChange}
-        placeholder={isDisabled ? 'Search is disabled in Discover mode' : placeholder}
+        placeholder={placeholder}
         value={query}
       />
 

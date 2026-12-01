@@ -11,7 +11,7 @@ const DEFAULT_MEDIA_TYPE_OPTIONS = [
   { id: 'tv', name: 'TV Shows' },
 ]
 
-function getMediaTypeBadgeLabel(mediaTypes: MediaType[], context: FilterRenderContext): string {
+function getMediaTypeBadgeValues(mediaTypes: MediaType[], context: FilterRenderContext): string[] {
   const labelById = new Map(
     (context.mediaTypeOptions ?? DEFAULT_MEDIA_TYPE_OPTIONS).map((option) => [
       option.id,
@@ -19,7 +19,7 @@ function getMediaTypeBadgeLabel(mediaTypes: MediaType[], context: FilterRenderCo
     ]),
   )
 
-  return mediaTypes.map((mediaType) => labelById.get(mediaType) ?? mediaType).join(', ')
+  return mediaTypes.map((mediaType) => labelById.get(mediaType) ?? mediaType)
 }
 
 function MediaTypeFilterField({ context, draftFilters, setDraftFilters }: FilterFieldRenderProps) {
@@ -55,14 +55,16 @@ export const mediaTypeFilterDefinition: FilterDefinition = {
   },
   render: (props) => <MediaTypeFilterField {...props} />,
   toBadge: (filters, context) => {
-    if (!filters.mediaTypes?.length) {
+    const mediaTypes = filters.mediaTypes
+
+    if (!mediaTypes?.length) {
       return null
     }
 
     return {
       key: MEDIA_TYPE_FILTER_KEY,
-      label: getMediaTypeBadgeLabel(filters.mediaTypes, context),
       prefix: 'Type',
+      values: getMediaTypeBadgeValues(mediaTypes, context),
     }
   },
 }

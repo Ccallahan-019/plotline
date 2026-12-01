@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import type { LibraryItemSource } from './constants'
 
-export type FilterBadge = { key: string; label: string; prefix: string }
+export type FilterBadge = { key: string; prefix: string; values: readonly string[] }
 
 export type FilterCheckboxItem = {
   id: number | string

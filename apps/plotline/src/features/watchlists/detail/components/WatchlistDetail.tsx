@@ -69,26 +69,31 @@ export function WatchlistDetail({
   return (
     <TitleBreadcrumbParentProvider href={parentHref} label={watchlist.name}>
       <div className="flex flex-col gap-4">
-        <Item className="rounded-none border-b-border px-0">
+        <Item className="rounded-none border-b-border px-0 pt-0">
           <ItemContent>
-            <div className="flex flex-wrap items-center gap-2">
-              <ItemTitle className="text-2xl">{watchlist.name}</ItemTitle>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <ItemTitle className="font-heading text-xl font-semibold">{watchlist.name}</ItemTitle>
               <ShowIf condition={isChallenge}>
                 <Badge variant="secondary">Challenge</Badge>
               </ShowIf>
               <WatchlistVisibilityBadge visibility={watchlist.visibility} />
             </div>
             <ShowIf condition={!!description}>
-              <ItemDescription className="max-w-2xl text-muted-foreground">
-                {description}
-              </ItemDescription>
+              <ItemDescription>{description}</ItemDescription>
             </ShowIf>
             <ShowIf condition={!isChallenge && titleCountLabel != null}>
               <ItemDescription>{titleCountLabel}</ItemDescription>
             </ShowIf>
           </ItemContent>
 
-          <ItemActions>
+          <ItemActions className="flex-wrap">
+            <WatchlistTitleSearchDialog
+              onListKeys={onListKeys}
+              onOpenChange={setTitleSearchOpen}
+              open={titleSearchOpen}
+              slug={slug}
+            />
+
             <Link
               className={cn(buttonVariants({ variant: 'outline' }))}
               href={`/dashboard/watchlists/${encodeURIComponent(slug)}/edit`}
@@ -104,7 +109,10 @@ export function WatchlistDetail({
         </ShowIf>
 
         <WatchlistFiltersProvider>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* The memberships are already loaded, so Apply does not reset a page. */}
+          <FilterBar />
+
+          <div className="flex flex-wrap items-center justify-end gap-2 md:justify-between">
             <div className="hidden md:contents">
               <WatchlistMembershipViewToggle
                 layout={membershipLayout.active}
@@ -112,19 +120,8 @@ export function WatchlistDetail({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <WatchlistTitleSearchDialog
-                onListKeys={onListKeys}
-                onOpenChange={setTitleSearchOpen}
-                open={titleSearchOpen}
-                slug={slug}
-              />
-              <WatchlistMembershipSortSelector onSortChange={setSort} sort={sort} />
-            </div>
+            <WatchlistMembershipSortSelector onSortChange={setSort} sort={sort} />
           </div>
-
-          {/* The memberships are already loaded, so Apply does not reset a page. */}
-          <FilterBar />
 
           <section aria-label="Titles">
             <WatchlistMembershipSection
