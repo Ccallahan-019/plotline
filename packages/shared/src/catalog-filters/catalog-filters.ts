@@ -1,8 +1,7 @@
 import type { TmdbTitleWatchProviders } from '../tmdb/schemas'
 
 import { parseReleaseDate } from '../utils/dates'
-
-const DEFAULT_WATCH_REGION = 'US'
+import { normalizeWatchRegion } from '../utils/watch-region'
 
 export type CatalogFilters = {
   genreIds?: null | readonly number[]
@@ -31,8 +30,9 @@ export type ReleaseDateBounds = {
 /**
  * Flatrate provider identity for one country.
  *
- * The region is trimmed and uppercased. A blank or one-character region becomes `US`,
- * matching the profile watch-region fallback, so `us` and a missing region both key as `US:8`.
+ * The region is trimmed and uppercased. `UK` becomes `GB`, the ISO code TMDB uses for
+ * United Kingdom offers. A blank or one-character region becomes `US`, matching the
+ * profile watch-region fallback, so `us` and a missing region both key as `US:8`.
  *
  * @param region - ISO 3166-1 country code, or a blank value that falls back to `US`
  * @param providerId - TMDB watch-provider id
@@ -229,17 +229,6 @@ function matchesReleaseYear(
   }
 
   return true
-}
-
-// Same fallback and casing as the profile watch region (`resolveProfileWatchRegion`).
-function normalizeWatchRegion(region?: null | string): string {
-  const trimmed = region?.trim()
-
-  if (trimmed && trimmed.length >= 2) {
-    return trimmed.toUpperCase()
-  }
-
-  return DEFAULT_WATCH_REGION
 }
 
 function toReleaseDay(releaseDate: null | string | undefined): null | string {

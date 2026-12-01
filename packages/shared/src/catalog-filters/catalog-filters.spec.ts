@@ -16,6 +16,8 @@ describe('flatrateProviderKey', () => {
   it('builds an uppercase region key', () => {
     expect(flatrateProviderKey('us', 8)).toBe('US:8')
     expect(flatrateProviderKey('  gb  ', 9)).toBe('GB:9')
+    expect(flatrateProviderKey('UK', 8)).toBe('GB:8')
+    expect(flatrateProviderKey('gb', 8)).toBe('GB:8')
     expect(flatrateProviderKey('usa', 8)).toBe('USA:8')
   })
 
@@ -171,6 +173,24 @@ describe('matchesCatalogFilters', () => {
     expect(matchesCatalogFilters({ flatrateProviderKeys: null }, { providerKeys: ['US:8'] })).toBe(
       false,
     )
+  })
+
+  it('matches a United Kingdom filter key against a TMDB GB offer', () => {
+    const providers: TmdbTitleWatchProviders = {
+      id: 550,
+      results: {
+        GB: {
+          flatrate: [netflix],
+        },
+      },
+    }
+
+    expect(
+      matchesCatalogFilters(
+        { flatrateProviderKeys: flatrateProviderKeysFromTitleProviders(providers) },
+        { providerKeys: [flatrateProviderKey('UK', 8)] },
+      ),
+    ).toBe(true)
   })
 
   it('does not treat the same provider in another region as a match', () => {

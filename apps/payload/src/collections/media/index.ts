@@ -164,6 +164,15 @@ export const Media: CollectionConfig = {
       type: 'date',
     },
     {
+      hasMany: true,
+      name: 'flatrateProviderKeys',
+      type: 'text',
+    },
+    {
+      name: 'watchProvidersSyncedAt',
+      type: 'date',
+    },
+    {
       index: true,
       name: 'searchKeywords',
       type: 'text',
