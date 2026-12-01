@@ -25,6 +25,11 @@ export const DEFAULT_FILTER_DEFINITIONS: FilterDefinition[] = [
 ]
 
 export const LIBRARY_FILTER_DEFINITIONS: FilterDefinition[] = [
+  genreFilterDefinition,
+  releaseYearFilterDefinition,
+  ratingFilterDefinition,
+  runtimeFilterDefinition,
+  providerFilterDefinition,
   statusFilterDefinition,
   mediaTypeFilterDefinition,
   sourceFilterDefinition,

@@ -13,7 +13,7 @@ export function parseWatchRegionOverride(value: null | string): string | undefin
   return normalizeWatchRegion(trimmed)
 }
 
-// Profile region as the ISO code TMDB uses. Blank values fall back to `US`.
+// Profile region as the ISO code TMDB uses. `USA` becomes `US`. Anything that is not a two-letter code falls back to `US`.
 export function resolveProfileWatchRegion(region?: null | string): string {
   return normalizeWatchRegion(region)
 }

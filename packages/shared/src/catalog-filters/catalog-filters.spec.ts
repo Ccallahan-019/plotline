@@ -18,15 +18,17 @@ describe('flatrateProviderKey', () => {
     expect(flatrateProviderKey('  gb  ', 9)).toBe('GB:9')
     expect(flatrateProviderKey('UK', 8)).toBe('GB:8')
     expect(flatrateProviderKey('gb', 8)).toBe('GB:8')
-    expect(flatrateProviderKey('usa', 8)).toBe('USA:8')
+    expect(flatrateProviderKey('usa', 8)).toBe('US:8')
+    expect(flatrateProviderKey(' USA ', 8)).toBe('US:8')
   })
 
-  it('falls back to US when the region is missing or shorter than two characters', () => {
+  it('falls back to US when the region is missing or not a two-letter code', () => {
     expect(flatrateProviderKey(undefined, 8)).toBe('US:8')
     expect(flatrateProviderKey(null, 8)).toBe('US:8')
     expect(flatrateProviderKey('', 8)).toBe('US:8')
     expect(flatrateProviderKey('   ', 8)).toBe('US:8')
     expect(flatrateProviderKey(' u ', 8)).toBe('US:8')
+    expect(flatrateProviderKey('france', 8)).toBe('US:8')
   })
 })
 
@@ -173,6 +175,24 @@ describe('matchesCatalogFilters', () => {
     expect(matchesCatalogFilters({ flatrateProviderKeys: null }, { providerKeys: ['US:8'] })).toBe(
       false,
     )
+  })
+
+  it('matches a USA filter key against a TMDB US offer', () => {
+    const providers: TmdbTitleWatchProviders = {
+      id: 550,
+      results: {
+        US: {
+          flatrate: [netflix],
+        },
+      },
+    }
+
+    expect(
+      matchesCatalogFilters(
+        { flatrateProviderKeys: flatrateProviderKeysFromTitleProviders(providers) },
+        { providerKeys: [flatrateProviderKey('usa', 8)] },
+      ),
+    ).toBe(true)
   })
 
   it('matches a United Kingdom filter key against a TMDB GB offer', () => {

@@ -9,16 +9,19 @@ describe('normalizeWatchRegion', () => {
     expect(normalizeWatchRegion('gb')).toBe('GB')
   })
 
-  it('uppercases any other region of at least two characters', () => {
+  it('folds the USA alias to the ISO code TMDB uses', () => {
     expect(normalizeWatchRegion('us')).toBe('US')
-    expect(normalizeWatchRegion('usa')).toBe('USA')
+    expect(normalizeWatchRegion('usa')).toBe('US')
+    expect(normalizeWatchRegion(' USA ')).toBe('US')
   })
 
-  it('falls back to US when the region is missing or shorter than two characters', () => {
+  it('falls back to US when the region is missing or not a two-letter code', () => {
     expect(normalizeWatchRegion(undefined)).toBe('US')
     expect(normalizeWatchRegion(null)).toBe('US')
     expect(normalizeWatchRegion('')).toBe('US')
     expect(normalizeWatchRegion('   ')).toBe('US')
     expect(normalizeWatchRegion('u')).toBe('US')
+    expect(normalizeWatchRegion('france')).toBe('US')
+    expect(normalizeWatchRegion('United States')).toBe('US')
   })
 })

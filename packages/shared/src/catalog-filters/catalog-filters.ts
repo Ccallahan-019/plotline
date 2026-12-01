@@ -30,11 +30,11 @@ export type ReleaseDateBounds = {
 /**
  * Flatrate provider identity for one country.
  *
- * The region is trimmed and uppercased. `UK` becomes `GB`, the ISO code TMDB uses for
- * United Kingdom offers. A blank or one-character region becomes `US`, matching the
- * profile watch-region fallback, so `us` and a missing region both key as `US:8`.
+ * The region is normalized to the alpha-2 code TMDB uses. `UK` becomes `GB` and `USA`
+ * becomes `US`. A blank, one-character, or longer non-code region becomes `US`, matching
+ * the profile watch-region fallback, so `usa` and a missing region both key as `US:8`.
  *
- * @param region - ISO 3166-1 country code, or a blank value that falls back to `US`
+ * @param region - ISO 3166-1 country code, a known alias, or a blank value that falls back to `US`
  * @param providerId - TMDB watch-provider id
  * @returns A `REGION:id` key such as `US:8`
  */

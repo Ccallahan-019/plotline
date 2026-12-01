@@ -21,22 +21,31 @@ const VALID_MEDIA_TYPES = new Set<MediaType>(['movie', 'tv'])
 
 const VALID_SOURCES = new Set<LibraryItemSource>(['import', 'manual', 'recommendation'])
 
+/**
+ * Reads a library page request from the BFF query string.
+ *
+ * Genre and provider ids are comma-separated. Year, rating, and runtime bounds are
+ * single numbers. Default year and runtime ends are removed by normalization, so a
+ * slider left at its end does not filter.
+ *
+ * @param searchParams - Query string from `/api/library-items`
+ * @returns Page, sort, and the filters to apply
+ */
 export function parseLibraryItemsQuery(searchParams: URLSearchParams): LibraryItemsQuery {
   const filters: MediaFilters = {}
-
   const statuses = parseCsvStrings(searchParams.get('statuses'), VALID_STATUSES)
-
-  const mediaTypes = parseCsvStrings(
-    searchParams.get('mediaTypes'),
-
-    VALID_MEDIA_TYPES,
-  )
-
+  const mediaTypes = parseCsvStrings(searchParams.get('mediaTypes'), VALID_MEDIA_TYPES)
   const sources = parseCsvStrings(searchParams.get('sources'), VALID_SOURCES)
-
   const watchlistIds = parseCsvNumbers(searchParams.get('watchlistIds'))
-
   const onWatchlist = parseOptionalBoolean(searchParams.get('onWatchlist'))
+  const genreIds = parseCsvNumbers(searchParams.get('genreIds'))
+  const providerIds = parseCsvNumbers(searchParams.get('providerIds'))
+  const ratingMax = parseOptionalNumber(searchParams.get('ratingMax'))
+  const ratingMin = parseOptionalNumber(searchParams.get('ratingMin'))
+  const runtimeMax = parseOptionalNumber(searchParams.get('runtimeMax'))
+  const runtimeMin = parseOptionalNumber(searchParams.get('runtimeMin'))
+  const yearMax = parseOptionalNumber(searchParams.get('yearMax'))
+  const yearMin = parseOptionalNumber(searchParams.get('yearMin'))
 
   if (statuses) {
     filters.statuses = statuses
@@ -58,6 +67,38 @@ export function parseLibraryItemsQuery(searchParams: URLSearchParams): LibraryIt
     filters.onWatchlist = onWatchlist
   }
 
+  if (genreIds) {
+    filters.genreIds = genreIds
+  }
+
+  if (providerIds) {
+    filters.providerIds = providerIds
+  }
+
+  if (ratingMax !== undefined) {
+    filters.ratingMax = ratingMax
+  }
+
+  if (ratingMin !== undefined) {
+    filters.ratingMin = ratingMin
+  }
+
+  if (runtimeMax !== undefined) {
+    filters.runtimeMax = runtimeMax
+  }
+
+  if (runtimeMin !== undefined) {
+    filters.runtimeMin = runtimeMin
+  }
+
+  if (yearMax !== undefined) {
+    filters.yearMax = yearMax
+  }
+
+  if (yearMin !== undefined) {
+    filters.yearMin = yearMin
+  }
+
   return {
     filters: normalizeMediaFilters(filters),
     page: parseOptionalNumber(searchParams.get('page')) ?? 1,
@@ -66,25 +107,23 @@ export function parseLibraryItemsQuery(searchParams: URLSearchParams): LibraryIt
   }
 }
 
+// Comma-separated numbers, ignoring blank and non-numeric tokens.
 function parseCsvNumbers(value: null | string): number[] | undefined {
   if (!value) {
     return undefined
   }
 
   const parsed = value
-
     .split(',')
-
     .map((item) => Number(item.trim()))
-
     .filter((item) => !Number.isNaN(item))
 
   return parsed.length > 0 ? parsed : undefined
 }
 
+// Comma-separated tokens that belong to `validValues`.
 function parseCsvStrings<T extends string>(
   value: null | string,
-
   validValues: Set<T>,
 ): T[] | undefined {
   if (!value) {
@@ -92,16 +131,14 @@ function parseCsvStrings<T extends string>(
   }
 
   const parsed = value
-
     .split(',')
-
     .map((item) => item.trim())
-
     .filter((item): item is T => validValues.has(item as T))
 
   return parsed.length > 0 ? parsed : undefined
 }
 
+// `true` or `false`. Any other text is left unset.
 function parseOptionalBoolean(value: null | string): boolean | undefined {
   if (value === 'true') {
     return true
@@ -114,6 +151,7 @@ function parseOptionalBoolean(value: null | string): boolean | undefined {
   return undefined
 }
 
+// A number, or unset when the text is blank or not numeric.
 function parseOptionalNumber(value: null | string): number | undefined {
   if (!value) {
     return undefined

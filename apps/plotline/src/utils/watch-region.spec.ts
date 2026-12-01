@@ -9,11 +9,17 @@ describe('resolveProfileWatchRegion', () => {
     expect(resolveProfileWatchRegion('gb')).toBe('GB')
   })
 
-  it('falls back to US when the region is missing or shorter than two characters', () => {
+  it('folds the USA alias to the ISO code TMDB uses', () => {
+    expect(resolveProfileWatchRegion('usa')).toBe('US')
+    expect(resolveProfileWatchRegion(' USA ')).toBe('US')
+  })
+
+  it('falls back to US when the region is missing or not a two-letter code', () => {
     expect(resolveProfileWatchRegion(undefined)).toBe('US')
     expect(resolveProfileWatchRegion(null)).toBe('US')
     expect(resolveProfileWatchRegion('')).toBe('US')
     expect(resolveProfileWatchRegion('u')).toBe('US')
+    expect(resolveProfileWatchRegion('france')).toBe('US')
   })
 })
 
