@@ -36,6 +36,16 @@ export const LIBRARY_FILTER_DEFINITIONS: FilterDefinition[] = [
   watchlistFilterDefinition,
 ]
 
+export const WATCHLIST_FILTER_DEFINITIONS: FilterDefinition[] = [
+  statusFilterDefinition,
+  mediaTypeFilterDefinition,
+  genreFilterDefinition,
+  releaseYearFilterDefinition,
+  ratingFilterDefinition,
+  runtimeFilterDefinition,
+  providerFilterDefinition,
+]
+
 export const TMDB_FILTER_DEFINITIONS: FilterDefinition[] = [
   genreFilterDefinition,
   keywordFilterDefinition,

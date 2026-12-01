@@ -9,12 +9,14 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
 import { ShowIf } from '@/components/utils/ShowIf'
+import { FilterBar } from '@/features/media-grid/filters/components/FilterBar'
 import { TitleBreadcrumbParentProvider } from '@/features/navigation/breadcrumbs/components/TitleBreadcrumbParentProvider'
 import { WatchlistTitleSearchDialog } from '@/features/search/components/title-search/WatchlistTitleSearchDialog'
 import { cn } from '@/lib/utils'
 
 import { WatchlistVisibilityBadge } from '../../components/WatchlistVisibilityBadge'
 import { useWatchlistDetail } from '../hooks/use-watchlist-detail'
+import { WatchlistFiltersProvider } from '../providers/WatchlistFiltersProvider'
 import { ChallengeProgressCard } from './ChallengeProgressCard'
 import { WatchlistMembershipSection } from './WatchlistMembershipSection'
 import { WatchlistMembershipSortSelector } from './WatchlistMembershipSortSelector'
@@ -60,6 +62,10 @@ export function WatchlistDetail({
     surface,
   })
 
+  function handleAddTitle() {
+    setTitleSearchOpen(true)
+  }
+
   return (
     <TitleBreadcrumbParentProvider href={parentHref} label={watchlist.name}>
       <div className="flex flex-col gap-4">
@@ -97,38 +103,43 @@ export function WatchlistDetail({
           <ChallengeProgressCard key={watchlist.id} watchlist={watchlist} />
         </ShowIf>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="hidden md:contents">
-            <WatchlistMembershipViewToggle
-              layout={membershipLayout.active}
-              onLayoutChange={membershipLayout.setLayout}
-            />
+        <WatchlistFiltersProvider>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="hidden md:contents">
+              <WatchlistMembershipViewToggle
+                layout={membershipLayout.active}
+                onLayoutChange={membershipLayout.setLayout}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <WatchlistTitleSearchDialog
+                onListKeys={onListKeys}
+                onOpenChange={setTitleSearchOpen}
+                open={titleSearchOpen}
+                slug={slug}
+              />
+              <WatchlistMembershipSortSelector onSortChange={setSort} sort={sort} />
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <WatchlistTitleSearchDialog
-              onListKeys={onListKeys}
-              onOpenChange={setTitleSearchOpen}
-              open={titleSearchOpen}
+          {/* The memberships are already loaded, so Apply does not reset a page. */}
+          <FilterBar />
+
+          <section aria-label="Titles">
+            <WatchlistMembershipSection
+              challenge={watchlist.challenge ?? null}
+              errorMessage={errorMessage}
+              isPending={isPending}
+              layout={membershipLayout.locked}
+              memberships={memberships}
+              onAddTitle={handleAddTitle}
+              showGoalCounts={isChallenge}
               slug={slug}
+              sort={sort}
             />
-            <WatchlistMembershipSortSelector onSortChange={setSort} sort={sort} />
-          </div>
-        </div>
-
-        <section aria-label="Titles">
-          <WatchlistMembershipSection
-            challenge={watchlist.challenge ?? null}
-            errorMessage={errorMessage}
-            isPending={isPending}
-            layout={membershipLayout.locked}
-            memberships={memberships}
-            onAddTitle={() => setTitleSearchOpen(true)}
-            showGoalCounts={isChallenge}
-            slug={slug}
-            sort={sort}
-          />
-        </section>
+          </section>
+        </WatchlistFiltersProvider>
       </div>
     </TitleBreadcrumbParentProvider>
   )
