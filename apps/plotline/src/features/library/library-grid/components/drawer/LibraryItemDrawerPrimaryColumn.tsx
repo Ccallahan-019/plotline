@@ -1,5 +1,7 @@
 import { LibraryItem } from '@plotline/payload-types'
 
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
+import { MetadataLine } from '@/components/media/MetadataLine'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { StatusBadge } from '@/components/utils/StatusBadge'
 import { LogWatchPopover } from '@/features/library/log-watch/components/popover/LogWatchPopover'
@@ -18,14 +20,8 @@ export function LibraryItemDrawerPrimaryColumn({
   libraryItem,
   viewModel,
 }: LibraryItemDrawerPrimaryColumnProps) {
-  const durationLabel =
-    viewModel.mediaType === 'movie' ? viewModel.runtimeLabel : viewModel.tvDurationLabel
-
-  const itemDescription = buildItemDescription(
-    viewModel.releaseYear,
-    viewModel.mediaTypeLabel,
-    durationLabel,
-  )
+  const { mediaType, releaseYear, runtimeLabel, title, tvDurationLabel } = viewModel
+  const durationLabel = mediaType === 'movie' ? runtimeLabel : tvDurationLabel
 
   return (
     <div className="flex flex-col gap-4">
@@ -36,8 +32,14 @@ export function LibraryItemDrawerPrimaryColumn({
           </ItemMedia>
 
           <ItemContent>
-            <ItemTitle>{viewModel.title}</ItemTitle>
-            <ItemDescription>{itemDescription}</ItemDescription>
+            <ItemTitle>{title}</ItemTitle>
+            <ItemDescription>
+              <MetadataLine>
+                {releaseYear}
+                <MediaTypeIcon mediaType={mediaType} />
+                {durationLabel}
+              </MetadataLine>
+            </ItemDescription>
 
             <StatusBadge className="mt-1.5 -ml-0.5 h-6" status={viewModel.status} />
           </ItemContent>
@@ -56,12 +58,4 @@ export function LibraryItemDrawerPrimaryColumn({
       <LibraryItemPersonalNotes libraryItem={libraryItem} personalNotes={viewModel.personalNotes} />
     </div>
   )
-}
-
-function buildItemDescription(
-  releaseYear: null | string,
-  mediaTypeLabel: null | string,
-  durationLabel: null | string,
-) {
-  return [releaseYear, mediaTypeLabel, durationLabel].filter(Boolean).join(' · ')
 }

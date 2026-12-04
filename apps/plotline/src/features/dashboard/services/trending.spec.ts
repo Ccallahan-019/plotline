@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { mixTrendingTitles, trendingTitleDescription } from './trending'
+import { mixTrendingTitles, trendingTitleLength } from './trending'
 
 describe('mixTrendingTitles', () => {
   it('interleaves movies and series and skips blank titles', () => {
@@ -192,25 +192,23 @@ describe('mixTrendingTitles', () => {
   })
 })
 
-describe('trendingTitleDescription', () => {
-  it('joins a film with its runtime', () => {
-    expect(trendingTitleDescription({ episodeCount: null, mediaType: 'movie', runtime: 124 })).toBe(
-      'Film · 2h 4m',
+describe('trendingTitleLength', () => {
+  it('uses a film runtime', () => {
+    expect(trendingTitleLength({ episodeCount: null, mediaType: 'movie', runtime: 124 })).toBe(
+      '2h 4m',
     )
   })
 
-  it('joins a series with its episode count', () => {
-    expect(trendingTitleDescription({ episodeCount: 12, mediaType: 'tv', runtime: null })).toBe(
-      'Series · 12 episodes',
+  it('uses a series episode count', () => {
+    expect(trendingTitleLength({ episodeCount: 12, mediaType: 'tv', runtime: null })).toBe(
+      '12 episodes',
     )
   })
 
-  it('leaves the type when the length is missing', () => {
+  it('returns null when the length for that type is missing', () => {
     expect(
-      trendingTitleDescription({ episodeCount: null, mediaType: 'movie', runtime: null }),
-    ).toBe('Film')
-    expect(trendingTitleDescription({ episodeCount: null, mediaType: 'tv', runtime: 40 })).toBe(
-      'Series',
-    )
+      trendingTitleLength({ episodeCount: null, mediaType: 'movie', runtime: null }),
+    ).toBeNull()
+    expect(trendingTitleLength({ episodeCount: null, mediaType: 'tv', runtime: 40 })).toBeNull()
   })
 })

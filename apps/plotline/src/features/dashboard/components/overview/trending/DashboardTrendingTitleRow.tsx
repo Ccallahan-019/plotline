@@ -2,12 +2,14 @@ import Link from 'next/link'
 
 import { MediaBackdropCard } from '@/components/media/MediaBackdropCard'
 import { MediaPoster } from '@/components/media/MediaPoster'
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
+import { MetadataLine } from '@/components/media/MetadataLine'
 import { RatingBadge } from '@/components/ratings/RatingsBadge'
 import { CardAction, CardHeader } from '@/components/ui/card'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { ShowIf } from '@/components/utils/ShowIf'
 import { dashboardTitleHref } from '@/features/dashboard/services/format-dashboard'
-import { trendingTitleDescription } from '@/features/dashboard/services/trending'
+import { trendingTitleLength } from '@/features/dashboard/services/trending'
 import { TrendingTitle } from '@/features/dashboard/types'
 import { titleBackdropUrl } from '@/features/media-detail/services/media-image-url'
 import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
@@ -20,7 +22,7 @@ export function DashboardTrendingTitleRow({ item }: DashboardTrendingTitleRowPro
   const { backdropPath, mediaType, posterPath, releaseYear, title, tmdbId, voteAverage } = item
 
   const backdropUrl = titleBackdropUrl(backdropPath)
-  const description = trendingTitleDescription(item)
+  const length = trendingTitleLength(item)
   const href = dashboardTitleHref(mediaType, tmdbId)
   const src = tmdbMediaUrl(posterPath, 'w185')
 
@@ -51,7 +53,12 @@ export function DashboardTrendingTitleRow({ item }: DashboardTrendingTitleRowPro
                 <span className="shrink-0 text-xs">{releaseYear}</span>
               </ShowIf>
             </div>
-            <ItemDescription>{description}</ItemDescription>
+            <ItemDescription>
+              <MetadataLine>
+                <MediaTypeIcon mediaType={mediaType} />
+                {length}
+              </MetadataLine>
+            </ItemDescription>
           </ItemContent>
         </Item>
         <ShowIf condition={voteAverage != null}>

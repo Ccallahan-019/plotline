@@ -1,5 +1,3 @@
-import type { MediaType } from '@plotline/shared/constants'
-
 import type {
   DashboardActivityFilterKind,
   DashboardActivityRow,
@@ -49,16 +47,6 @@ export function activityChallengePercent(
   }
 
   return Math.min(100, (progress.completed / progress.goal) * 100)
-}
-
-/**
- * Film or TV badge text for an activity row.
- *
- * @param mediaType - `movie` or `tv`
- * @returns `Film` or `TV`
- */
-export function activityMediaTypeLabel(mediaType: MediaType): 'Film' | 'TV' {
-  return mediaType === 'movie' ? 'Film' : 'TV'
 }
 
 /**

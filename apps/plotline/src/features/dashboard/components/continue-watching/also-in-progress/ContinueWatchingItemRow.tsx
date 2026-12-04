@@ -4,6 +4,8 @@ import { LibraryItem } from '@plotline/payload-types'
 import Link from 'next/link'
 
 import { MediaPoster } from '@/components/media/MediaPoster'
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
+import { MetadataLine } from '@/components/media/MetadataLine'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEpisodeTitle } from '@/features/dashboard/hooks/use-episode-title'
@@ -39,7 +41,12 @@ export function ContinueWatchingItemRow({ item, libraryItem }: ContinueWatchingI
       <ItemContent className="order-2 min-w-50 @min-[48rem]/cw:order-0 @min-[48rem]/cw:min-w-0">
         <ContinueWatchingItemTitle href={href} stalledLabel={stalledLabel} title={title} />
         <div className="flex min-w-0 flex-col">
-          <ItemDescription className="line-clamp-1">{contextLabel}</ItemDescription>
+          <ItemDescription className="line-clamp-1">
+            <MetadataLine>
+              <MediaTypeIcon mediaType={mediaType} />
+              {contextLabel}
+            </MetadataLine>
+          </ItemDescription>
           <ContinueWatchingItemEpisodeTitle isLoading={isLoading} title={episodeTitle} />
         </div>
       </ItemContent>

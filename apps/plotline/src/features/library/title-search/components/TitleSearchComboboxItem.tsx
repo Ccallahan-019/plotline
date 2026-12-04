@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
 import { ComboboxItem } from '@/components/ui/combobox'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { ShowIf } from '@/components/utils/ShowIf'
@@ -25,7 +26,7 @@ export const TitleSearchComboboxItem = ({ item }: { item: TitleSearchItem }) => 
             <span className="text-xs text-muted-foreground">{item.display.releaseDate}</span>
           </ItemTitle>
           <ItemDescription>
-            {item.display.mediaType === 'movie' ? 'Film' : 'Series'}
+            <MediaTypeIcon mediaType={item.display.mediaType} />
           </ItemDescription>
         </ItemContent>
       </Item>

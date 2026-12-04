@@ -7,6 +7,8 @@ import Link from 'next/link'
 
 import { MediaBackdropCard } from '@/components/media/MediaBackdropCard'
 import { MediaPoster } from '@/components/media/MediaPoster'
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
+import { MetadataLine } from '@/components/media/MetadataLine'
 import { RatingBadge } from '@/components/ratings/RatingsBadge'
 import { CardContent } from '@/components/ui/card'
 import {
@@ -20,16 +22,17 @@ import {
 import { ShowIf } from '@/components/utils/ShowIf'
 import { StatusBadge } from '@/components/utils/StatusBadge'
 import { titleBackdropUrl } from '@/features/media-detail/services/media-image-url'
-import { getTitleHref } from '@/features/media-grid/grid/services/media-display-helpers'
+import {
+  formatReleaseYear,
+  getTitleHref,
+} from '@/features/media-grid/grid/services/media-display-helpers'
 import { useTitleBreadcrumbLinkProps } from '@/features/navigation/breadcrumbs/components/TitleBreadcrumbParentProvider'
 import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 import { cn } from '@/lib/utils'
 
 import {
   formatAddedToListLabel,
-  formatMembershipDescription,
   formatMembershipFactsLabel,
-  formatMembershipMediaLabel,
 } from '../services/format-membership-metadata'
 import {
   getMembershipLibraryItem,
@@ -67,7 +70,7 @@ export function WatchlistMembershipRow({
   const backdropUrl = titleBackdropUrl(media?.backdropPath)
   const libraryItem = getMembershipLibraryItem(membership)
   const title = media?.title ?? 'Untitled'
-  const mediaLabel = formatMembershipMediaLabel(media)
+  const releaseYear = media ? formatReleaseYear(media.releaseDate) : null
   const addedLabel = formatAddedToListLabel(membership.addedAt)
   // `handleRef` is the only drag source, so the title link and menu stay clickable.
   const { handleRef, isDragging, ref } = useSortable({
@@ -76,7 +79,6 @@ export function WatchlistMembershipRow({
     index,
   })
 
-  const description = formatMembershipDescription(mediaLabel, addedLabel)
   const factsLabel = formatMembershipFactsLabel(media)
 
   return (
@@ -117,8 +119,14 @@ export function WatchlistMembershipRow({
                 <MembershipTitle media={media} title={title} />
                 <RatingBadge className="relative top-0 right-0" rating={media?.voteAverage} />
               </div>
-              <ShowIf condition={description != null}>
-                <ItemDescription className="line-clamp-1 text-xs">{description}</ItemDescription>
+              <ShowIf condition={media != null || addedLabel != null}>
+                <ItemDescription className="line-clamp-1 text-xs">
+                  <MetadataLine>
+                    {releaseYear}
+                    {media ? <MediaTypeIcon mediaType={media.mediaType} /> : null}
+                    {addedLabel}
+                  </MetadataLine>
+                </ItemDescription>
               </ShowIf>
               <ShowIf condition={factsLabel != null}>
                 <ItemDescription className="line-clamp-1 text-xs">{factsLabel}</ItemDescription>

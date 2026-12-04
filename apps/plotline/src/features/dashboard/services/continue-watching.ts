@@ -11,10 +11,7 @@ import { episodeTitleLookup, type WatchedEpisodeLookup } from './episode-title'
 
 const DAY_MS = 86_400_000
 const FILM_PROGRESS_PERCENT = 50
-const HERO_EYEBROW: Record<MediaType, string> = {
-  movie: 'Up Next · Film',
-  tv: 'Up Next · TV',
-}
+const CONTINUE_WATCHING_HERO_EYEBROW = 'Up Next'
 const STALLED_AFTER_DAYS = 14
 
 /** Sort options for the also-in-progress list. */
@@ -45,10 +42,12 @@ export type ContinueWatchingHeroDetail = {
  * Films always report `percent` 50, the label `In Progress`, and null up-next
  * fields. TV uses `episodesWatched / episodeCount` when the catalog has a total,
  * and omits the percent when it does not. `upNextSeason` and `upNextEpisode` are
- * the next episode to log. `stalledDays` is set at 14 days since `lastWatchedAt`.
+ * the next episode to log. `contextLabel` is the phrase beside the media-type icon:
+ * `In Progress`, `Next: S4 E2`, or null when a series has no next episode.
+ * `stalledDays` is set at 14 days since `lastWatchedAt`.
  */
 export type ContinueWatchingItem = {
-  contextLabel: string
+  contextLabel: null | string
   id: number
   lastWatchedAt: null | string
   logLabel: string
@@ -192,11 +191,12 @@ export function continueWatchingHeroDetail(
 /**
  * Eyebrow above the continue-watching hero title.
  *
- * @param mediaType - `movie` or `tv`
- * @returns `Up Next · Film` or `Up Next · TV`
+ * The media-type icon is rendered beside this label.
+ *
+ * @returns `Up Next`
  */
-export function continueWatchingHeroEyebrow(mediaType: MediaType): string {
-  return HERO_EYEBROW[mediaType]
+export function continueWatchingHeroEyebrow(): string {
+  return CONTINUE_WATCHING_HERO_EYEBROW
 }
 
 /**
@@ -430,21 +430,21 @@ function compareSortRank(
   }
 }
 
-// Row subtitle: `Film · In Progress`, `TV · Next: S4 E2`, or `TV` without a next episode.
+// Progress phrase beside the media-type icon: `In Progress`, `Next: S4 E2`, or null.
 function continueWatchingContextLabel(
   mediaType: MediaType,
   season: null | number,
   episode: null | number,
-): string {
+): null | string {
   if (mediaType === 'movie') {
-    return 'Film · In Progress'
+    return 'In Progress'
   }
 
   if (season == null || episode == null) {
-    return 'TV'
+    return null
   }
 
-  return `TV · Next: S${season} E${episode}`
+  return `Next: S${season} E${episode}`
 }
 
 // Films, and series with no next episode, use `Log Watch`.

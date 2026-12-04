@@ -2,7 +2,7 @@ import type { LibraryItem, Media, WatchlistMembership } from '@plotline/payload-
 
 import { describe, expect, it } from 'vitest'
 
-import { formatAddedToListLabel, formatMembershipMediaLabel } from '../format-membership-metadata'
+import { formatAddedToListLabel } from '../format-membership-metadata'
 import {
   arrangeMembershipsByIds,
   orderWatchlistMemberships,
@@ -200,26 +200,6 @@ describe('patchMembershipLibraryStatus', () => {
     expect(typeof first === 'object' && first?.status).toBe('completed')
     expect(patched[1]).toBe(rows[1])
     expect(typeof second === 'object' && second?.status).toBe('watching')
-  })
-})
-
-describe('formatMembershipMediaLabel', () => {
-  it('joins year and film', () => {
-    expect(
-      formatMembershipMediaLabel({
-        mediaType: 'movie',
-        releaseDate: '2020-06-01',
-      } as Media),
-    ).toBe('2020 · Film')
-  })
-
-  it('labels a series and omits a missing year', () => {
-    expect(
-      formatMembershipMediaLabel({
-        mediaType: 'tv',
-        releaseDate: null,
-      } as Media),
-    ).toBe('Series')
   })
 })
 

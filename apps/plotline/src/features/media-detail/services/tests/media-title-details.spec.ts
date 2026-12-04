@@ -7,10 +7,10 @@ import type { MediaTitlePageData } from '../../types'
 
 import {
   buildMediaMetadataRows,
-  formatMediaTitleMetaLine,
   formatWatchActivityLabel,
   formatWatchActivityPlatform,
   getTvWatchProgress,
+  mediaTitleMetaParts,
 } from '../format-media-title'
 import {
   mapMovieTitleDetails,
@@ -408,14 +408,35 @@ describe('mapTvTitleDetails', () => {
   })
 })
 
-describe('formatMediaTitleMetaLine', () => {
-  it('joins year, type, runtime, and certification for a film', () => {
+describe('mediaTitleMetaParts', () => {
+  it('returns the year, runtime, and certification for a film', () => {
     expect(
-      formatMediaTitleMetaLine({
+      mediaTitleMetaParts({
         certification: 'PG',
         media: movie({ releaseDate: '2023-12-21', runtime: 124 }),
       }),
-    ).toBe('2023 · Film · 2h 4m · PG')
+    ).toEqual({
+      certification: 'PG',
+      duration: '2h 4m',
+      year: '2023',
+    })
+  })
+
+  it('returns the season count for a series', () => {
+    expect(
+      mediaTitleMetaParts({
+        certification: null,
+        media: movie({
+          mediaType: 'tv',
+          releaseDate: '2019-02-01',
+          tvMeta: { seasonCount: 2 },
+        }),
+      }),
+    ).toEqual({
+      certification: null,
+      duration: '2 seasons',
+      year: '2019',
+    })
   })
 })
 

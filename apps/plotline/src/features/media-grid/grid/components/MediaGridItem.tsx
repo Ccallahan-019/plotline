@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { ReactNode } from 'react'
 
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
+import { MetadataLine } from '@/components/media/MetadataLine'
 import {
   Item,
   ItemActions,
@@ -47,8 +49,13 @@ export function MediaGridItem({
     return null
   }
 
-  const { backdropPath, overview } = media
-  const { cardSubtitle, titleHref } = getMediaItemDisplay({
+  const { backdropPath, mediaType, overview } = media
+  const {
+    lengthLabel,
+    releaseYear,
+    subtitle: customSubtitle,
+    titleHref,
+  } = getMediaItemDisplay({
     href,
     media,
     subtitle,
@@ -78,7 +85,17 @@ export function MediaGridItem({
         <Link className="block w-full" href={titleHref} {...titleLinkProps}>
           <ItemTitle>{media.title}</ItemTitle>
         </Link>
-        <ItemDescription>{cardSubtitle}</ItemDescription>
+        <ItemDescription>
+          {customSubtitle != null ? (
+            customSubtitle
+          ) : (
+            <MetadataLine>
+              <MediaTypeIcon mediaType={mediaType} />
+              {releaseYear}
+              {lengthLabel}
+            </MetadataLine>
+          )}
+        </ItemDescription>
         <ShowIf condition={!!actions}>
           <ItemActions className="pb-1">{actions}</ItemActions>
         </ShowIf>

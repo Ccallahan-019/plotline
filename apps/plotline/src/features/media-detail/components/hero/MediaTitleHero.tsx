@@ -2,12 +2,13 @@
 
 import type { MediaStatus } from '@plotline/shared/constants'
 
-import { ShowIf } from '@/components/utils/ShowIf'
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
+import { MetadataLine } from '@/components/media/MetadataLine'
 import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 
 import type { MediaTitlePageData } from '../../types'
 
-import { formatMediaTitleMetaLine, getTvWatchProgress } from '../../services/format-media-title'
+import { getTvWatchProgress, mediaTitleMetaParts } from '../../services/format-media-title'
 import { titleBackdropUrl } from '../../services/media-image-url'
 import { MediaTitleActions } from './MediaTitleActions'
 import { MediaTitleBackButton } from './MediaTitleBackButton'
@@ -36,7 +37,11 @@ export function MediaTitleHero({
   const progressFields = libraryItem?.progress
   const backdropUrl = titleBackdropUrl(backdropPath)
   const posterUrl = tmdbMediaUrl(posterPath, 'w500')
-  const metaLine = formatMediaTitleMetaLine({
+  const {
+    certification: rating,
+    duration,
+    year,
+  } = mediaTitleMetaParts({
     certification,
     media,
   })
@@ -69,9 +74,14 @@ export function MediaTitleHero({
               <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">
                 {title}
               </h1>
-              <ShowIf condition={metaLine.length > 0}>
-                <p className="text-sm">{metaLine}</p>
-              </ShowIf>
+              <p className="text-sm">
+                <MetadataLine>
+                  {year}
+                  <MediaTypeIcon mediaType={mediaType} />
+                  {duration}
+                  {rating}
+                </MetadataLine>
+              </p>
             </div>
           </div>
 

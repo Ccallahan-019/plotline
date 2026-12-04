@@ -32,7 +32,7 @@ function item(
   overrides: Partial<ContinueWatchingItem> & Pick<ContinueWatchingItem, 'id' | 'lastWatchedAt'>,
 ): ContinueWatchingItem {
   return {
-    contextLabel: 'Film · In Progress',
+    contextLabel: 'In Progress',
     logLabel: 'Log Watch',
     mediaType: 'movie',
     percent: 50,
