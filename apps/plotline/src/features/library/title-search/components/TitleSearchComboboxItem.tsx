@@ -3,12 +3,12 @@ import Image from 'next/image'
 import { ComboboxItem } from '@/components/ui/combobox'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { ShowIf } from '@/components/utils/ShowIf'
-import { getPosterUrl } from '@/features/media-grid/grid/services/media-display-helpers'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 
 import { TitleSearchItem } from '../types'
 
 export const TitleSearchComboboxItem = ({ item }: { item: TitleSearchItem }) => {
-  const posterUrl = getPosterUrl(item.display.posterPath)
+  const posterUrl = tmdbMediaUrl(item.display.posterPath, 'w342')
   const hasPoster = posterUrl ? posterUrl.trim().length > 0 : false
 
   return (

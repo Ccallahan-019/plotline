@@ -2,7 +2,7 @@ import Image from 'next/image'
 
 import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
-import { getPosterUrl } from '@/features/media-grid/grid/services/media-display-helpers'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 import { cn } from '@/lib/utils'
 
 import { WatchlistCardPreview } from '../types'
@@ -20,7 +20,7 @@ export function WatchlistPosterFrame({
   preview,
   style,
 }: WatchlistPosterFrameProps) {
-  const posterUrl = preview ? getPosterUrl(preview.posterPath) : undefined
+  const posterUrl = preview ? tmdbMediaUrl(preview.posterPath, 'w342') : undefined
 
   return (
     <div className={cn('relative shrink-0', className)} style={style}>

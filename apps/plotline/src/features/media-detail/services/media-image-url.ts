@@ -1,8 +1,10 @@
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
+
 // TMDB serves stills at w92, w185, w300 and original, and backdrops at w300, w780, w1280 and
 // original. Any other size 404s, so each image kind has its own width.
 const EPISODE_BACKDROP_FALLBACK_WIDTH = 'w780'
 const EPISODE_STILL_WIDTH = 'w300'
-const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p'
+const TITLE_BACKDROP_WIDTH = 'w1280'
 
 /**
  * Episode still URL, using the series backdrop when the still is missing.
@@ -20,24 +22,9 @@ export function episodeStillUrl(
   backdropPath: null | string | undefined,
 ): null | string {
   return (
-    mediaImageUrl(stillPath, EPISODE_STILL_WIDTH) ??
-    mediaImageUrl(backdropPath, EPISODE_BACKDROP_FALLBACK_WIDTH)
+    tmdbMediaUrl(stillPath, EPISODE_STILL_WIDTH) ??
+    tmdbMediaUrl(backdropPath, EPISODE_BACKDROP_FALLBACK_WIDTH)
   )
-}
-
-/**
- * Builds a TMDB image URL for a stored path.
- *
- * @param path - TMDB file path (`/abc.jpg`), or empty when the title has no image
- * @param size - TMDB size segment such as `w342` or `w1280`
- * @returns An absolute image URL, or `null` when `path` is missing
- */
-export function mediaImageUrl(path: null | string | undefined, size: string): null | string {
-  if (!path) {
-    return null
-  }
-
-  return `${TMDB_IMAGE_BASE}/${size}${path}`
 }
 
 /**
@@ -47,5 +34,5 @@ export function mediaImageUrl(path: null | string | undefined, size: string): nu
  * @returns A `w1280` image URL, or `null` when `path` is missing
  */
 export function titleBackdropUrl(path: null | string | undefined): null | string {
-  return mediaImageUrl(path, 'w1280')
+  return tmdbMediaUrl(path, TITLE_BACKDROP_WIDTH)
 }

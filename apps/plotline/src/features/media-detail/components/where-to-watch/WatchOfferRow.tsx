@@ -1,8 +1,7 @@
 import Image from 'next/image'
 
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
-
-import { mediaImageUrl } from '../../services/media-image-url'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 
 type WatchOfferRowProps = {
   logoPath: null | string
@@ -23,7 +22,7 @@ export function WatchOfferRow({ logoPath, name }: WatchOfferRowProps) {
 }
 
 function WatchOfferLogo({ logoPath }: { logoPath: null | string }) {
-  const logoUrl = mediaImageUrl(logoPath, 'w92')
+  const logoUrl = tmdbMediaUrl(logoPath, 'w92')
 
   if (!logoUrl) {
     return <div className="h-10 w-10 bg-muted" />

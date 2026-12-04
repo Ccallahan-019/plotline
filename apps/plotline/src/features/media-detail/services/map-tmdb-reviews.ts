@@ -1,9 +1,10 @@
 import type { TmdbReview, TmdbReviewsResponse } from '@plotline/shared/tmdb'
 
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
+
 import type { TmdbCommunityReview, TmdbCommunityReviewPage } from '../types'
 
 import { formatPersonInitials } from './format-person-initials'
-import { mediaImageUrl } from './media-image-url'
 
 const AVATAR_SIZE = 'w185'
 
@@ -68,7 +69,7 @@ function resolveReviewAvatarUrl(avatarPath: null | string | undefined): null | s
     return path
   }
 
-  return mediaImageUrl(path.startsWith('/') ? path : `/${path}`, AVATAR_SIZE)
+  return tmdbMediaUrl(path.startsWith('/') ? path : `/${path}`, AVATAR_SIZE)
 }
 
 /**

@@ -2,8 +2,8 @@ import Image from 'next/image'
 
 import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
-import { getPosterUrl } from '@/features/media-grid/grid/services/media-display-helpers'
 import { WatchlistCardPreview } from '@/features/watchlists/cards/types'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 import { cn } from '@/lib/utils'
 
 type DashboardWatchlistPostersProps = {
@@ -16,7 +16,7 @@ export function DashboardWatchlistPosters({ previews }: DashboardWatchlistPoster
   return (
     <div className="flex gap-0.5">
       {frames.map((preview, index) => {
-        const src = preview ? getPosterUrl(preview.posterPath, 'w185') : undefined
+        const src = preview ? tmdbMediaUrl(preview.posterPath, 'w185') : undefined
 
         return (
           <div className="relative shrink-0" key={index}>

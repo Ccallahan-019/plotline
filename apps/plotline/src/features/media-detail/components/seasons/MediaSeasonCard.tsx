@@ -1,6 +1,7 @@
 import { MediaPoster } from '@/components/media/MediaPoster'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
 import { ShowIf } from '@/components/utils/ShowIf'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 import { cn } from '@/lib/utils'
 
 import type { MediaTitleSeason } from '../../types'
@@ -10,7 +11,6 @@ import {
   formatSeasonReleaseYear,
   type SeasonWatchedProgress,
 } from '../../services/format-media-season'
-import { mediaImageUrl } from '../../services/media-image-url'
 import { MediaSeasonProgress } from './MediaSeasonProgress'
 
 type MediaSeasonCardProps = {
@@ -29,7 +29,7 @@ export function MediaSeasonCard({
   selected,
 }: MediaSeasonCardProps) {
   const { airDate, episodeCount, name, posterPath, seasonNumber } = season
-  const posterUrl = mediaImageUrl(posterPath ?? fallbackPosterPath, 'w342')
+  const posterUrl = tmdbMediaUrl(posterPath ?? fallbackPosterPath, 'w342')
   const episodeCountLabel = formatSeasonEpisodeCount(episodeCount)
   const year = formatSeasonReleaseYear(airDate)
   const showProgress = episodeCount != null && episodeCount > 0
