@@ -5,6 +5,8 @@ import { TmdbSearchResultItem } from '@plotline/shared/tmdb'
 import { toMediaDisplayFromTmdbResult } from '@/features/media-grid/grid/services/media-display-helpers'
 
 import { useSearchLibraryItems } from '../../providers/SearchLibraryItemsProvider'
+import { useSearchMultiSelect } from '../../providers/SearchMultiSelectProvider'
+import { SelectableSearchResultCard } from './SelectableSearchResultCard'
 import { TrackableMediaGridItem } from './TrackableMediaGridItem'
 
 type SearchResultMediaGridItemProps = {
@@ -13,6 +15,7 @@ type SearchResultMediaGridItemProps = {
 
 export function SearchResultMediaGridItem({ item }: SearchResultMediaGridItemProps) {
   const { getLibraryItemForMedia } = useSearchLibraryItems()
+  const { enabled } = useSearchMultiSelect()
 
   const media = toMediaDisplayFromTmdbResult(item)
 
@@ -20,7 +23,11 @@ export function SearchResultMediaGridItem({ item }: SearchResultMediaGridItemPro
     return null
   }
 
-  return (
-    <TrackableMediaGridItem existingLibraryItem={getLibraryItemForMedia(media)} media={media} />
-  )
+  const existingLibraryItem = getLibraryItemForMedia(media)
+
+  if (enabled && media.tmdbId !== undefined) {
+    return <SelectableSearchResultCard existingLibraryItem={existingLibraryItem} media={media} />
+  }
+
+  return <TrackableMediaGridItem existingLibraryItem={existingLibraryItem} media={media} />
 }

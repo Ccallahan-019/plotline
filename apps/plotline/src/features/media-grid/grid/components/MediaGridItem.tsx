@@ -27,20 +27,23 @@ import { MediaPosterReveal } from './MediaPosterReveal'
 type MediaGridItemProps = {
   actions?: ReactNode
   className?: string
+  headerClassName?: string
   href?: string
   media: MediaDisplay | null
   posterOverlay?: (isRevealed: boolean) => ReactNode
   subtitle?: string
+  titleAction?: ReactNode
 }
 
 export function MediaGridItem({
   actions,
-
   className,
+  headerClassName,
   href,
   media,
   posterOverlay,
   subtitle,
+  titleAction,
 }: MediaGridItemProps) {
   const { cardRef, headerRef, isRevealed } = usePosterHeaderReveal()
   const titleLinkProps = useTitleBreadcrumbLinkProps()
@@ -49,7 +52,7 @@ export function MediaGridItem({
     return null
   }
 
-  const { backdropPath, mediaType, overview } = media
+  const { backdropPath, mediaType, overview, title } = media
   const {
     lengthLabel,
     releaseYear,
@@ -67,7 +70,7 @@ export function MediaGridItem({
       ref={cardRef}
       size="xs"
     >
-      <ItemHeader className="relative w-full" ref={headerRef}>
+      <ItemHeader className={cn('relative w-full', headerClassName)} ref={headerRef}>
         <MediaGridPoster media={media} ratio={2 / 3} />
         <MediaPosterReveal
           backdropPath={backdropPath}
@@ -82,9 +85,11 @@ export function MediaGridItem({
       </ItemHeader>
 
       <ItemContent>
-        <Link className="block w-full" href={titleHref} {...titleLinkProps}>
-          <ItemTitle>{media.title}</ItemTitle>
-        </Link>
+        {titleAction ?? (
+          <Link className="block w-full" href={titleHref} {...titleLinkProps}>
+            <ItemTitle>{title}</ItemTitle>
+          </Link>
+        )}
         <ItemDescription>
           {customSubtitle != null ? (
             customSubtitle

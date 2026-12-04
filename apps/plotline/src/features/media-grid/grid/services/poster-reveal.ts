@@ -4,7 +4,7 @@ import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 // so w300 (~169px tall) is scaled up and looks soft.
 const POSTER_REVEAL_BACKDROP_WIDTH = 'w1280'
 const POSTER_REVEAL_CONTROL_SELECTOR =
-  'a, button, input, select, textarea, [role="button"], [role="link"]'
+  'a, button, input, select, textarea, [role="button"], [role="checkbox"], [role="link"]'
 const POSTER_REVEAL_EASE = 'easeOut'
 const POSTER_REVEAL_HOVER_QUERY = '(hover: hover)'
 const POSTER_REVEAL_SECONDS = 0.3
@@ -23,9 +23,10 @@ type PosterRevealTransition = {
 }
 
 /**
- * True when the event target is a button, link, or other control inside the poster header.
+ * True when the event target is a button, link, checkbox, or other control inside the poster header.
  *
  * The header element itself is not a control, so a tap on the still can toggle the reveal.
+ * A checkbox on the still keeps its own toggle.
  *
  * @param header - Poster header element
  * @param target - Event target from the tap
