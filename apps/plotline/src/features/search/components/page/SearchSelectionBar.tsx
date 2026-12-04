@@ -9,6 +9,7 @@ import {
   searchSelectionBarInsetClass,
   selectedTitlesLabel,
 } from '../../services/selected-search-titles'
+import { AddToWatchlistsSheet } from './AddToWatchlistsSheet'
 
 export function SearchSelectionBar() {
   const { clearSelection, selectedCount } = useSearchMultiSelect()
@@ -36,7 +37,7 @@ export function SearchSelectionBar() {
           <Button onClick={handleClear} type="button" variant="outline">
             Clear
           </Button>
-          <Button type="button">Add to Watchlists</Button>
+          <AddToWatchlistsSheet />
         </div>
       </div>
     </div>

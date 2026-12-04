@@ -1,0 +1,36 @@
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
+
+import { watchlistOverlapCounts } from '../services/add-to-watchlists-sheet'
+import { fetchWatchlistMembershipCounts } from '../services/fetch-watchlist-membership-counts'
+import { searchQueryKeys } from '../services/query-keys'
+
+type UseWatchlistMembershipCountsOptions = {
+  enabled?: boolean
+}
+
+/**
+ * Counts how many of the given library items are already on each watchlist.
+ *
+ * The query stays off until `enabled` is true and at least one id is present.
+ * Titles that are not in the library are omitted by the caller, so they count
+ * as on no list. Cached per sorted id list.
+ *
+ * @param libraryItemIds - Profile library item ids, unique and sorted
+ * @param options.enabled - When `false`, the query does not run
+ * @returns The React Query result. `data` is a map of watchlist id to overlap count
+ */
+export function useWatchlistMembershipCounts(
+  libraryItemIds: readonly number[],
+  options?: UseWatchlistMembershipCountsOptions,
+) {
+  const enabled = (options?.enabled ?? true) && libraryItemIds.length > 0
+
+  return useQuery({
+    enabled,
+    queryFn: () => fetchWatchlistMembershipCounts(libraryItemIds),
+    queryKey: searchQueryKeys.watchlistMembershipCounts(libraryItemIds),
+    select: watchlistOverlapCounts,
+  })
+}
