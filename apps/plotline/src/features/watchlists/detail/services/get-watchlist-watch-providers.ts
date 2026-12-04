@@ -4,7 +4,7 @@ import type { Media, WatchlistMembership } from '@plotline/payload-types'
 
 import type { FlatrateProviderMediaRow } from '@/features/library/services/ensure-flatrate-provider-keys'
 
-import { ensureFlatrateProviderKeys } from '@/features/library/services/ensure-flatrate-provider-keys'
+import { refreshFlatrateProviderKeys } from '@/features/library/services/ensure-flatrate-provider-keys'
 import { getWatchlistBySlug } from '@/features/watchlists/services/get-watchlists'
 import { appendInFilter } from '@/lib/payload/append-in-filter'
 import { fetchAllPages } from '@/lib/payload/fetch-all-pages'
@@ -39,14 +39,15 @@ type MediaProviderKeys = {
  * Refreshes flatrate snapshots for every title on a watchlist and returns the stored keys.
  *
  * Memberships are loaded with media populated. A relation that is only an id is loaded
- * before the refresh. `ensureFlatrateProviderKeys` writes keys for stale rows, so the
+ * before the refresh. `refreshFlatrateProviderKeys` writes keys for stale rows, so the
  * keys returned here are read after that write. A missing watchlist returns `null`.
- * A missing catalog row, or a TMDB or snapshot-write failure, rejects the call.
+ * A missing catalog row, or TMDB not being configured, rejects the call. A single title
+ * whose provider fetch or write fails is logged and keeps its stored keys.
  *
  * @param clerkUserId - Clerk user id forwarded to Payload
  * @param slug - Watchlist slug from the route
  * @returns Keys by media id, or `null` when this profile has no list with that slug
- * @throws When a membership has no media, a catalog row is missing, or the snapshot refresh fails
+ * @throws When a membership has no media, a catalog row is missing, or TMDB is not configured
  */
 export async function getWatchlistWatchProviders(
   clerkUserId: string,
@@ -63,7 +64,13 @@ export async function getWatchlistWatchProviders(
   const loadedRows = await loadUnresolvedMediaRows(clerkUserId, unresolvedIds)
   const mediaRows = [...rows, ...loadedRows]
 
-  await ensureFlatrateProviderKeys(clerkUserId, mediaRows)
+  const failures = await refreshFlatrateProviderKeys(clerkUserId, mediaRows)
+
+  // A title TMDB cannot answer for keeps its stored keys and simply may not match. It
+  // must not block the filter for every other title on the list.
+  for (const failure of failures) {
+    console.error('Flatrate provider refresh failed for a watchlist title', failure)
+  }
 
   return {
     keysByMediaId: await loadFlatrateProviderKeysByMediaId(

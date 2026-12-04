@@ -9,6 +9,7 @@ import {
   ensureFlatrateProviderKeysForMedia,
   type FlatrateProviderMediaRow,
   isWatchProvidersSnapshotFresh,
+  refreshFlatrateProviderKeys,
   WATCH_PROVIDERS_TTL_MS,
 } from '../ensure-flatrate-provider-keys'
 
@@ -236,6 +237,41 @@ describe('ensureFlatrateProviderKeys', () => {
     expect(payloadFetch).toHaveBeenCalledTimes(1)
     expect(patchedBody('/api/media/1').flatrateProviderKeys).toEqual(['US:8'])
     expect(payloadFetch).not.toHaveBeenCalledWith('/api/media/2', expect.anything())
+  })
+
+  it('reports a failed title without rejecting and still saves the others', async () => {
+    const refreshError = new Error('TMDB 404')
+
+    getMovieTitleWatchProviders.mockImplementation((tmdbId: number) => {
+      if (tmdbId === 2) {
+        return Promise.reject(refreshError)
+      }
+
+      return Promise.resolve({
+        id: tmdbId,
+        results: { US: { flatrate: [netflix] } },
+      })
+    })
+
+    await expect(
+      refreshFlatrateProviderKeys('user_1', [
+        movieRow({ id: 1, tmdbId: 1 }),
+        movieRow({ id: 2, tmdbId: 2 }),
+        movieRow({ id: 3, tmdbId: 3 }),
+      ]),
+    ).resolves.toEqual([refreshError])
+
+    expect(patchedBody('/api/media/1').flatrateProviderKeys).toEqual(['US:8'])
+    expect(patchedBody('/api/media/3').flatrateProviderKeys).toEqual(['US:8'])
+    expect(payloadFetch).not.toHaveBeenCalledWith('/api/media/2', expect.anything())
+  })
+
+  it('still rejects from the refresh when TMDB is not configured', async () => {
+    delete process.env.TMDB_READ_ACCESS_TOKEN
+
+    await expect(refreshFlatrateProviderKeys('user_1', [movieRow()])).rejects.toThrow(
+      'TMDB is not configured',
+    )
   })
 
   it('fails before writing when TMDB is not configured', async () => {

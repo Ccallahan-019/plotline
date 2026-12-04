@@ -2,7 +2,7 @@ import type { Media, Watchlist, WatchlistMembership } from '@plotline/payload-ty
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ensureFlatrateProviderKeys } from '@/features/library/services/ensure-flatrate-provider-keys'
+import { refreshFlatrateProviderKeys } from '@/features/library/services/ensure-flatrate-provider-keys'
 import { payloadFetch, type PayloadPaginatedDocs } from '@/lib/payload/payload-fetch'
 
 import { getWatchlistWatchProviders } from '../get-watchlist-watch-providers'
@@ -14,7 +14,7 @@ vi.mock('@/lib/payload/payload-fetch', () => ({
 }))
 
 vi.mock('@/features/library/services/ensure-flatrate-provider-keys', () => ({
-  ensureFlatrateProviderKeys: vi.fn(),
+  refreshFlatrateProviderKeys: vi.fn(),
 }))
 
 type SearchParams = Record<string, number | string | undefined>
@@ -27,8 +27,8 @@ let watchlist: null | Watchlist = watchlistRow()
 describe('getWatchlistWatchProviders', () => {
   beforeEach(() => {
     vi.mocked(payloadFetch).mockReset()
-    vi.mocked(ensureFlatrateProviderKeys).mockReset()
-    vi.mocked(ensureFlatrateProviderKeys).mockResolvedValue(undefined)
+    vi.mocked(refreshFlatrateProviderKeys).mockReset()
+    vi.mocked(refreshFlatrateProviderKeys).mockResolvedValue([])
     memberships = []
     missingSnapshot = false
     missingKeys = false
@@ -54,7 +54,7 @@ describe('getWatchlistWatchProviders', () => {
     watchlist = null
 
     await expect(getWatchlistWatchProviders('user_1', 'weekend')).resolves.toBeNull()
-    expect(ensureFlatrateProviderKeys).not.toHaveBeenCalled()
+    expect(refreshFlatrateProviderKeys).not.toHaveBeenCalled()
     expect(payloadFetch).not.toHaveBeenCalledWith(
       '/api/watchlist-memberships',
       expect.anything(),
@@ -73,7 +73,7 @@ describe('getWatchlistWatchProviders', () => {
     await expect(getWatchlistWatchProviders('user_1', 'weekend')).resolves.toEqual({
       keysByMediaId: { '11': ['GB:9', 'US:8'] },
     })
-    expect(ensureFlatrateProviderKeys).toHaveBeenCalledWith('user_1', [
+    expect(refreshFlatrateProviderKeys).toHaveBeenCalledWith('user_1', [
       {
         id: 11,
         mediaType: 'movie',
@@ -93,7 +93,7 @@ describe('getWatchlistWatchProviders', () => {
     await expect(getWatchlistWatchProviders('user_1', 'weekend')).resolves.toEqual({
       keysByMediaId: { '12': ['US:8'] },
     })
-    expect(ensureFlatrateProviderKeys).toHaveBeenCalledWith('user_1', [
+    expect(refreshFlatrateProviderKeys).toHaveBeenCalledWith('user_1', [
       {
         id: 12,
         mediaType: 'tv',
@@ -105,12 +105,29 @@ describe('getWatchlistWatchProviders', () => {
     expect(ensureCallOrder()).toBeLessThan(payloadCallOrder(requireCall(keysFetch())))
   })
 
-  it('rejects when ensure fails and does not read keys back', async () => {
+  it('rejects when the refresh cannot run and does not read keys back', async () => {
     memberships = [membership({ id: 1, media: mediaRow({ id: 11 }) })]
-    vi.mocked(ensureFlatrateProviderKeys).mockRejectedValue(new Error('TMDB down'))
+    vi.mocked(refreshFlatrateProviderKeys).mockRejectedValue(new Error('TMDB down'))
 
     await expect(getWatchlistWatchProviders('user_1', 'weekend')).rejects.toThrow('TMDB down')
     expect(keysFetch()).toBeUndefined()
+  })
+
+  it('logs a title that failed to refresh and still returns the keys', async () => {
+    const titleError = new Error('TMDB 404')
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    memberships = [membership({ id: 1, media: mediaRow({ id: 11 }) })]
+    vi.mocked(refreshFlatrateProviderKeys).mockResolvedValue([titleError])
+
+    try {
+      await expect(getWatchlistWatchProviders('user_1', 'weekend')).resolves.toEqual({
+        keysByMediaId: { '11': ['GB:9', 'US:8'] },
+      })
+      expect(errorSpy).toHaveBeenCalledWith(expect.any(String), titleError)
+    } finally {
+      errorSpy.mockRestore()
+    }
   })
 
   it('rejects when a catalog row is missing from the key read', async () => {
@@ -128,7 +145,7 @@ describe('getWatchlistWatchProviders', () => {
     await expect(getWatchlistWatchProviders('user_1', 'weekend')).rejects.toThrow(
       'Membership 4 is missing media',
     )
-    expect(ensureFlatrateProviderKeys).not.toHaveBeenCalled()
+    expect(refreshFlatrateProviderKeys).not.toHaveBeenCalled()
   })
 
   it('rejects when an id-only media relation cannot be loaded', async () => {
@@ -138,14 +155,14 @@ describe('getWatchlistWatchProviders', () => {
     await expect(getWatchlistWatchProviders('user_1', 'weekend')).rejects.toThrow(
       'Media 12 was not found',
     )
-    expect(ensureFlatrateProviderKeys).not.toHaveBeenCalled()
+    expect(refreshFlatrateProviderKeys).not.toHaveBeenCalled()
   })
 
   it('returns an empty map for a watchlist with no titles', async () => {
     await expect(getWatchlistWatchProviders('user_1', 'weekend')).resolves.toEqual({
       keysByMediaId: {},
     })
-    expect(ensureFlatrateProviderKeys).toHaveBeenCalledWith('user_1', [])
+    expect(refreshFlatrateProviderKeys).toHaveBeenCalledWith('user_1', [])
   })
 })
 
@@ -158,10 +175,10 @@ type MediaQueryDoc = {
 }
 
 function ensureCallOrder(): number {
-  const order = vi.mocked(ensureFlatrateProviderKeys).mock.invocationCallOrder[0]
+  const order = vi.mocked(refreshFlatrateProviderKeys).mock.invocationCallOrder[0]
 
   if (order == null) {
-    throw new Error('ensureFlatrateProviderKeys was not called')
+    throw new Error('refreshFlatrateProviderKeys was not called')
   }
 
   return order

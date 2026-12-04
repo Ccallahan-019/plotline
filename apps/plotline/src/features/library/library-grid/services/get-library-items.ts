@@ -5,9 +5,9 @@ import { flatrateProviderKey } from '@plotline/shared/catalog-filters'
 import type { FlatrateProviderMediaRow } from '@/features/library/services/ensure-flatrate-provider-keys'
 import type { MediaFilters } from '@/features/media-grid/filters/types'
 
-import { ensureFlatrateProviderKeys } from '@/features/library/services/ensure-flatrate-provider-keys'
+import { refreshFlatrateProviderKeys } from '@/features/library/services/ensure-flatrate-provider-keys'
 import { toPayloadLibraryFilters } from '@/features/media-grid/filters/services/normalize-filters'
-import { getProfileWatchRegion } from '@/features/search/services/get-profile-watch-region'
+import { getProfileWatchRegionStrict } from '@/features/search/services/get-profile-watch-region'
 import { appendInFilter } from '@/lib/payload/append-in-filter'
 import { payloadFetch, type PayloadPaginatedDocs } from '@/lib/payload/payload-fetch'
 
@@ -16,7 +16,10 @@ import {
   buildLibraryItemSearchParams,
   type BuildLibraryItemSearchParamsInput,
 } from './build-library-item-search-params'
-import { getLibraryItemIdsForWatchlistFilter } from './get-library-item-ids-for-watchlist-filter'
+import {
+  getLibraryItemIdsForWatchlistFilter,
+  type WatchlistFilterIdsResult,
+} from './get-library-item-ids-for-watchlist-filter'
 import { sliceLibraryItemPage, sortLibraryItems } from './library-item-page'
 
 export type LibraryItemQuery = {
@@ -45,11 +48,20 @@ const EMPTY_LIBRARY_ITEMS_RESULT: LibraryItemsResult = {
 /**
  * Ids or rows read on one Payload GET while a streaming filter is applied.
  *
- * The refresh walks every page at this size. Each `where[id][in]` or
- * `where[media][in]` list stays at this size too. A longer catalog-id list can
- * exceed proxy URL limits, so a larger match is queried in chunks and paged here.
+ * Each `where[id][in]` or `where[media][in]` list stays at this size. A longer
+ * catalog-id list can exceed proxy URL limits, so a larger match is queried in
+ * chunks and paged here.
  */
 const LIBRARY_PROVIDER_QUERY_PAGE_SIZE = 100
+
+/**
+ * Library rows per GET while the provider refresh walks the whole library.
+ *
+ * This walk has no `where` list, so it is not bound by URL length. It matches the
+ * 1,000-row lookup cap, so a library of that size is read in one request instead of
+ * ten on every filtered page.
+ */
+const LIBRARY_PROVIDER_REFRESH_PAGE_SIZE = 1000
 
 type CatalogMediaSnapshot = {
   id: number
@@ -79,21 +91,26 @@ export async function getAllLibraryItems(clerkUserId: string): Promise<LibraryIt
  * One page of the signed-in profile's library.
  *
  * Genre, release year, rating, and runtime become `where` clauses on the media
- * relationship. A streaming filter refreshes flatrate snapshots for the whole
- * library, including rows whose media relation is only an id, then finds catalog
- * ids whose keys match the profile's watch region. Those ids constrain the page
- * with `where[media][in]`. A match larger than one query page is loaded in chunks
- * and paged here, so the id list is not written onto a single GET. Filtering the
- * hasMany text field through the library-item relationship aliases `media` and
- * still joins `media_texts` on the unaliased table, which Postgres rejects. A
- * failed profile read, a missing catalog row, or a TMDB or snapshot-write failure
- * rejects the call.
+ * relationship. An include watchlist with no matching titles returns an empty page
+ * without loading provider keys or the watch region. Otherwise a streaming filter
+ * refreshes flatrate snapshots for the whole library, including rows whose media
+ * relation is only an id, then finds catalog ids whose keys match the profile's
+ * watch region. Those ids constrain the page with `where[media][in]`. A match
+ * larger than one query page is loaded in chunks and paged here, so the id list is
+ * not written onto a single GET. Filtering the hasMany text field through the
+ * library-item relationship aliases `media` and still joins `media_texts` on the
+ * unaliased table, which Postgres rejects. When the watchlist filter is absent,
+ * excludes titles, or has matching ids, a failed profile read, a missing catalog
+ * row, or TMDB not being configured rejects the call. A single title whose provider
+ * fetch or snapshot write fails is logged and skipped, so it keeps its stored keys
+ * instead of failing the page.
  *
  * @param clerkUserId - Clerk user id forwarded to Payload
  * @param filters - Library filters from the grid. Discover-only fields are ignored
  * @param pagination - Page, page size, and sort. Defaults to page 1 and 24 rows
  * @returns The Payload page, or an empty page when a watchlist or streaming filter matches nothing
- * @throws When the library query fails, the profile region cannot be loaded, a catalog row is missing, or a streaming filter cannot refresh providers
+ * @throws When the library query fails, or when a streaming filter still applies and
+ * the profile region cannot be loaded, a catalog row is missing, or TMDB is not configured
  */
 export async function getLibraryItems(
   clerkUserId: string,
@@ -120,33 +137,28 @@ export async function getLibraryItems(
   const pageSize = pagination?.pageSize ?? 24
   const sort = pagination?.sort ?? DEFAULT_LIBRARY_SORT
   const hasProviderFilter = providerIds != null && providerIds.length > 0
-  const providerRegionPromise = hasProviderFilter
-    ? getProfileWatchRegion(clerkUserId)
-    : Promise.resolve(undefined)
-  const refreshPromise = hasProviderFilter
-    ? refreshLibraryFlatrateProviderKeys(clerkUserId)
-    : Promise.resolve<FlatrateProviderMediaRow[]>([])
+  // An empty include watchlist is an empty page even when streaming refresh cannot
+  // run, so resolve that filter before region lookup or provider refresh.
+  const watchlistFilter = await getLibraryItemIdsForWatchlistFilter(clerkUserId, {
+    onWatchlist,
+    watchlistIds,
+  })
 
-  const [providerRegion, watchlistFilter, refreshedRows] = await Promise.all([
-    providerRegionPromise,
-    getLibraryItemIdsForWatchlistFilter(clerkUserId, {
-      onWatchlist,
-      watchlistIds,
-    }),
-    refreshPromise,
-  ])
-
-  if (
-    watchlistFilter !== null &&
-    !watchlistFilter.exclude &&
-    watchlistFilter.libraryItemIds.length === 0
-  ) {
+  if (isEmptyIncludeWatchlist(watchlistFilter)) {
     return {
       ...EMPTY_LIBRARY_ITEMS_RESULT,
       limit: pageSize,
       page,
     }
   }
+
+  const providerRegionPromise = hasProviderFilter
+    ? getProfileWatchRegionStrict(clerkUserId)
+    : Promise.resolve(undefined)
+  const refreshPromise = hasProviderFilter
+    ? refreshLibraryFlatrateProviderKeys(clerkUserId)
+    : Promise.resolve<FlatrateProviderMediaRow[]>([])
+  const [providerRegion, refreshedRows] = await Promise.all([providerRegionPromise, refreshPromise])
 
   const selectedProviderIds = providerIds ?? []
   const searchInput: BuildLibraryItemSearchParamsInput = {
@@ -234,10 +246,23 @@ function flatrateProviderMediaRow(item: LibraryItem): FlatrateProviderMediaRow |
  * @param media - Media row loaded by id
  * @returns The fields the provider refresh checks
  */
-function flatrateProviderMediaRowFromSnapshot(media: CatalogMediaSnapshot): FlatrateProviderMediaRow {
+function flatrateProviderMediaRowFromSnapshot(
+  media: CatalogMediaSnapshot,
+): FlatrateProviderMediaRow {
   const { id, mediaType, tmdbId, watchProvidersSyncedAt } = media
 
   return { id, mediaType, tmdbId, watchProvidersSyncedAt }
+}
+
+// True when an include watchlist has no memberships, so the library page is empty.
+function isEmptyIncludeWatchlist(watchlistFilter: null | WatchlistFilterIdsResult): boolean {
+  if (watchlistFilter == null) {
+    return false
+  }
+
+  const { exclude, libraryItemIds } = watchlistFilter
+
+  return !exclude && libraryItemIds.length === 0
 }
 
 /**
@@ -313,7 +338,7 @@ async function listLibraryMediaForProviderRefresh(
       method: 'GET',
       searchParams: {
         depth: 1,
-        limit: LIBRARY_PROVIDER_QUERY_PAGE_SIZE,
+        limit: LIBRARY_PROVIDER_REFRESH_PAGE_SIZE,
         page,
       },
     })
@@ -341,10 +366,7 @@ async function listLibraryMediaForProviderRefresh(
     page += 1
   }
 
-  const loaded = await loadFlatrateProviderMediaRows(
-    clerkUserId,
-    uniqueNumbers(unresolvedMediaIds),
-  )
+  const loaded = await loadFlatrateProviderMediaRows(clerkUserId, uniqueNumbers(unresolvedMediaIds))
 
   return [...rows, ...loaded]
 }
@@ -533,14 +555,21 @@ async function queryLibraryItems(
  *
  * @param clerkUserId - Clerk user id forwarded to Payload
  * @returns Catalog rows whose snapshots were checked, including rows loaded by id
- * @throws When a provider fetch, media load, or media update fails
+ * @throws When the library or a catalog row cannot be loaded, or TMDB is not configured.
+ * A single title whose provider fetch or write fails is logged and skipped
  */
 async function refreshLibraryFlatrateProviderKeys(
   clerkUserId: string,
 ): Promise<FlatrateProviderMediaRow[]> {
   const rows = await listLibraryMediaForProviderRefresh(clerkUserId)
 
-  await ensureFlatrateProviderKeys(clerkUserId, rows)
+  const failures = await refreshFlatrateProviderKeys(clerkUserId, rows)
+
+  // A title TMDB cannot answer for keeps whatever keys it already has. It must not
+  // take the whole filtered page down with it.
+  for (const failure of failures) {
+    console.error('Flatrate provider refresh failed for a library title', failure)
+  }
 
   return rows
 }

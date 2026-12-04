@@ -42,19 +42,11 @@ export async function ensureFlatrateProviderKeys(
   clerkUserId: string,
   rows: readonly FlatrateProviderMediaRow[],
 ): Promise<void> {
-  const now = Date.now()
-  const uniqueRows = dedupeFlatrateProviderRows(rows, now)
-  const staleRows = uniqueRows.filter(
-    (row) => !isWatchProvidersSnapshotFresh(row.watchProvidersSyncedAt, now),
-  )
+  const [failure] = await refreshFlatrateProviderKeys(clerkUserId, rows)
 
-  if (staleRows.length === 0) {
-    return
+  if (failure !== undefined) {
+    throw failure
   }
-
-  const client = createConfiguredTmdbClient()
-
-  await syncFlatrateProviderRows(client, clerkUserId, staleRows)
 }
 
 /**
@@ -100,6 +92,38 @@ export function isWatchProvidersSnapshotFresh(
   }
 
   return now - syncedAt < WATCH_PROVIDERS_TTL_MS
+}
+
+/**
+ * Stores flatrate provider keys for stale catalog rows and reports per-title failures.
+ *
+ * Same refresh as `ensureFlatrateProviderKeys`, but a title whose TMDB fetch or write
+ * fails does not reject the call, so one bad title cannot block a list-wide read. The
+ * failed title is not stamped, so the next call tries it again, and any keys already
+ * stored for it are left in place. Callers decide whether to log the failures.
+ *
+ * @param clerkUserId - Clerk user id forwarded to Payload
+ * @param rows - Catalog rows to refresh
+ * @returns The errors from titles that failed, in no fixed order. Empty when all succeeded
+ * @throws {Error} When TMDB is not configured and at least one row is stale
+ */
+export async function refreshFlatrateProviderKeys(
+  clerkUserId: string,
+  rows: readonly FlatrateProviderMediaRow[],
+): Promise<unknown[]> {
+  const now = Date.now()
+  const uniqueRows = dedupeFlatrateProviderRows(rows, now)
+  const staleRows = uniqueRows.filter(
+    (row) => !isWatchProvidersSnapshotFresh(row.watchProvidersSyncedAt, now),
+  )
+
+  if (staleRows.length === 0) {
+    return []
+  }
+
+  const client = createConfiguredTmdbClient()
+
+  return syncFlatrateProviderRows(client, clerkUserId, staleRows)
 }
 
 // Builds the service-role TMDB client. Called only when at least one row needs a fetch.
@@ -315,21 +339,21 @@ async function syncFlatrateProviderRow(
 }
 
 /**
- * Refreshes every stale row, then rejects when any title failed.
+ * Refreshes every stale row and collects the titles that failed.
  *
- * Successful titles are saved before the rejection, including titles that finished while
- * another title in the same batch failed. A failed fetch never receives a timestamp.
+ * Every title is attempted, so successful titles are saved even when another title in the
+ * same batch failed. A failed fetch never receives a timestamp.
  *
  * @param client - TMDB client
  * @param clerkUserId - Clerk user id forwarded to Payload
  * @param rows - Rows already known to be stale
- * @throws The first fetch or write error
+ * @returns The fetch or write errors, empty when every title succeeded
  */
 async function syncFlatrateProviderRows(
   client: TitleWatchProvidersClient,
   clerkUserId: string,
   rows: readonly FlatrateProviderMediaRow[],
-): Promise<void> {
+): Promise<unknown[]> {
   const failures: unknown[] = []
 
   await mapWithConcurrency(rows, FLATRATE_PROVIDER_FETCH_CONCURRENCY, async (row) => {
@@ -340,11 +364,7 @@ async function syncFlatrateProviderRows(
     }
   })
 
-  const [failure] = failures
-
-  if (failure !== undefined) {
-    throw failure
-  }
+  return failures
 }
 
 /**

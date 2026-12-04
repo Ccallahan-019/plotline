@@ -9,8 +9,8 @@ type FilterBadgeLabel = {
 /**
  * Badge copy for selected filter values.
  *
- * Lists of three or fewer values are shown in full. Longer lists show the first
- * three names and a `+ N` suffix for the rest. `fullLabel` is always the complete
+ * Lists of two or fewer values are shown in full. Longer lists show the first
+ * two names and a `+ N` suffix for the rest. `fullLabel` is always the complete
  * comma-separated list, including names hidden on the badge.
  *
  * @param values - Selected value labels, in display order

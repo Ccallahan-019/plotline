@@ -6,6 +6,9 @@ import {
   providerKeysByMediaId,
 } from '../services/fetch-watchlist-watch-providers'
 
+// Mirrors the server's 24 hour snapshot TTL. That module is server-only, so the value is repeated.
+const WATCH_PROVIDERS_STALE_TIME_MS = 24 * 60 * 60 * 1000
+
 /**
  * Flatrate provider keys for the titles currently on a watchlist.
  *
@@ -13,7 +16,8 @@ import {
  * `/api/watchlists/[slug]/watch-providers`, which refreshes stale snapshots and
  * returns keys by media id. Membership ids are part of the query key, so a list
  * that gained or lost a title does not reuse a snapshot that omits that title.
- * The request is skipped when `enabled` is false or the slug is empty.
+ * A result is reused for 24 hours, matching the server snapshot TTL, and does not
+ * refetch on window focus. The request is skipped when `enabled` is false or the slug is empty.
  *
  * @param slug - Watchlist slug
  * @param membershipIds - Membership ids on the list. Order does not change the key
@@ -35,5 +39,10 @@ export function useWatchlistWatchProviders(
       return providerKeysByMediaId(providers.keysByMediaId)
     },
     queryKey: watchlistQueryKeys.watchProviders(slug, membershipIdKey),
+    // The request refreshes TMDB snapshots server-side, which is slow work. Snapshots
+    // are only re-fetched after 24 hours, so reuse the result for that long instead of
+    // redoing it on every mount or window focus.
+    refetchOnWindowFocus: false,
+    staleTime: WATCH_PROVIDERS_STALE_TIME_MS,
   })
 }

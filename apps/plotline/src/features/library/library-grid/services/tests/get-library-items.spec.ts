@@ -2,8 +2,8 @@ import type { LibraryItem } from '@plotline/payload-types'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ensureFlatrateProviderKeys } from '@/features/library/services/ensure-flatrate-provider-keys'
-import { getProfileWatchRegion } from '@/features/search/services/get-profile-watch-region'
+import { refreshFlatrateProviderKeys } from '@/features/library/services/ensure-flatrate-provider-keys'
+import { getProfileWatchRegionStrict } from '@/features/search/services/get-profile-watch-region'
 import { payloadFetch } from '@/lib/payload/payload-fetch'
 
 import { getLibraryItems } from '../get-library-items'
@@ -15,29 +15,32 @@ vi.mock('@/lib/payload/payload-fetch', () => ({
 }))
 
 vi.mock('@/features/library/services/ensure-flatrate-provider-keys', () => ({
-  ensureFlatrateProviderKeys: vi.fn(),
+  refreshFlatrateProviderKeys: vi.fn(),
 }))
 
 vi.mock('@/features/search/services/get-profile-watch-region', () => ({
-  getProfileWatchRegion: vi.fn(),
+  getProfileWatchRegionStrict: vi.fn(),
 }))
 
 const PROVIDER_QUERY_PAGE_SIZE = 100
+const PROVIDER_REFRESH_PAGE_SIZE = 1000
 
 type SearchParams = Record<string, number | string | undefined>
 
 let mediaMatchIds = [11]
 let missingMediaIds: number[] = []
+let watchlistLibraryItemIds: number[] = []
 
 describe('getLibraryItems', () => {
   beforeEach(() => {
     vi.mocked(payloadFetch).mockReset()
-    vi.mocked(ensureFlatrateProviderKeys).mockReset()
-    vi.mocked(getProfileWatchRegion).mockReset()
-    vi.mocked(ensureFlatrateProviderKeys).mockResolvedValue(undefined)
-    vi.mocked(getProfileWatchRegion).mockResolvedValue('uk')
+    vi.mocked(refreshFlatrateProviderKeys).mockReset()
+    vi.mocked(getProfileWatchRegionStrict).mockReset()
+    vi.mocked(refreshFlatrateProviderKeys).mockResolvedValue([])
+    vi.mocked(getProfileWatchRegionStrict).mockResolvedValue('uk')
     mediaMatchIds = [11]
     missingMediaIds = []
+    watchlistLibraryItemIds = []
     installLibraryFetch()
   })
 
@@ -49,8 +52,8 @@ describe('getLibraryItems', () => {
     )
 
     expect(result).toMatchObject({ limit: 24, page: 1, totalDocs: 40 })
-    expect(ensureFlatrateProviderKeys).not.toHaveBeenCalled()
-    expect(getProfileWatchRegion).not.toHaveBeenCalled()
+    expect(refreshFlatrateProviderKeys).not.toHaveBeenCalled()
+    expect(getProfileWatchRegionStrict).not.toHaveBeenCalled()
     expect(payloadFetch).toHaveBeenCalledTimes(1)
     expect(payloadFetch).toHaveBeenCalledWith(
       '/api/library-items',
@@ -76,16 +79,16 @@ describe('getLibraryItems', () => {
     )
 
     expect(result).toMatchObject({ docs: [{ id: 7 }], limit: 24, page: 2, totalDocs: 40 })
-    expect(getProfileWatchRegion).toHaveBeenCalledWith('user_1')
+    expect(getProfileWatchRegionStrict).toHaveBeenCalledWith('user_1')
     expect(refreshCalls().map((call) => call[1]?.searchParams)).toEqual([
-      { depth: 1, limit: PROVIDER_QUERY_PAGE_SIZE, page: 1 },
-      { depth: 1, limit: PROVIDER_QUERY_PAGE_SIZE, page: 2 },
+      { depth: 1, limit: PROVIDER_REFRESH_PAGE_SIZE, page: 1 },
+      { depth: 1, limit: PROVIDER_REFRESH_PAGE_SIZE, page: 2 },
     ])
     expect(hydrationCalls()[0]?.[1]?.searchParams).toMatchObject({
       depth: 0,
       'where[id][in][0]': 99,
     })
-    expect(ensureFlatrateProviderKeys).toHaveBeenCalledWith('user_1', [
+    expect(refreshFlatrateProviderKeys).toHaveBeenCalledWith('user_1', [
       {
         id: 11,
         mediaType: 'movie',
@@ -161,7 +164,13 @@ describe('getLibraryItems', () => {
       limit: PROVIDER_QUERY_PAGE_SIZE,
       page: 1,
     })
-    expect(result).toMatchObject({ docs: [{ id: 7 }], limit: 1, page: 2, totalDocs: 2, totalPages: 2 })
+    expect(result).toMatchObject({
+      docs: [{ id: 7 }],
+      limit: 1,
+      page: 2,
+      totalDocs: 2,
+      totalPages: 2,
+    })
   })
 
   it('returns an empty page when no library title has the provider', async () => {
@@ -171,15 +180,69 @@ describe('getLibraryItems', () => {
 
     expect(result).toMatchObject({ docs: [], limit: 24, page: 1, totalDocs: 0, totalPages: 1 })
     expect(libraryFilteredCalls()).toHaveLength(0)
-    expect(ensureFlatrateProviderKeys).toHaveBeenCalled()
+    expect(refreshFlatrateProviderKeys).toHaveBeenCalled()
   })
 
-  it('rejects and skips the filtered query when provider refresh fails', async () => {
-    vi.mocked(ensureFlatrateProviderKeys).mockRejectedValue(new Error('TMDB down'))
+  it('rejects and skips the filtered query when the provider refresh cannot run', async () => {
+    vi.mocked(refreshFlatrateProviderKeys).mockRejectedValue(new Error('TMDB is not configured'))
 
-    await expect(getLibraryItems('user_1', { providerIds: [8] })).rejects.toThrow('TMDB down')
+    await expect(getLibraryItems('user_1', { providerIds: [8] })).rejects.toThrow(
+      'TMDB is not configured',
+    )
     expect(libraryFilteredCalls()).toHaveLength(0)
     expect(flatrateMediaCalls()).toHaveLength(0)
+  })
+
+  it('returns an empty page when an include watchlist matches nothing even if streaming lookup rejects', async () => {
+    vi.mocked(refreshFlatrateProviderKeys).mockRejectedValue(new Error('TMDB is not configured'))
+    vi.mocked(getProfileWatchRegionStrict).mockRejectedValue(new Error('profiles down'))
+
+    const result = await getLibraryItems('user_1', { providerIds: [8], watchlistIds: [4] })
+
+    expect(result).toEqual({
+      docs: [],
+      limit: 24,
+      page: 1,
+      totalDocs: 0,
+      totalPages: 1,
+    })
+    expect(libraryFilteredCalls()).toHaveLength(0)
+  })
+
+  it('rejects a streaming filter when the watchlist include still has matching titles', async () => {
+    watchlistLibraryItemIds = [7]
+    vi.mocked(refreshFlatrateProviderKeys).mockRejectedValue(new Error('TMDB is not configured'))
+
+    await expect(
+      getLibraryItems('user_1', { providerIds: [8], watchlistIds: [4] }),
+    ).rejects.toThrow('TMDB is not configured')
+    expect(libraryFilteredCalls()).toHaveLength(0)
+  })
+
+  it('rejects a streaming filter when the watchlist filter excludes titles', async () => {
+    vi.mocked(refreshFlatrateProviderKeys).mockRejectedValue(new Error('TMDB is not configured'))
+
+    await expect(
+      getLibraryItems('user_1', { onWatchlist: false, providerIds: [8] }),
+    ).rejects.toThrow('TMDB is not configured')
+  })
+
+  it('logs a title that failed to refresh and still returns the filtered page', async () => {
+    const titleError = new Error('TMDB 404')
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    vi.mocked(refreshFlatrateProviderKeys).mockResolvedValue([titleError])
+
+    try {
+      const result = await getLibraryItems('user_1', { providerIds: [8] })
+
+      expect(result.docs).toEqual([{ id: 7 }])
+      expect(flatrateMediaCalls()).toHaveLength(1)
+      expect(libraryFilteredCalls()).toHaveLength(1)
+      expect(errorSpy).toHaveBeenCalledWith(expect.any(String), titleError)
+    } finally {
+      errorSpy.mockRestore()
+    }
   })
 
   it('rejects when an unpopulated media row cannot be loaded', async () => {
@@ -188,13 +251,13 @@ describe('getLibraryItems', () => {
     await expect(getLibraryItems('user_1', { providerIds: [8] })).rejects.toThrow(
       'Media 99 was not found',
     )
-    expect(ensureFlatrateProviderKeys).not.toHaveBeenCalled()
+    expect(refreshFlatrateProviderKeys).not.toHaveBeenCalled()
     expect(flatrateMediaCalls()).toHaveLength(0)
     expect(libraryFilteredCalls()).toHaveLength(0)
   })
 
   it('does not query streaming keys when the profile region cannot be loaded', async () => {
-    vi.mocked(getProfileWatchRegion).mockRejectedValue(new Error('profiles down'))
+    vi.mocked(getProfileWatchRegionStrict).mockRejectedValue(new Error('profiles down'))
 
     await expect(getLibraryItems('user_1', { providerIds: [8] })).rejects.toThrow('profiles down')
     expect(flatrateMediaCalls()).toHaveLength(0)
@@ -237,10 +300,10 @@ function catalogRow(id: number) {
 }
 
 function ensureCallOrder(): number {
-  const order = vi.mocked(ensureFlatrateProviderKeys).mock.invocationCallOrder[0]
+  const order = vi.mocked(refreshFlatrateProviderKeys).mock.invocationCallOrder[0]
 
   if (order == null) {
-    throw new Error('ensureFlatrateProviderKeys was not called')
+    throw new Error('refreshFlatrateProviderKeys was not called')
   }
 
   return order
@@ -251,7 +314,9 @@ function flatrateMediaCalls() {
 }
 
 function hasFlatrateFilter(searchParams: SearchParams | undefined): boolean {
-  return Object.keys(searchParams ?? {}).some((key) => key.startsWith('where[flatrateProviderKeys]'))
+  return Object.keys(searchParams ?? {}).some((key) =>
+    key.startsWith('where[flatrateProviderKeys]'),
+  )
 }
 
 function hasWhere(searchParams: SearchParams | undefined): boolean {
@@ -266,6 +331,21 @@ function installLibraryFetch() {
   vi.mocked(payloadFetch).mockImplementation(async (path, init) => {
     const searchParams = init?.searchParams ?? {}
     const page = Number(searchParams.page ?? 1)
+
+    if (path === '/api/watchlist-memberships') {
+      return {
+        docs: watchlistLibraryItemIds.map((id) => ({ libraryItem: id })),
+        hasNextPage: false,
+        hasPrevPage: false,
+        limit: Number(searchParams.limit ?? 1000),
+        nextPage: null,
+        page: 1,
+        pagingCounter: 1,
+        prevPage: null,
+        totalDocs: watchlistLibraryItemIds.length,
+        totalPages: 1,
+      }
+    }
 
     if (path === '/api/media') {
       return mediaPayload(searchParams)
@@ -306,7 +386,7 @@ function installLibraryFetch() {
         ],
         hasNextPage: true,
         hasPrevPage: false,
-        limit: PROVIDER_QUERY_PAGE_SIZE,
+        limit: PROVIDER_REFRESH_PAGE_SIZE,
         nextPage: 2,
         page: 1,
         pagingCounter: 1,
@@ -331,7 +411,7 @@ function installLibraryFetch() {
         ],
         hasNextPage: false,
         hasPrevPage: true,
-        limit: PROVIDER_QUERY_PAGE_SIZE,
+        limit: PROVIDER_REFRESH_PAGE_SIZE,
         nextPage: null,
         page: 2,
         pagingCounter: 101,
@@ -433,7 +513,9 @@ function refreshCalls() {
 }
 
 function searchParamValues(): Array<number | string> {
-  return vi.mocked(payloadFetch).mock.calls.flatMap((call) =>
-    Object.values(call[1]?.searchParams ?? {}).filter((value) => value != null),
-  )
+  return vi
+    .mocked(payloadFetch)
+    .mock.calls.flatMap((call) =>
+      Object.values(call[1]?.searchParams ?? {}).filter((value) => value != null),
+    )
 }

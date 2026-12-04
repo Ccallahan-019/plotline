@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { payloadFetch } from '@/lib/payload/payload-fetch'
 
-import { getProfileWatchRegion } from '../get-profile-watch-region'
+import { getProfileWatchRegion, getProfileWatchRegionStrict } from '../get-profile-watch-region'
 
 vi.mock('server-only', () => ({}))
 
@@ -10,7 +10,7 @@ vi.mock('@/lib/payload/payload-fetch', () => ({
   payloadFetch: vi.fn(),
 }))
 
-describe('getProfileWatchRegion', () => {
+describe('getProfileWatchRegionStrict', () => {
   beforeEach(() => {
     vi.mocked(payloadFetch).mockReset()
   })
@@ -20,7 +20,7 @@ describe('getProfileWatchRegion', () => {
       docs: [{ preferences: { region: 'uk' } }],
     })
 
-    await expect(getProfileWatchRegion('user_1')).resolves.toBe('GB')
+    await expect(getProfileWatchRegionStrict('user_1')).resolves.toBe('GB')
     expect(payloadFetch).toHaveBeenCalledWith(
       '/api/profiles',
       expect.objectContaining({
@@ -35,12 +35,32 @@ describe('getProfileWatchRegion', () => {
   it('uses the default region when the profile has none', async () => {
     vi.mocked(payloadFetch).mockResolvedValue({ docs: [{}] })
 
-    await expect(getProfileWatchRegion('user_1')).resolves.toBe('US')
+    await expect(getProfileWatchRegionStrict('user_1')).resolves.toBe('US')
   })
 
   it('rejects when the profile fetch fails', async () => {
     vi.mocked(payloadFetch).mockRejectedValue(new Error('profiles down'))
 
-    await expect(getProfileWatchRegion('user_1')).rejects.toThrow('profiles down')
+    await expect(getProfileWatchRegionStrict('user_1')).rejects.toThrow('profiles down')
+  })
+})
+
+describe('getProfileWatchRegion', () => {
+  beforeEach(() => {
+    vi.mocked(payloadFetch).mockReset()
+  })
+
+  it('returns the profile region', async () => {
+    vi.mocked(payloadFetch).mockResolvedValue({
+      docs: [{ preferences: { region: 'uk' } }],
+    })
+
+    await expect(getProfileWatchRegion('user_1')).resolves.toBe('GB')
+  })
+
+  it('falls back to US when the profile fetch fails', async () => {
+    vi.mocked(payloadFetch).mockRejectedValue(new Error('profiles down'))
+
+    await expect(getProfileWatchRegion('user_1')).resolves.toBe('US')
   })
 })
