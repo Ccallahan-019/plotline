@@ -21,6 +21,7 @@ import { WatchlistMembershipsEmpty } from './WatchlistMembershipsEmpty'
 
 type WatchlistMembershipListProps = {
   challenge: null | Watchlist['challenge']
+  filtersActive?: boolean
   layout: MembershipLayout | null
   memberships: WatchlistMembership[]
   onAddTitle: () => void
@@ -31,6 +32,7 @@ type WatchlistMembershipListProps = {
 
 export function WatchlistMembershipList({
   challenge,
+  filtersActive = false,
   layout,
   memberships,
   onAddTitle,
@@ -43,18 +45,20 @@ export function WatchlistMembershipList({
       memberships,
       slug,
     })
+  // A filtered manual list is only a view of the saved order. Dragging it would
+  // rewrite `sortOrder` for the titles the filter is hiding.
+  const dragEnabled = sort === 'manual' && !filtersActive
   // Manual order is the hook's row order, including an in-progress drag. Re-sorting
   // that array would make drag indexes point at the wrong rows.
   const rowsToRender = useMemo(
-    () => (sort === 'manual' ? rows : sortWatchlistMemberships(rows, sort)),
-    [rows, sort],
+    () => (dragEnabled ? rows : sortWatchlistMemberships(rows, sort)),
+    [dragEnabled, rows, sort],
   )
-  const manualOrder = sort === 'manual'
   // Grid below `md`, even after a rows pick. That pick applies from `md` up.
   const { gridClassName, rowsClassName } = membershipLayoutVisibility(layout)
 
   const handleDragEndWrapper = (event: DragEndEvent) => {
-    if (!manualOrder) {
+    if (!dragEnabled) {
       return
     }
 
@@ -97,7 +101,7 @@ export function WatchlistMembershipList({
                   onLogWatch={setLogTarget}
                   onRemove={handleRemove}
                   reorderDisabled={reorder.isPending}
-                  showDragHandle={manualOrder}
+                  showDragHandle={dragEnabled}
                   showGoalCounts={showGoalCounts}
                   slug={slug}
                 />

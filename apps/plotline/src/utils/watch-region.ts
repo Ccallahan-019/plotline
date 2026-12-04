@@ -1,5 +1,8 @@
-export const DEFAULT_WATCH_REGION = 'US'
+import { DEFAULT_WATCH_REGION, normalizeWatchRegion } from '@plotline/shared/utils'
 
+export { DEFAULT_WATCH_REGION }
+
+// Two-letter query override. `UK` is returned as TMDB's `GB`.
 export function parseWatchRegionOverride(value: null | string): string | undefined {
   const trimmed = value?.trim()
 
@@ -7,15 +10,10 @@ export function parseWatchRegionOverride(value: null | string): string | undefin
     return undefined
   }
 
-  return trimmed.toUpperCase()
+  return normalizeWatchRegion(trimmed)
 }
 
+// Profile region as the ISO code TMDB uses. `USA` becomes `US`. Anything that is not a two-letter code falls back to `US`.
 export function resolveProfileWatchRegion(region?: null | string): string {
-  const trimmed = region?.trim()
-
-  if (trimmed && trimmed.length >= 2) {
-    return trimmed.toUpperCase()
-  }
-
-  return DEFAULT_WATCH_REGION
+  return normalizeWatchRegion(region)
 }

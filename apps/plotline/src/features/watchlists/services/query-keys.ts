@@ -20,4 +20,7 @@ export const watchlistQueryKeys = {
   watchlistMemberships: (libraryItemId: number) =>
     ['watchlist-memberships', libraryItemId] as const,
   watchlists: (filters?: WatchlistFilters) => ['watchlists', filters ?? {}] as const,
+  // Membership ids keep a snapshot from hiding a title that was not on the list when it was taken.
+  watchProviders: (slug: string, membershipIds: readonly number[]) =>
+    ['watchlists', slug, 'watch-providers', membershipIds] as const,
 } as const

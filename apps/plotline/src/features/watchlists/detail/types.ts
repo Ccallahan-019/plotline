@@ -10,6 +10,11 @@ export type UpdateWatchlistMembershipInput = {
   excludeFromGoal: boolean
 }
 
+/** Flatrate `REGION:id` keys for each catalog id on a watchlist, after a snapshot refresh. */
+export type WatchlistWatchProviders = {
+  keysByMediaId: Record<string, string[]>
+}
+
 export const WATCHLIST_MEMBERSHIP_SORT_OPTIONS = [
   { label: 'Manual Order', value: 'manual' },
   { label: 'Title (A–Z)', value: 'title-asc' },

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./catalog-filters": "./src/catalog-filters/index.ts",
     "./tmdb": "./src/tmdb/index.ts",
     "./constants": "./src/constants/index.ts",
     "./watchlist-stats": "./src/watchlist-stats/index.ts",

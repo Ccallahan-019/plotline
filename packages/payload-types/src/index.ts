@@ -232,6 +232,8 @@ export interface Media {
     tvdbId?: number | null;
   };
   metadataSyncedAt?: string | null;
+  flatrateProviderKeys?: string[] | null;
+  watchProvidersSyncedAt?: string | null;
   searchKeywords?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -585,6 +587,8 @@ export interface MediaSelect<T extends boolean = true> {
         tvdbId?: T;
       };
   metadataSyncedAt?: T;
+  flatrateProviderKeys?: T;
+  watchProvidersSyncedAt?: T;
   searchKeywords?: T;
   updatedAt?: T;
   createdAt?: T;

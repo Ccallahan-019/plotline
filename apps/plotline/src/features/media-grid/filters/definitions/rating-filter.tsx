@@ -2,6 +2,7 @@ import type { FilterDefinition, FilterFieldRenderProps, FilterValidationErrors }
 
 import { MinMaxNumberFilterField } from '../components/MinMaxNumberFilterField'
 import { RATING_MAX, RATING_MIN } from '../constants'
+import { formatRangeBadgeLabel } from '../services/format-range-badge-label'
 
 export const RATING_FILTER_KEY = 'rating'
 
@@ -46,17 +47,20 @@ export const ratingFilterDefinition: FilterDefinition = {
   },
   render: (props) => <RatingFilterField {...props} />,
   toBadge: (filters) => {
-    if (filters.ratingMin === undefined && filters.ratingMax === undefined) {
+    const { ratingMax, ratingMin } = filters
+    const label = formatRangeBadgeLabel({
+      max: ratingMax === undefined ? undefined : String(ratingMax),
+      min: ratingMin === undefined ? undefined : String(ratingMin),
+    })
+
+    if (label == null) {
       return null
     }
 
-    const min = filters.ratingMin ?? RATING_MIN
-    const max = filters.ratingMax ?? RATING_MAX
-
     return {
       key: RATING_FILTER_KEY,
-      label: `${min}–${max}`,
       prefix: 'Rating',
+      values: [label],
     }
   },
   validate: (filters): FilterValidationErrors => {

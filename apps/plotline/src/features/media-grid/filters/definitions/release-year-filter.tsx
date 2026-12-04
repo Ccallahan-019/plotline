@@ -2,6 +2,7 @@ import type { FilterDefinition, FilterFieldRenderProps } from '../types'
 
 import { SliderRangeFilterField } from '../components/SliderRangeFilterField'
 import { getCurrentYear, getDefaultYearRange } from '../constants'
+import { formatRangeBadgeLabel } from '../services/format-range-badge-label'
 
 export const RELEASE_YEAR_FILTER_KEY = 'year'
 
@@ -44,18 +45,20 @@ export const releaseYearFilterDefinition: FilterDefinition = {
   },
   render: (props) => <ReleaseYearFilterField {...props} />,
   toBadge: (filters) => {
-    if (filters.yearMin === undefined && filters.yearMax === undefined) {
+    const { yearMax, yearMin } = filters
+    const label = formatRangeBadgeLabel({
+      max: yearMax === undefined ? undefined : String(yearMax),
+      min: yearMin === undefined ? undefined : String(yearMin),
+    })
+
+    if (label == null) {
       return null
     }
 
-    const { max: defaultYearMax, min: defaultYearMin } = getDefaultYearRange()
-    const min = filters.yearMin ?? defaultYearMin
-    const max = filters.yearMax ?? defaultYearMax
-
     return {
       key: RELEASE_YEAR_FILTER_KEY,
-      label: `${min}–${max}`,
       prefix: 'Year',
+      values: [label],
     }
   },
 }

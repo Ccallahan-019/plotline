@@ -2,6 +2,7 @@
 
 import { formatNumber } from '@plotline/shared/utils'
 
+import { Item, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
 import { Spinner } from '@/components/ui/spinner'
 import { ShowIf } from '@/components/utils/ShowIf'
 
@@ -16,10 +17,10 @@ export function ResultsTitle() {
 
   if (isInitialLoading) {
     return (
-      <h1 className="flex items-center gap-2 text-xl font-medium text-muted-foreground">
+      <ItemTitle className="flex items-center gap-2 font-heading text-xl font-semibold text-muted-foreground">
         <Spinner aria-hidden="true" />
         Loading titles...
-      </h1>
+      </ItemTitle>
     )
   }
 
@@ -36,17 +37,19 @@ export function ResultsTitle() {
   const formattedQuery = hasQuery ? `"${query}"` : null
 
   return (
-    <div className="flex flex-col gap-1">
-      <h1 className="text-xl font-medium">{title}</h1>
+    <Item className="w-fit p-0" size="xs">
+      <ItemContent>
+        <ItemTitle className="font-heading text-xl font-semibold">{title}</ItemTitle>
 
-      <ShowIf condition={!!subTitle}>
-        <p className="text-sm text-muted-foreground">
-          {subTitle}{' '}
-          <ShowIf condition={!!formattedQuery}>
-            <span className="font-medium italic">{formattedQuery}</span>
-          </ShowIf>
-        </p>
-      </ShowIf>
-    </div>
+        <ShowIf condition={!!subTitle}>
+          <ItemDescription>
+            {subTitle}{' '}
+            <ShowIf condition={!!formattedQuery}>
+              <span className="font-medium italic">{formattedQuery}</span>
+            </ShowIf>
+          </ItemDescription>
+        </ShowIf>
+      </ItemContent>
+    </Item>
   )
 }

@@ -10,7 +10,7 @@ type PageHeadingProps = PropsWithChildren<{
 
 export function PageHeading({ children, description, title }: PageHeadingProps) {
   return (
-    <Item className="p-0">
+    <Item className="rounded-none border-b-border px-0 pt-0">
       <ItemContent>
         <ItemTitle className="font-heading text-xl font-semibold">{title}</ItemTitle>
         <ItemDescription>{description}</ItemDescription>

@@ -25,18 +25,33 @@ export const DEFAULT_FILTER_DEFINITIONS: FilterDefinition[] = [
 ]
 
 export const LIBRARY_FILTER_DEFINITIONS: FilterDefinition[] = [
+  genreFilterDefinition,
+  releaseYearFilterDefinition,
+  ratingFilterDefinition,
+  runtimeFilterDefinition,
+  providerFilterDefinition,
   statusFilterDefinition,
   mediaTypeFilterDefinition,
   sourceFilterDefinition,
   watchlistFilterDefinition,
 ]
 
-export const TMDB_FILTER_DEFINITIONS: FilterDefinition[] = [
+export const WATCHLIST_FILTER_DEFINITIONS: FilterDefinition[] = [
   genreFilterDefinition,
-  keywordFilterDefinition,
   releaseYearFilterDefinition,
   ratingFilterDefinition,
-  certificationFilterDefinition,
-  providerFilterDefinition,
   runtimeFilterDefinition,
+  providerFilterDefinition,
+  statusFilterDefinition,
+  mediaTypeFilterDefinition,
+]
+
+export const TMDB_FILTER_DEFINITIONS: FilterDefinition[] = [
+  keywordFilterDefinition,
+  genreFilterDefinition,
+  releaseYearFilterDefinition,
+  ratingFilterDefinition,
+  runtimeFilterDefinition,
+  providerFilterDefinition,
+  certificationFilterDefinition,
 ]

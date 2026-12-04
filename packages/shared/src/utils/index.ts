@@ -11,3 +11,4 @@ export {
 export { formatNumber } from './formatNumber'
 export { toFiniteNumber } from './toFiniteNumber'
 export { toNonNegativeInteger } from './toNonNegativeInteger'
+export { DEFAULT_WATCH_REGION, normalizeWatchRegion } from './watch-region'

@@ -1,7 +1,7 @@
+import { Separator } from '@/components/ui/separator'
 import { TitleBreadcrumbParentProvider } from '@/features/navigation/breadcrumbs/components/TitleBreadcrumbParentProvider'
 
 import { SearchFilterBar } from '../filters/SearchFilterBar'
-import { SearchFilterBarSeparator } from '../filters/SearchFilterBarSeparator'
 import { ResultsTitle } from '../results/ResultsTitle'
 import { SearchResultGrid } from '../results/SearchResultGrid'
 import { BrowseModeToggle } from './BrowseModeToggle'
@@ -14,7 +14,7 @@ import { SearchSortSelector } from './SearchSortSelector'
 export function SearchPage() {
   return (
     <TitleBreadcrumbParentProvider href="/dashboard/search" label="Discover">
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <BrowseModeToggle />
@@ -24,14 +24,17 @@ export function SearchPage() {
           <MediaTypeToggle />
         </div>
 
+        <Separator />
+
         <SearchInputGroup />
         <SearchFilterBar />
-        <SearchFilterBarSeparator />
 
         <section className="flex scroll-mt-6 flex-col gap-5" id="search-results">
-          <div className="flex items-end justify-between">
+          <div className="flex flex-wrap-reverse items-center justify-between gap-x-3 gap-y-2">
             <ResultsTitle />
-            <SearchSortSelector />
+            <div className="flex flex-1 justify-end">
+              <SearchSortSelector />
+            </div>
           </div>
 
           <SearchResultGrid />

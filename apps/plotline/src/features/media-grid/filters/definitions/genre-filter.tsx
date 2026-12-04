@@ -31,10 +31,10 @@ function GenreFilterField({ context, draftFilters, setDraftFilters }: FilterFiel
   )
 }
 
-function getGenreBadgeLabel(genreIds: number[], context: FilterRenderContext): string {
+function getGenreBadgeValues(genreIds: number[], context: FilterRenderContext): string[] {
   const labelById = context.genreNameById
 
-  return genreIds.map((genreId) => labelById?.get(genreId) ?? `Genre ${genreId}`).join(', ')
+  return genreIds.map((genreId) => labelById?.get(genreId) ?? `Genre ${genreId}`)
 }
 
 export const genreFilterDefinition: FilterDefinition = {
@@ -49,14 +49,16 @@ export const genreFilterDefinition: FilterDefinition = {
   },
   render: (props) => <GenreFilterField {...props} />,
   toBadge: (filters, context) => {
-    if (!filters.genreIds?.length) {
+    const genreIds = filters.genreIds
+
+    if (!genreIds?.length) {
       return null
     }
 
     return {
       key: GENRE_FILTER_KEY,
-      label: getGenreBadgeLabel(filters.genreIds, context),
       prefix: 'Genres',
+      values: getGenreBadgeValues(genreIds, context),
     }
   },
 }

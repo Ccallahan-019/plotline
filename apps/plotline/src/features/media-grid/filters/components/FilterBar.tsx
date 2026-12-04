@@ -31,7 +31,7 @@ export function FilterBar({ endActions, onApply, visible = true }: FilterBarProp
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap-reverse items-center gap-x-3 gap-y-2">
       <FilterSheet onApply={onApply} />
       <div className="flex flex-1 flex-wrap items-center gap-2">
         <ShowIf condition={!hasFilters}>

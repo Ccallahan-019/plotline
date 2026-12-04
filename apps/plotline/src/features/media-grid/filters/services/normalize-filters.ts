@@ -8,13 +8,22 @@ import type { MediaFilters } from '../types'
 import { getDefaultRuntimeRange, getDefaultYearRange } from '../constants'
 
 export type PayloadLibraryFilters = {
+  genreIds?: MediaFilters['genreIds']
   mediaTypes?: MediaFilters['mediaTypes']
   onWatchlist?: boolean
+  providerIds?: MediaFilters['providerIds']
+  ratingMax?: number
+  ratingMin?: number
+  runtimeMax?: number
+  runtimeMin?: number
   sources?: LibraryItemSource[]
   statuses?: MediaFilters['statuses']
   watchlistIds?: number[]
+  yearMax?: number
+  yearMin?: number
 }
 
+// True when normalization still leaves a filter the grid should show as active.
 export function hasActiveFilters(filters: MediaFilters): boolean {
   return Object.keys(normalizeMediaFilters(filters)).length > 0
 }
@@ -102,15 +111,32 @@ export function normalizeMediaFilters(filters: MediaFilters): MediaFilters {
   return normalized
 }
 
+/**
+ * Library filters the Payload query can apply.
+ *
+ * Status, media type, source, watchlist, genre, release year, rating, runtime,
+ * and streaming providers are kept. Keywords and certifications belong to discover.
+ *
+ * @param filters - Draft or applied media filters
+ * @returns The subset `getLibraryItems` turns into `where` clauses
+ */
 export function toPayloadLibraryFilters(filters: MediaFilters): PayloadLibraryFilters {
   const normalized = normalizeMediaFilters(filters)
 
   return {
+    genreIds: normalized.genreIds,
     mediaTypes: normalized.mediaTypes,
     onWatchlist: normalized.onWatchlist,
+    providerIds: normalized.providerIds,
+    ratingMax: normalized.ratingMax,
+    ratingMin: normalized.ratingMin,
+    runtimeMax: normalized.runtimeMax,
+    runtimeMin: normalized.runtimeMin,
     sources: normalized.sources,
     statuses: normalized.statuses,
     watchlistIds: normalized.watchlistIds,
+    yearMax: normalized.yearMax,
+    yearMin: normalized.yearMin,
   }
 }
 

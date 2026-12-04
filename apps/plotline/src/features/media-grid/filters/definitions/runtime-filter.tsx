@@ -7,6 +7,7 @@ import {
   RUNTIME_RANGE_MAX,
   RUNTIME_RANGE_MIN,
 } from '../constants'
+import { formatRangeBadgeLabel } from '../services/format-range-badge-label'
 
 export const RUNTIME_FILTER_KEY = 'runtime'
 
@@ -52,18 +53,20 @@ export const runtimeFilterDefinition: FilterDefinition = {
   },
   render: (props) => <RuntimeFilterField {...props} />,
   toBadge: (filters) => {
-    if (filters.runtimeMin === undefined && filters.runtimeMax === undefined) {
+    const { runtimeMax, runtimeMin } = filters
+    const label = formatRangeBadgeLabel({
+      max: runtimeMax === undefined ? undefined : formatRuntimeLabel(runtimeMax),
+      min: runtimeMin === undefined ? undefined : formatRuntimeLabel(runtimeMin),
+    })
+
+    if (label == null) {
       return null
     }
 
-    const { max: defaultRuntimeMax, min: defaultRuntimeMin } = getDefaultRuntimeRange()
-    const min = filters.runtimeMin ?? defaultRuntimeMin
-    const max = filters.runtimeMax ?? defaultRuntimeMax
-
     return {
       key: RUNTIME_FILTER_KEY,
-      label: `${formatRuntimeLabel(min)}–${formatRuntimeLabel(max)}`,
       prefix: 'Runtime',
+      values: [label],
     }
   },
   validate: (filters): FilterValidationErrors => {
