@@ -44,7 +44,7 @@ export function BreadcrumbItemContent({ breadcrumb, isLast }: BreadcrumbItemCont
   }
 
   if (isLast) {
-    return <BreadcrumbPage className="truncate">{label}</BreadcrumbPage>
+    return <BreadcrumbPage className="block min-w-0 truncate">{label}</BreadcrumbPage>
   }
 
   if (href) {

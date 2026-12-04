@@ -10,9 +10,9 @@ type PageHeadingProps = PropsWithChildren<{
 
 export function PageHeading({ children, description, title }: PageHeadingProps) {
   return (
-    <Item className="rounded-none border-b-border px-0 pt-0">
+    <Item className="flex-wrap rounded-none border-b-border px-0 pt-0">
       <ItemContent>
-        <ItemTitle className="font-heading text-xl font-semibold">{title}</ItemTitle>
+        <ItemTitle className="font-heading text-xl font-semibold text-nowrap">{title}</ItemTitle>
         <ItemDescription>{description}</ItemDescription>
       </ItemContent>
       <ShowIf condition={children != null}>

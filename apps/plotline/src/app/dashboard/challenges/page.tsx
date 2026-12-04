@@ -1,7 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
+import { PageHeading } from '@/components/pages/PageHeading'
 import { NewWatchlistButton } from '@/features/watchlists/cards/components/NewWatchlistButton'
 import { WatchlistsGrid } from '@/features/watchlists/cards/components/WatchlistsGrid'
 import { getInitialWatchlistCards } from '@/features/watchlists/cards/services/get-initial-watchlist-cards'
@@ -23,18 +23,13 @@ export default async function ChallengesPage() {
   )
 
   return (
-    <div className="flex flex-col">
-      <Item className="px-0">
-        <ItemContent>
-          <ItemTitle className="text-2xl">My Challenges</ItemTitle>
-          <ItemDescription>
-            Set a title count or runtime goal and track your pace to the due date.
-          </ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <NewWatchlistButton challenge label="New Challenge" />
-        </ItemActions>
-      </Item>
+    <div className="flex flex-col gap-4">
+      <PageHeading
+        description="Set a title count or runtime goal and track your pace to the due date."
+        title="My Challenges"
+      >
+        <NewWatchlistButton challenge label="New Challenge" />
+      </PageHeading>
 
       <WatchlistsGrid
         filter="challenge"
