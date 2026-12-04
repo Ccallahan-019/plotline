@@ -69,10 +69,12 @@ export function WatchlistDetail({
   return (
     <TitleBreadcrumbParentProvider href={parentHref} label={watchlist.name}>
       <div className="flex flex-col gap-4">
-        <Item className="rounded-none border-b-border px-0 pt-0">
+        <Item className="flex-wrap rounded-none border-b-border px-0 pt-0">
           <ItemContent>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <ItemTitle className="font-heading text-xl font-semibold">{watchlist.name}</ItemTitle>
+              <ItemTitle className="truncate font-heading text-xl font-semibold text-nowrap">
+                {watchlist.name}
+              </ItemTitle>
               <ShowIf condition={isChallenge}>
                 <Badge variant="secondary">Challenge</Badge>
               </ShowIf>
@@ -82,7 +84,7 @@ export function WatchlistDetail({
               <ItemDescription>{description}</ItemDescription>
             </ShowIf>
             <ShowIf condition={!isChallenge && titleCountLabel != null}>
-              <ItemDescription>{titleCountLabel}</ItemDescription>
+              <p className="text-sm">{titleCountLabel}</p>
             </ShowIf>
           </ItemContent>
 
