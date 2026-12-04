@@ -1,7 +1,13 @@
 import type { LibraryItem, Media } from '@plotline/payload-types'
+import type { MediaType } from '@plotline/shared/constants'
 import type { TmdbSearchResultItem } from '@plotline/shared/tmdb'
 
 import { MediaDisplay } from '../../types'
+
+const MEDIA_TYPE_LABELS = {
+  movie: 'Film',
+  tv: 'Series',
+} as const satisfies Record<MediaType, 'Film' | 'Series'>
 
 // Series length for a card: `1 episode`, `12 episodes`, or `null` when the count is missing.
 export function formatEpisodeCount(episodeCount?: null | number): null | string {
@@ -68,6 +74,16 @@ export function getTitleHref(media: MediaDisplay): string {
   }
 
   return `/dashboard/title/${media.mediaType}/${tmdbId}`
+}
+
+/**
+ * Short name for a catalog media type.
+ *
+ * @param mediaType - `movie` or `tv`
+ * @returns `Film` or `Series`
+ */
+export function mediaTypeLabel(mediaType: MediaType): 'Film' | 'Series' {
+  return MEDIA_TYPE_LABELS[mediaType]
 }
 
 export function toMediaDisplayFromLibraryItem(item: LibraryItem): MediaDisplay | null {

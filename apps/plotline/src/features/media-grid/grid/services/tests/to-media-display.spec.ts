@@ -4,9 +4,17 @@ import { describe, expect, it } from 'vitest'
 
 import {
   formatEpisodeCount,
+  mediaTypeLabel,
   toMediaDisplayFromMedia,
   toMediaDisplayFromTmdbResult,
 } from '../media-display-helpers'
+
+describe('mediaTypeLabel', () => {
+  it('names a film and a series', () => {
+    expect(mediaTypeLabel('movie')).toBe('Film')
+    expect(mediaTypeLabel('tv')).toBe('Series')
+  })
+})
 
 describe('formatEpisodeCount', () => {
   it('uses the singular when the series has one episode', () => {

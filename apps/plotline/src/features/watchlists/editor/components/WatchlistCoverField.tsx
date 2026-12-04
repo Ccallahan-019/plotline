@@ -5,6 +5,8 @@ import type { MediaType } from '@plotline/shared/constants'
 
 import { useMemo } from 'react'
 
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
+import { MetadataLine } from '@/components/media/MetadataLine'
 import {
   Combobox,
   ComboboxContent,
@@ -92,8 +94,10 @@ export function WatchlistCoverField({
             <ComboboxItem key={item.id} value={item}>
               <span className="truncate">{item.label}</span>
               <span className="text-muted-foreground">
-                {item.mediaType === 'movie' ? 'Film' : 'Series'}
-                {item.year ? ` · ${item.year}` : ''}
+                <MetadataLine>
+                  <MediaTypeIcon mediaType={item.mediaType} />
+                  {item.year}
+                </MetadataLine>
               </span>
             </ComboboxItem>
           )}

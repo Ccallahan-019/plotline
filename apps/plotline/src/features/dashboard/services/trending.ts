@@ -89,24 +89,22 @@ export function mixTrendingTitles(
 }
 
 /**
- * Media type and length for a trending row.
+ * Runtime or episode count for a trending row.
  *
- * Films pair with runtime (`Film · 2h 4m`). Series pair with episode count
- * (`Series · 12 episodes`). A missing length leaves the type by itself.
+ * Films use runtime (`2h 4m`). Series use the episode count (`12 episodes`).
+ * The media-type icon is rendered beside this text.
  *
  * @param item - Type plus the length field for that type
- * @returns A middle-dot separated description
+ * @returns The length, or null when that field is missing
  */
-export function trendingTitleDescription(item: {
+export function trendingTitleLength(item: {
   episodeCount: null | number
   mediaType: MediaType
   runtime: null | number
-}): string {
-  const length =
-    item.mediaType === 'movie' ? formatRuntime(item.runtime) : formatEpisodeCount(item.episodeCount)
-  const typeLabel = item.mediaType === 'movie' ? 'Film' : 'Series'
+}): null | string {
+  const { episodeCount, mediaType, runtime } = item
 
-  return [typeLabel, length].filter(Boolean).join(' · ')
+  return mediaType === 'movie' ? formatRuntime(runtime) : formatEpisodeCount(episodeCount)
 }
 
 // Blank path becomes null so the card can skip the backdrop.

@@ -60,7 +60,6 @@ export type LibraryItemDrawerViewModel = {
   media: MediaDisplay
   mediaId: number
   mediaType: MediaType
-  mediaTypeLabel: string
   personalNotes: null | string
   progress: LibraryItemDrawerProgress
   releaseYear: null | string

@@ -5,6 +5,8 @@ import type { LibraryItem, Media } from '@plotline/payload-types'
 import type { ContinueWatchingHero } from '@/features/dashboard/services/continue-watching'
 
 import { MediaBackdropCard } from '@/components/media/MediaBackdropCard'
+import { MediaTypeIcon } from '@/components/media/MediaTypeIcon'
+import { MetadataLine } from '@/components/media/MetadataLine'
 import { CardContent } from '@/components/ui/card'
 import { continueWatchingHeroEyebrow } from '@/features/dashboard/services/continue-watching'
 import { dashboardTitleHref } from '@/features/dashboard/services/format-dashboard'
@@ -28,7 +30,7 @@ export function ContinueWatchingHeroCard({ hero, libraryItem }: ContinueWatching
   const media = libraryItem ? getMediaFromLibraryItem(libraryItem) : null
   const backdropUrl = titleBackdropUrl(media?.backdropPath)
   const src = tmdbMediaUrl(hero.posterPath, 'w185')
-  const eyebrow = continueWatchingHeroEyebrow(hero.mediaType)
+  const eyebrow = continueWatchingHeroEyebrow()
   const { id, logLabel, percent, progressLabel, stalledLabel, title, upNextEpisode, upNextSeason } =
     hero
 
@@ -40,7 +42,10 @@ export function ContinueWatchingHeroCard({ hero, libraryItem }: ContinueWatching
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div className="flex flex-col gap-1">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {eyebrow}
+                <MetadataLine>
+                  {eyebrow}
+                  <MediaTypeIcon mediaType={hero.mediaType} />
+                </MetadataLine>
               </p>
               <p className="font-heading text-xl font-medium">{title}</p>
               <ContinueWatchingHeroDetail hero={hero} />

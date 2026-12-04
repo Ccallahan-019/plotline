@@ -28,6 +28,12 @@ export type MediaMetadataRow = {
   value: string
 }
 
+export type MediaTitleMetaParts = {
+  certification: null | string
+  duration: null | string
+  year: null | string
+}
+
 export type TvWatchProgress = {
   episodeCount: null | number
   episodesWatched: number
@@ -69,27 +75,6 @@ export function buildMediaMetadataRows(data: MediaTitlePageData): MediaMetadataR
     { label: 'Network', value: displayValue(data.networks.join(', ')) },
     { label: 'Status', value: displayValue(data.releaseStatusLabel) },
   ]
-}
-
-/**
- * Hero meta line: year, Film or Series, runtime or season count, and certification.
- *
- * @param input.certification - Regional rating, omitted when unknown
- * @param input.media - Catalog row supplying the year, type, runtime, and season count
- * @returns A middle-dot separated line, or an empty string when nothing is known
- */
-export function formatMediaTitleMetaLine(input: {
-  certification: null | string
-  media: Media
-}): string {
-  const year = formatReleaseYear(input.media.releaseDate)
-  const typeLabel = input.media.mediaType === 'movie' ? 'Film' : 'Series'
-  const duration =
-    input.media.mediaType === 'movie'
-      ? formatRuntime(input.media.runtime)
-      : formatSeasonCount(input.media.tvMeta?.seasonCount)
-
-  return [year, typeLabel, duration, input.certification].filter(Boolean).join(' · ')
 }
 
 /**
@@ -217,6 +202,30 @@ export function getTvWatchProgress(input: {
     episodesWatched: input.episodesWatched ?? 0,
     upNextEpisode: next.episode,
     upNextSeason: next.season,
+  }
+}
+
+/**
+ * Hero meta pieces beside the media-type icon: year, runtime or season count, and certification.
+ *
+ * @param input.certification - Regional rating, omitted when unknown
+ * @param input.media - Catalog row supplying the year, type, runtime, and season count
+ * @returns Each piece, or null when that piece is unknown
+ */
+export function mediaTitleMetaParts(input: {
+  certification: null | string
+  media: Media
+}): MediaTitleMetaParts {
+  const { certification, media } = input
+  const { mediaType, releaseDate, runtime, tvMeta } = media
+  const year = formatReleaseYear(releaseDate)
+  const duration =
+    mediaType === 'movie' ? formatRuntime(runtime) : formatSeasonCount(tvMeta?.seasonCount)
+
+  return {
+    certification,
+    duration,
+    year,
   }
 }
 

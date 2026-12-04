@@ -32,7 +32,7 @@ describe('toContinueWatchingItems', () => {
     )
 
     expect(film).toMatchObject({
-      contextLabel: 'Film · In Progress',
+      contextLabel: 'In Progress',
       logLabel: 'Log Watch',
       mediaType: 'movie',
       percent: 50,
@@ -66,7 +66,7 @@ describe('toContinueWatchingItems', () => {
     )
 
     expect(show).toMatchObject({
-      contextLabel: 'TV · Next: S4 E2',
+      contextLabel: 'Next: S4 E2',
       logLabel: 'Log S4 E2',
       percent: 77,
       progressLabel: '37 / 48 eps · 77%',
@@ -89,7 +89,7 @@ describe('toContinueWatchingItems', () => {
 
     expect(show?.percent).toBeNull()
     expect(show?.progressLabel).toBe('12 eps')
-    expect(show?.contextLabel).toBe('TV · Next: S1 E3')
+    expect(show?.contextLabel).toBe('Next: S1 E3')
     expect(show?.upNextEpisode).toBe(3)
     expect(show?.upNextSeason).toBe(1)
   })
@@ -294,9 +294,8 @@ describe('continueWatchingHeroDetail', () => {
 })
 
 describe('continueWatchingHeroEyebrow', () => {
-  it('names the media kind', () => {
-    expect(continueWatchingHeroEyebrow('movie')).toBe('Up Next · Film')
-    expect(continueWatchingHeroEyebrow('tv')).toBe('Up Next · TV')
+  it('names the section without the media type', () => {
+    expect(continueWatchingHeroEyebrow()).toBe('Up Next')
   })
 })
 
@@ -422,7 +421,7 @@ function progressRow(
     Pick<ContinueWatchingItem, 'id' | 'mediaType' | 'percent'>,
 ): ContinueWatchingItem {
   return {
-    contextLabel: 'Film · In Progress',
+    contextLabel: 'In Progress',
     lastWatchedAt: '2026-10-10T00:00:00.000Z',
     logLabel: 'Log Watch',
     posterPath: null,
