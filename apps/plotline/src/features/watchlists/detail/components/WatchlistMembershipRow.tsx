@@ -20,11 +20,9 @@ import {
 import { ShowIf } from '@/components/utils/ShowIf'
 import { StatusBadge } from '@/components/utils/StatusBadge'
 import { titleBackdropUrl } from '@/features/media-detail/services/media-image-url'
-import {
-  getPosterUrl,
-  getTitleHref,
-} from '@/features/media-grid/grid/services/media-display-helpers'
+import { getTitleHref } from '@/features/media-grid/grid/services/media-display-helpers'
 import { useTitleBreadcrumbLinkProps } from '@/features/navigation/breadcrumbs/components/TitleBreadcrumbParentProvider'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 import { cn } from '@/lib/utils'
 
 import {
@@ -110,7 +108,7 @@ export function WatchlistMembershipRow({
                 fallbackIconClassName="size-4"
                 ratio={2 / 3}
                 sizes="64px"
-                src={getPosterUrl(media?.posterPath)}
+                src={tmdbMediaUrl(media?.posterPath, 'w342')}
               />
             </ItemMedia>
 

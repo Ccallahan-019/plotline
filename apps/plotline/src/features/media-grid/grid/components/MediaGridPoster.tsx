@@ -3,8 +3,8 @@ import Image from 'next/image'
 import { RatingBadge } from '@/components/ratings/RatingsBadge'
 import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { ShowIf } from '@/components/utils/ShowIf'
-import { getPosterUrl } from '@/features/media-grid/grid/services/media-display-helpers'
 import { MediaDisplay } from '@/features/media-grid/types'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 import { cn } from '@/lib/utils'
 
 import { MediaGridPosterEmpty } from './MediaGridPosterEmpty'
@@ -16,7 +16,7 @@ type MediaGridPosterProps = {
 }
 
 export function MediaGridPoster({ className, media, ratio }: MediaGridPosterProps) {
-  const posterUrl = getPosterUrl(media.posterPath, 'w780')
+  const posterUrl = tmdbMediaUrl(media.posterPath, 'w780')
 
   const showRating = media.voteAverage !== undefined
 

@@ -4,11 +4,9 @@ import { MediaPoster } from '@/components/media/MediaPoster'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Spinner } from '@/components/ui/spinner'
 import { ShowIf } from '@/components/utils/ShowIf'
-import {
-  formatReleaseYear,
-  getPosterUrl,
-} from '@/features/media-grid/grid/services/media-display-helpers'
+import { formatReleaseYear } from '@/features/media-grid/grid/services/media-display-helpers'
 import { MIN_TMDB_QUERY_LENGTH } from '@/features/search/services/search-filters'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 import { cn } from '@/lib/utils'
 
 import type { TitleSearchRow } from '../../hooks/use-title-search-dialog'
@@ -139,7 +137,7 @@ function TitleSearchResultRow({
           className="h-12 w-8 shrink-0 rounded-sm"
           fallbackIconClassName="size-3.5"
           sizes="32px"
-          src={getPosterUrl(row.display.posterPath)}
+          src={tmdbMediaUrl(row.display.posterPath, 'w342')}
         />
       </ItemMedia>
       <ItemContent className="min-w-0">

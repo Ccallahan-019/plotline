@@ -3,9 +3,6 @@ import type { TmdbSearchResultItem } from '@plotline/shared/tmdb'
 
 import { MediaDisplay } from '../../types'
 
-const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p'
-const DEFAULT_POSTER_SIZE = 'w342'
-
 // Series length for a card: `1 episode`, `12 episodes`, or `null` when the count is missing.
 export function formatEpisodeCount(episodeCount?: null | number): null | string {
   if (!episodeCount) {
@@ -61,24 +58,6 @@ export function getMediaFromLibraryItem(item: LibraryItem): Media | null {
 
 export function getMediaId(media: Media | number): number {
   return typeof media === 'object' ? media.id : media
-}
-
-/**
- * Builds a TMDB poster URL.
- *
- * @param posterPath - TMDB file path, or empty when the title has no poster
- * @param size - TMDB width segment. Defaults to `w342`, which is enough for thumbnails
- * @returns An absolute poster URL, or `undefined` when `posterPath` is missing
- */
-export function getPosterUrl(
-  posterPath?: null | string,
-  size = DEFAULT_POSTER_SIZE,
-): string | undefined {
-  if (!posterPath) {
-    return undefined
-  }
-
-  return `${TMDB_POSTER_BASE}/${size}${posterPath}`
 }
 
 export function getTitleHref(media: MediaDisplay): string {

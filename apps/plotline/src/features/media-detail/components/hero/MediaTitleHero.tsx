@@ -3,11 +3,12 @@
 import type { MediaStatus } from '@plotline/shared/constants'
 
 import { ShowIf } from '@/components/utils/ShowIf'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 
 import type { MediaTitlePageData } from '../../types'
 
 import { formatMediaTitleMetaLine, getTvWatchProgress } from '../../services/format-media-title'
-import { mediaImageUrl, titleBackdropUrl } from '../../services/media-image-url'
+import { titleBackdropUrl } from '../../services/media-image-url'
 import { MediaTitleActions } from './MediaTitleActions'
 import { MediaTitleBackButton } from './MediaTitleBackButton'
 import { MediaTitleHeroBackdrop } from './MediaTitleHeroBackdrop'
@@ -34,7 +35,7 @@ export function MediaTitleHero({
   const { backdropPath, mediaType, posterPath, title, tvMeta } = media
   const progressFields = libraryItem?.progress
   const backdropUrl = titleBackdropUrl(backdropPath)
-  const posterUrl = mediaImageUrl(posterPath, 'w500')
+  const posterUrl = tmdbMediaUrl(posterPath, 'w500')
   const metaLine = formatMediaTitleMetaLine({
     certification,
     media,

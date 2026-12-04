@@ -1,6 +1,5 @@
 import { MediaPoster } from '@/components/media/MediaPoster'
-
-import { mediaImageUrl } from '../../services/media-image-url'
+import { tmdbMediaUrl } from '@/lib/tmdb/tmdb-media-url'
 
 type MediaCastAvatarProps = {
   profilePath: null | string
@@ -12,7 +11,7 @@ type MediaCastAvatarProps = {
  * `h632` is the large TMDB profile size. `w342` is a poster size and 404s for people.
  */
 export function MediaCastAvatar({ profilePath }: MediaCastAvatarProps) {
-  const src = mediaImageUrl(profilePath, 'h632')
+  const src = tmdbMediaUrl(profilePath, 'h632')
 
   return (
     <MediaPoster
