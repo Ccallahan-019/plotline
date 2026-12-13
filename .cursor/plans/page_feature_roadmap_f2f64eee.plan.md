@@ -30,7 +30,7 @@ todos:
     content: "Phase 3: watchlist/challenge CRUD, challenge progress on watchlist detail, /dashboard/challenges/*, useWatchlistStats + stats BFF"
     status: completed
   - id: phase-4-reviews
-    content: "Phase 4: /dashboard/reviews, /dashboard/reviews/rated, /dashboard/reviews/written + review forms on title detail"
+    content: "Phase 4: /dashboard/ratings and /dashboard/reviews, hero inline rating, activity-tab composer, inline re-rate, optional rating and review in log watch"
     status: pending
   - id: phase-5-stats
     content: "Phase 5: /dashboard/stats/* pages + profile statsCache recalculation in Payload"
@@ -121,10 +121,10 @@ src/app/dashboard/
     completed/page.tsx
     overdue/page.tsx
     new/page.tsx
+  ratings/
+    page.tsx
   reviews/
     page.tsx
-    rated/page.tsx
-    written/page.tsx
   stats/
     page.tsx
     history/page.tsx
@@ -170,7 +170,7 @@ Update [`sidebar-menu-items.tsx`](apps/plotline/src/features/navigation/side-nav
 | Library → type filters              | `/library/movies`, `/library/tv`   | `/dashboard/library/movies`, `/dashboard/library/tv`   |
 | Watchlists                          | `/watchlists`, `/watchlists/*`     | `/dashboard/watchlists`, `/dashboard/watchlists/*`     |
 | Challenges                          | `/challenges/*`                    | `/dashboard/challenges/*`                              |
-| Reviews                             | `/reviews`, `/reviews/*`           | `/dashboard/reviews`, `/dashboard/reviews/*`           |
+| Reviews & Ratings                   | `/reviews`, `/reviews/*`           | `/dashboard/ratings` (My Ratings), `/dashboard/reviews` (My Reviews) |
 | Stats                               | `/stats`, `/stats/*`               | `/dashboard/stats`, `/dashboard/stats/*`               |
 | Discover → Browse → **Search TMDB** | `/search`                          | **`/dashboard/search`**                                |
 | Discover                            | `/discover/*`                      | `/dashboard/discover/*`                                |
@@ -271,11 +271,11 @@ Mutations call existing POST BFF routes; on success, invalidate related keys:
 | Mutation          | Invalidates                                                    |
 | ----------------- | -------------------------------------------------------------- |
 | `addToList`       | `libraryItems`, `watchlists`, `watchlist(slug)`                |
-| `logWatch`        | `libraryItems`, `watchEvents`, `watchlists`, `watchlist(slug)` |
+| `logWatch`        | `libraryItems`, `watchEvents`, `watchlists`, `watchlist(slug)`; also `reviews`, dashboard, and the open media title when the log wrote a rating |
 | `createWatchlist` | `watchlists`                                                   |
-| `createReview`    | `reviews`, `libraryItems`                                      |
+| review upsert / delete | `reviews`, `libraryItems`, dashboard, and the open media title |
 
-Use optimistic updates for status changes and log-watch (rollback on error).
+Use optimistic updates for status changes, log-watch, and inline rating changes (rollback on error).
 
 ### RSC vs TanStack Query — when to use which
 
@@ -756,18 +756,152 @@ Default tab: **Overview**.
 
 ---
 
-### Phase 4 — Reviews & ratings
+### Phase 4 — Ratings and reviews
 
-**Goal:** Rate and review watched titles.
+**Goal:** Two side-nav pages, My Ratings and My Reviews, plus inline re-rating on the title hero and existing placeholders, a rating-and-review composer on the title activity tab, and an optional rating plus review inside log watch.
 
-| Order | Route                        | Work                                                                                   |
-| ----- | ---------------------------- | -------------------------------------------------------------------------------------- |
-| 4.1   | `/dashboard/reviews`         | `useReviews()` list with media join                                                    |
-| 4.2   | `/dashboard/reviews/rated`   | Filter query key `{ hasBody: false }`                                                  |
-| 4.3   | `/dashboard/reviews/written` | Filter query key `{ hasBody: true }`                                                   |
-| 4.4   | Inline on title detail       | `useCreateReview` / `useUpdateReview` mutations; invalidate `reviews` + `libraryItems` |
+**Depends on:** Phase 1d title detail. The Payload `reviews` collection already exists (one row per profile + media).
 
-**Backend:** `reviews` collection fully defined. Can ship after Phase 1d title detail exists.
+#### Side nav
+
+Under **Reviews & Ratings**, two links, in this order:
+
+- **My Ratings** → `/dashboard/ratings`
+- **My Reviews** → `/dashboard/reviews`
+
+Drop **All Reviews**, **Rating Only** (`/dashboard/reviews/rated`), and **Written Reviews** (`/dashboard/reviews/written`) from [`sidebar-menu-items.tsx`](apps/plotline/src/features/navigation/side-nav/services/sidebar-menu-items.tsx) and [`breadcrumb-routes.ts`](apps/plotline/src/features/navigation/breadcrumbs/services/breadcrumb-routes.ts). Keep the section label **Reviews & Ratings**. Point `sectionHref` at `/dashboard/ratings`. No app pages exist for the old URLs, so no redirects are required unless a search finds other hrefs.
+
+#### Data rules
+
+User scores live only on Payload `reviews`: `rating` required, `body` optional. [`validateRating`](apps/payload/src/collections/reviews/hooks/validateRating.ts) keeps **0.5–10 in half steps**. Library items and watch events stay without a rating field.
+
+The wireframes speak in **5 half-stars**. Store `stars * 2`. Show one decimal out of 5 (`4.5`, not `9.0`). [`RatingStars`](apps/plotline/src/components/ratings/RatingStars.tsx) already divides by 2 for display; the new interactive control uses the same conversion.
+
+- **My Ratings** lists every review row.
+- **My Reviews** lists rows whose trimmed `body` is non-empty. Those titles also appear on My Ratings.
+- A rating does not create a library item. Resolving a title still upserts `media`, the same way the title page does.
+- **Private** (default) and **Public** are the only composer choices. `friends` stays in the schema for Phase 8 and is not offered. A legacy `friends` row shows a Friends badge so it is not labeled Public.
+- `reviews.title` stays unused. Cards use the media title.
+- `watchedAt` is set from the log-watch date. Rating from the hero, activity section, or Rate something copies the library item’s `lastWatchedAt` when that exists, and otherwise leaves it empty. The card omits the watched line when it is empty.
+- Removing a rating deletes the review row. Confirm only when a body exists, because the prose goes with it.
+- Community figures use stored `media.voteAverage` (0–10), converted with the same `/2` rule. Do not call TMDB per row.
+
+Pure helpers in a new `features/reviews/services/` module (documented per the services rule): star ↔ stored conversion, per-title delta (`userStars - communityStars`, signed one decimal, `±0.0` when equal), lifetime summary (count, film/TV split, your mean, community mean of titles that have `voteAverage`, crowd delta copy), review excerpt, and “has a written body”.
+
+Crowd copy on the summary card: below / above / in line with the crowd, from the mean delta. Header counts on both pages describe the **unfiltered** population. Search, type, rating, and sort affect only the list.
+
+#### Write path
+
+```mermaid
+flowchart TD
+  hero[Hero InlineRating]
+  activity[Activity composer]
+  lists[Ratings list and review sheet]
+  logWatch[Log watch submit]
+  bff[Plotline BFF]
+  helper[upsertProfileReview]
+  tx[Existing log-watch transaction]
+  row[(reviews row)]
+  hero --> bff
+  activity --> bff
+  lists --> bff
+  bff --> helper
+  logWatch --> tx
+  tx --> helper
+  helper --> row
+```
+
+Add `upsertProfileReview` and `deleteProfileReview` in the payload app, scoped to the service profile, `overrideAccess: true`. Log watch calls the upsert **inside** the existing `runInPayloadTransaction` after the library-item update. Standalone edits go through new plotline BFF routes that call the same helpers via `payloadFetch`:
+
+- `GET /api/reviews` — extend today’s route. Query: `mediaType`, `rating` (exact stored value), `q` (media title; also body on the reviews page), `sort`, `written=true|false`, pagination past the current 100-doc cap. `depth: 1` so poster, year, type, `tmdbId`, and `voteAverage` are present.
+- `GET /api/reviews/summary` — unfiltered totals for the ratings cards and the reviews header line.
+- `PUT /api/reviews` — upsert by `mediaId`. Rating required. Omitted `body` does not clear an existing body.
+- `PATCH /api/reviews/[id]` — body, visibility, spoiler flag, rating.
+- `DELETE /api/reviews/[id]`
+
+Client mutations live in `features/reviews/hooks/` (full JSDoc) and call [`invalidateAfterReviewMutation`](apps/plotline/src/features/library/services/invalidate-library-queries.ts) (`reviews`, `library-items`, dashboard). Also invalidate the open media-title query. Inline star changes are optimistic with rollback.
+
+#### Shared control
+
+Add `InlineRating` next to `RatingStars`. Half-star hits, keyboard support, empty state when there is no score. `RatingStars` stays read-only for TMDB community scores and TMDB review cards.
+
+Do not turn poster `RatingBadge`s, [`MediaCommunityRatings`](apps/plotline/src/features/media-detail/components/overview/MediaCommunityRatings.tsx), or the library/watchlist vote filters into user ratings. Those are TMDB scores.
+
+#### My Ratings — `/dashboard/ratings`
+
+Thin RSC shell at `src/app/dashboard/ratings/page.tsx`. Client island in `features/reviews`.
+
+Match the ratings wireframe, using [`PageHeading`](apps/plotline/src/components/pages/PageHeading.tsx), shadcn `Card`, `ToggleGroup`, `Select`, `Input`, `Table`, `DropdownMenu`:
+
+- Title **My ratings**. Description: “Every title you've rated, against how everyone else rated it.”
+- **Rate something** opens a title-search dialog (reuse the watchlist title-search dialog pattern). Choosing a title upserts `media` if needed, then shows `InlineRating` and saves. It does not navigate away and does not add a library row.
+- Summary cards, from `GET /api/reviews/summary`: titles rated (film · TV), your average out of 5, community average of the same titles, signed delta plus the crowd sentence.
+- Filters: search (“Find a title”), **All / Film / TV**, sort default **Recently rated** (`updatedAt` desc). Also oldest, highest, lowest, title.
+- Table columns: poster + title + year · Film/TV, your rating (`InlineRating` + one decimal), community score out of 5 and signed delta, rated date, overflow menu.
+- Menu: open the title page, write or edit the review (same sheet as My Reviews), remove the rating.
+
+#### My Reviews — `/dashboard/reviews`
+
+Thin RSC shell at `src/app/dashboard/reviews/page.tsx`.
+
+Match the reviews wireframe:
+
+- Title **My reviews**. Description is the unfiltered line: `{n} reviews · {film} film · {tv} TV · {private} private`.
+- **Write a review** uses the same title search, then opens the composer sheet. If that title already has a body, the sheet opens in edit mode.
+- Filters: search title and body, **All / Film / TV**, **Any rating** (exact half-star from 5 down to 0.5), sort default **Newest first** (`watchedAt`, then `updatedAt`). Also oldest, highest, lowest, title.
+- Cards: poster, media title, year, read-only stars + score, Film/TV badge, Public (globe) or Private (lock) badge, clamped body, `Watched {date}` when `watchedAt` is set, **Read full review**.
+- Type badges on these two pages say **Film** and **TV**, matching the toggle and the activity filters. Leave `mediaTypeLabel` (“Series”) unchanged everywhere else.
+- Stars on the card are not the re-rate control. Editing happens in the sheet.
+- Spoiler flag: checkbox in the composer. A spoiler card hides the excerpt behind “Show spoiler”.
+
+**Read full review** is a sheet, not a third route: stars, body, Private/Public, spoiler checkbox, save, delete.
+
+#### Title page
+
+[`get-media-title`](apps/plotline/src/features/media-detail/services/get-media-title.ts) / `MediaTitlePageData` gains the signed-in user’s review for that media (or null).
+
+**Hero, quick rate only.** Replace the disabled Rate button in [`MediaTitleActions`](apps/plotline/src/features/media-detail/components/hero/MediaTitleActions.tsx) and the static [`MediaTitleYourRating`](apps/plotline/src/features/media-detail/components/hero/MediaTitleYourRating.tsx) with `InlineRating`. One click upserts the rating and leaves `body` untouched. Desktop stays in the action row; mobile stays in the block under the actions.
+
+**Your Activity tab gets the composer.** [`MediaActivityTab`](apps/plotline/src/features/media-detail/components/activity/MediaActivityTab.tsx) today returns only the watch table, and only when events exist. Change it so a **Your rating** section always renders, including when the log is empty:
+
+- `InlineRating` and the out-of-5 score
+- Private/Public, spoiler checkbox, review body, save
+- Delete, with the body confirmation
+- The existing watch-event table (or the current empty copy) underneath
+
+The **Ratings & Reviews** tab stays the TMDB community block. Public and Friends placeholders stay until Phase 8. No personal composer on that tab.
+
+#### Replace rating placeholders
+
+- [`DashboardRecentlyWatchedRow`](apps/plotline/src/features/dashboard/components/overview/recent-activity/DashboardRecentlyWatchedRow.tsx): the stand-in stars and `x.x / 10` / “Not Rated” become `InlineRating`. Unrated rows get empty clickable stars. Drop the “stand in” comment.
+- [`ActivityRowRating`](apps/plotline/src/features/dashboard/components/activity/ActivityRowRating.tsx): where a user rating is already shown (`rated` / `reviewed`), use `InlineRating`. Do not add stars to other activity kinds.
+- Leave the dashboard average stat card on its current 0–10 aggregate. Phase 5 owns stats pages.
+
+#### Log watch
+
+Optional, on the shared form in [`log-watch-form-schema.ts`](apps/plotline/src/features/library/log-watch/services/log-watch-form-schema.ts) so popover → dialog keeps the values.
+
+- **Stars** on both the quick popover and the full dialog.
+- **Body, Private/Public, and spoiler** only on the full dialog (`platformLayout="expanded"`).
+- Prefill from the current review when the form opens.
+- Empty stars mean “do not change the review.” Logging a watch without a rating never deletes one.
+- A non-empty body requires a rating; block submit otherwise.
+- When a rating is present, upsert in the log-watch transaction. Set `watchedAt` from the log date. If the user did not open the review fields, send no `body` so an existing review is preserved. If they edit or clear the body in the dialog, persist that edit.
+- One review per submit, including a TV batch. Do not attach a rating to each episode.
+- Invalidate reviews and the media-title query after a successful log that wrote a rating.
+
+#### Tests
+
+- Helper specs for conversion, delta, summary, excerpt, and written-body.
+- Payload spec: log-watch upsert creates, updates, preserves an untouched body, and skips when no rating is sent. Same for the batch endpoint (still one review).
+- `validateRating` spec for the 0.5–10 half-step rule.
+- Form mapping spec: omitted rating, rating only, body without rating rejected, body edit vs untouched body.
+
+#### Out of scope
+
+- Friends visibility, the friends review feed, and the public Plotline reviews block on the title page (Phase 8).
+- Stats routes and recomputing `statsCache` (Phase 5).
+- Per-episode ratings, review headlines, and turning TMDB poster badges into user ratings.
 
 ---
 
@@ -850,7 +984,7 @@ All routes **blocked** on new Payload collections per [`apps/plotline/README.md`
 | Library (By Status / Type) | 8      | 1b                                 | Ready            | Filtered query keys              |
 | My Watchlists              | 5      | 1c (detail rows) + 3 (challenge UI, CRUD) | Ready            | useWatchlist + mutations         |
 | Challenges                 | 4      | 3                                  | Ready            | Filtered watchlists query + stats |
-| Reviews & Ratings          | 3      | 4                                  | Ready            | useReviews + mutations           |
+| Reviews & Ratings          | 2      | 4                                  | Ready            | useReviews + mutations           |
 | Stats & Insights           | 7      | 5                                  | Partial          | useInfiniteQuery for history     |
 | Discover                   | 6      | 1a (search + filters) + 6 (browse) | Partial / Future | useTmdbBrowse + genre list query |
 | Alerts & Availability      | 6      | 9                                  | Future           | Deferred                         |
