@@ -23,6 +23,12 @@ export type AddTitlesToWatchlistsResult = {
   watchlistSlugs: string[]
 }
 
+export type AddTitlesToWatchlistsToast = {
+  description: string
+  message: string
+  tone: 'neutral' | 'success'
+}
+
 export type AddToWatchlistsListState<T> =
   | {
       isRetrying: boolean
@@ -65,6 +71,43 @@ type WatchlistQuerySnapshot<T> = {
   isError: boolean
   isFetching: boolean
   isPending: boolean
+}
+
+/**
+ * Toast copy for a finished batch add.
+ *
+ * A full add created every membership. A partial add created some and found
+ * others already on a selected list. A no-op created none.
+ *
+ * @param result - Created and already-present membership totals
+ * @returns The message, description, and whether the toast is a success
+ */
+export function addTitlesToWatchlistsToast(
+  result: AddTitlesToWatchlistsResult,
+): AddTitlesToWatchlistsToast {
+  const { alreadyPresent, created } = result
+
+  if (created > 0 && alreadyPresent === 0) {
+    return {
+      description: 'The selected titles have been added to your watchlists.',
+      message: 'Added to Watchlists',
+      tone: 'success',
+    }
+  }
+
+  if (created > 0) {
+    return {
+      description: 'The rest have been added to your watchlists.',
+      message: 'Some Titles Were Already Listed',
+      tone: 'success',
+    }
+  }
+
+  return {
+    description: 'Every selected title was already on every selected list.',
+    message: 'Already on These Lists',
+    tone: 'neutral',
+  }
 }
 
 /**

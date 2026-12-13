@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { MediaDisplay } from '@/features/media-grid/types'
 
 import {
+  addTitlesToWatchlistsToast,
   addToWatchlistsSections,
   alreadyOnListCount,
   alreadyOnListHint,
@@ -247,9 +248,51 @@ describe('parseWatchlistMembershipCounts', () => {
 
   it('rejects a body that is not an array of counts', () => {
     expect(() => parseWatchlistMembershipCounts({ counts: [] })).toThrow(/array/)
-    expect(() => parseWatchlistMembershipCounts([{ count: -1, watchlistId: 1 }])).toThrow(
-      /invalid/,
-    )
+    expect(() => parseWatchlistMembershipCounts([{ count: -1, watchlistId: 1 }])).toThrow(/invalid/)
+  })
+})
+
+describe('addTitlesToWatchlistsToast', () => {
+  it('describes a full add when every membership was created', () => {
+    expect(
+      addTitlesToWatchlistsToast({
+        alreadyPresent: 0,
+        created: 4,
+        watchlistSlugs: ['queue'],
+      }),
+    ).toEqual({
+      description: 'The selected titles have been added to your watchlists.',
+      message: 'Added to Watchlists',
+      tone: 'success',
+    })
+  })
+
+  it('describes a partial add when some titles were already listed', () => {
+    expect(
+      addTitlesToWatchlistsToast({
+        alreadyPresent: 2,
+        created: 1,
+        watchlistSlugs: ['queue'],
+      }),
+    ).toEqual({
+      description: 'The rest have been added to your watchlists.',
+      message: 'Some Titles Were Already Listed',
+      tone: 'success',
+    })
+  })
+
+  it('describes a no-op when every title was already on every list', () => {
+    expect(
+      addTitlesToWatchlistsToast({
+        alreadyPresent: 3,
+        created: 0,
+        watchlistSlugs: ['queue'],
+      }),
+    ).toEqual({
+      description: 'Every selected title was already on every selected list.',
+      message: 'Already on These Lists',
+      tone: 'neutral',
+    })
   })
 })
 

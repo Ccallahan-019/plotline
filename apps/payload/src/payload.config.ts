@@ -13,6 +13,7 @@ import { WatchEvents } from './collections/watch-events'
 import { WatchlistMemberships } from './collections/watchlist-memberships'
 import { Watchlists } from './collections/watchlists'
 import { addToListEndpoint } from './endpoints/add-to-list'
+import { addToListsEndpoint } from './endpoints/add-to-lists'
 import { createLibraryItemEndpoint } from './endpoints/create-library-item'
 import { logWatchEndpoint } from './endpoints/log-watch/log-watch'
 import { logWatchBatchEndpoint } from './endpoints/log-watch/log-watch-batch'
@@ -57,6 +58,7 @@ export default buildConfig({
   endpoints: [
     tmdbUpsertEndpoint,
     addToListEndpoint,
+    addToListsEndpoint,
     createLibraryItemEndpoint,
     updateLibraryItemEndpoint,
     removeLibraryItemEndpoint,

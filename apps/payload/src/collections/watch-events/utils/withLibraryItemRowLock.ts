@@ -5,6 +5,31 @@ import { sql } from '@payloadcms/db-postgres'
 import { getTransactionalDrizzle } from '@/utilities/getTransactionalDrizzle'
 
 /**
+ * Serializes find-or-create of one TMDB catalog row.
+ *
+ * Two batches can both miss `(tmdbId, mediaType)` and insert. The unique index
+ * or `enforceUniqueTmdbMedia` then aborts the loser, and that batch rolls back
+ * every membership. Taken before `resolveMedia` and held until commit, so the
+ * waiter finds the committed row and updates it. The single-bigint key does not
+ * collide with the `(profileId, mediaId)` lock above.
+ *
+ * @param req - Payload request with an open transaction
+ * @param mediaType - `movie` or `tv`
+ * @param tmdbId - TMDB title id
+ */
+export async function lockTmdbMedia(
+  req: PayloadRequest,
+  mediaType: string,
+  tmdbId: number,
+): Promise<void> {
+  const db = await getTransactionalDrizzle(req)
+
+  await db.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`tmdb-media:${mediaType}:${tmdbId}`}::text, 0))`,
+  )
+}
+
+/**
  * Serializes find-or-create of the library item for one profile/media pair.
  *
  * There is no row to lock before the item exists, so this takes a transaction-scoped
