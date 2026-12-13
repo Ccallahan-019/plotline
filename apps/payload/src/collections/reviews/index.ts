@@ -2,6 +2,9 @@ import type { CollectionConfig } from 'payload'
 
 import { VISIBILITIES } from '@plotline/shared/constants'
 
+import { deleteProfileReviewEndpoint } from '../../endpoints/delete-profile-review'
+import { updateProfileReviewEndpoint } from '../../endpoints/update-profile-review'
+import { upsertProfileReviewEndpoint } from '../../endpoints/upsert-profile-review'
 import { reviewsAccess } from './access'
 import { validateRating } from './hooks/validateRating'
 
@@ -11,6 +14,12 @@ export const Reviews: CollectionConfig = {
     defaultColumns: ['profile', 'media', 'rating', 'updatedAt'],
     useAsTitle: 'title',
   },
+  // Paths are relative to this collection. PATCH and DELETE `/:id` stay the admin routes.
+  endpoints: [
+    deleteProfileReviewEndpoint,
+    updateProfileReviewEndpoint,
+    upsertProfileReviewEndpoint,
+  ],
   fields: [
     {
       index: true,
