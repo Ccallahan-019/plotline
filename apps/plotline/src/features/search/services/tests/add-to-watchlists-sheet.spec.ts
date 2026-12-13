@@ -29,12 +29,18 @@ const fightClub: MediaDisplay = {
 
 describe('addToWatchlistsSelectionError', () => {
   it('allows a selection within the add cap', () => {
-    expect(addToWatchlistsSelectionError(0)).toBeNull()
-    expect(addToWatchlistsSelectionError(100)).toBeNull()
+    expect(addToWatchlistsSelectionError(0, 0)).toBeNull()
+    expect(addToWatchlistsSelectionError(100, 5)).toBeNull()
   })
 
   it('explains when the selection is past the add cap', () => {
-    expect(addToWatchlistsSelectionError(101)).toBe('You can add up to 100 titles at a time.')
+    expect(addToWatchlistsSelectionError(101, 0)).toBe('You can add up to 100 titles at a time.')
+  })
+
+  it('explains when titles times lists is past the pair cap', () => {
+    expect(addToWatchlistsSelectionError(100, 6)).toBe(
+      "Titles times lists can't exceed 500. Choose fewer titles or lists.",
+    )
   })
 })
 
@@ -117,7 +123,7 @@ describe('toAddToWatchlistsListState', () => {
     expect(
       toAddToWatchlistsListState({
         data: undefined,
-        isError: false,
+        errorUpdateCount: 0,
         isFetching: false,
         isPending: true,
       }),
@@ -125,12 +131,13 @@ describe('toAddToWatchlistsListState', () => {
   })
 
   it('keeps a failed query on the error state while it retries', () => {
+    // A query with no data reports pending again for the length of the retry.
     expect(
       toAddToWatchlistsListState({
         data: undefined,
-        isError: true,
+        errorUpdateCount: 1,
         isFetching: true,
-        isPending: false,
+        isPending: true,
       }),
     ).toEqual({ isRetrying: true, status: 'error' })
   })
@@ -139,7 +146,7 @@ describe('toAddToWatchlistsListState', () => {
     expect(
       toAddToWatchlistsListState({
         data: [],
-        isError: false,
+        errorUpdateCount: 0,
         isFetching: false,
         isPending: false,
       }),
@@ -150,7 +157,7 @@ describe('toAddToWatchlistsListState', () => {
     expect(
       toAddToWatchlistsListState({
         data: [watchlist, challenge],
-        isError: true,
+        errorUpdateCount: 1,
         isFetching: false,
         isPending: false,
       }),
@@ -165,7 +172,7 @@ describe('toAddToWatchlistsListState', () => {
     expect(
       toAddToWatchlistsListState({
         data: [],
-        isError: true,
+        errorUpdateCount: 1,
         isFetching: false,
         isPending: false,
       }),
@@ -176,7 +183,7 @@ describe('toAddToWatchlistsListState', () => {
     expect(
       toAddToWatchlistsListState({
         data: [watchlist, challenge],
-        isError: false,
+        errorUpdateCount: 0,
         isFetching: false,
         isPending: false,
       }),

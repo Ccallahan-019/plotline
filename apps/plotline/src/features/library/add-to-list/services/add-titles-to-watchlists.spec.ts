@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { payloadFetch } from '@/lib/payload/payload-fetch'
 
-import { ensureFlatrateProviderKeysForMedia } from '../../services/ensure-flatrate-provider-keys'
+import { ensureFlatrateProviderKeysForMediaIds } from '../../services/ensure-flatrate-provider-keys'
 import { addTitlesToWatchlists } from './add-titles-to-watchlists'
 import { enrichAddToListInput } from './enrich-add-to-list-input'
 
@@ -19,6 +19,7 @@ vi.mock('@/lib/payload/payload-fetch', () => ({
 
 vi.mock('../../services/ensure-flatrate-provider-keys', () => ({
   ensureFlatrateProviderKeysForMedia: vi.fn(),
+  ensureFlatrateProviderKeysForMediaIds: vi.fn(),
 }))
 
 vi.mock('./enrich-add-to-list-input', () => ({
@@ -37,8 +38,8 @@ describe('addTitlesToWatchlists', () => {
     vi.mocked(after).mockClear()
     vi.mocked(payloadFetch).mockReset()
     vi.mocked(enrichAddToListInput).mockClear()
-    vi.mocked(ensureFlatrateProviderKeysForMedia).mockReset()
-    vi.mocked(ensureFlatrateProviderKeysForMedia).mockResolvedValue(undefined)
+    vi.mocked(ensureFlatrateProviderKeysForMediaIds).mockReset()
+    vi.mocked(ensureFlatrateProviderKeysForMediaIds).mockResolvedValue(undefined)
   })
 
   it('enriches each title, posts one batch, and refreshes each catalog row once', async () => {
@@ -68,9 +69,8 @@ describe('addTitlesToWatchlists', () => {
       clerkUserId: 'user_1',
       method: 'POST',
     })
-    expect(after).toHaveBeenCalledTimes(2)
-    expect(ensureFlatrateProviderKeysForMedia).toHaveBeenNthCalledWith(1, 'user_1', 8)
-    expect(ensureFlatrateProviderKeysForMedia).toHaveBeenNthCalledWith(2, 'user_1', 5)
+    expect(after).toHaveBeenCalledOnce()
+    expect(ensureFlatrateProviderKeysForMediaIds).toHaveBeenCalledWith('user_1', [8, 5])
   })
 
   it('forwards a batch over the title cap without loading TMDB details', async () => {
@@ -90,6 +90,19 @@ describe('addTitlesToWatchlists', () => {
         body: { titles, watchlistIds: [3] },
       }),
     )
+  })
+
+  it('forwards a batch over the title and watchlist pair cap without loading TMDB details', async () => {
+    vi.mocked(payloadFetch).mockResolvedValue(result)
+    const titles = Array.from({ length: 100 }, (_, index) => ({
+      mediaType: 'movie' as const,
+      title: `Title ${index}`,
+      tmdbId: index + 1,
+    }))
+
+    await addTitlesToWatchlists('user_1', { titles, watchlistIds: [1, 2, 3, 4, 5, 6] })
+
+    expect(enrichAddToListInput).not.toHaveBeenCalled()
   })
 
   it('forwards a body without a title list so Payload can reject it', async () => {
@@ -116,6 +129,6 @@ describe('addTitlesToWatchlists', () => {
       }),
     ).rejects.toThrow('Payload down')
     expect(after).not.toHaveBeenCalled()
-    expect(ensureFlatrateProviderKeysForMedia).not.toHaveBeenCalled()
+    expect(ensureFlatrateProviderKeysForMediaIds).not.toHaveBeenCalled()
   })
 })

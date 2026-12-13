@@ -10,7 +10,6 @@ import type { AddTitlesToWatchlistsResult } from '../services/add-to-watchlists-
 
 import { addTitlesToWatchlistsToast } from '../services/add-to-watchlists-sheet'
 import { postAddTitlesToWatchlists } from '../services/fetch-add-titles-to-watchlists'
-import { searchQueryKeys } from '../services/query-keys'
 
 type UseAddTitlesToWatchlistsOptions = {
   onSuccess?: (result: AddTitlesToWatchlistsResult) => void
@@ -39,9 +38,6 @@ export function useAddTitlesToWatchlists(options?: UseAddTitlesToWatchlistsOptio
 
       invalidateAfterLibraryMutation(queryClient, {
         watchlistSlugs,
-      })
-      void queryClient.invalidateQueries({
-        queryKey: searchQueryKeys.watchlistMembershipCounts(),
       })
       showAddTitlesToWatchlistsToast(result)
       onSuccessRef.current?.(result)

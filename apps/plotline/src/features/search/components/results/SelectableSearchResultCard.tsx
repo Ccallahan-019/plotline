@@ -72,9 +72,9 @@ export function SelectableSearchResultCard({
   function renderPosterOverlay(isRevealed: boolean) {
     return (
       <Fragment>
+        {/* Pointer target only. The checkbox and title button are the accessible controls. */}
         <button
-          aria-label={`Select ${title}`}
-          aria-pressed={selected}
+          aria-hidden="true"
           className="absolute inset-0 cursor-pointer"
           onClick={handleToggle}
           onMouseDown={handleMouseDown}

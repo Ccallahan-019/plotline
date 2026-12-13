@@ -19,9 +19,7 @@ export const searchQueryKeys = {
     page: number,
   ) => ['tmdb-search', mode, q, mediaType, toTmdbDiscoverFilters(filters), sort, page] as const,
   tmdbWatchProviders: (mediaType: SearchMediaType) => ['tmdb-watch-providers', mediaType] as const,
-  // No ids is the prefix. A sorted id list is one selection's count query.
-  watchlistMembershipCounts: (libraryItemIds?: readonly number[]) =>
-    libraryItemIds == null
-      ? (['watchlist-membership-counts'] as const)
-      : (['watchlist-membership-counts', libraryItemIds] as const),
+  // Under `watchlist-memberships` so every membership write marks the counts stale.
+  watchlistMembershipCounts: (libraryItemIds: readonly number[]) =>
+    ['watchlist-memberships', 'overlap-counts', libraryItemIds] as const,
 } as const

@@ -15,6 +15,7 @@ export const enforceUniqueTmdbMedia: CollectionBeforeValidateHook = async ({
     depth: 0,
     limit: 1,
     overrideAccess: true,
+    req,
     where: {
       and: [{ tmdbId: { equals: data.tmdbId } }, { mediaType: { equals: data.mediaType } }],
     },

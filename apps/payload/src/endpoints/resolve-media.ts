@@ -51,6 +51,7 @@ export async function resolveMedia(
       depth: 0,
       id: mediaId,
       overrideAccess: true,
+      req,
     })
 
     if (!media) {

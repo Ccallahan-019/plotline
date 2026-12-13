@@ -1,4 +1,4 @@
-import { MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
+import { MAX_ADD_TO_LISTS_MEMBERSHIPS, MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
 
 import type { AddToListTmdbMediaInput } from '@/features/library/types/mutations'
 
@@ -70,7 +70,7 @@ type SelectedLibraryItemSource = {
 
 type WatchlistQuerySnapshot<T> = {
   data: T[] | undefined
-  isError: boolean
+  errorUpdateCount: number
   isFetching: boolean
   isPending: boolean
 }
@@ -144,20 +144,29 @@ export function addToWatchlistsSections<T>(
 }
 
 /**
- * Why Add Titles cannot submit this selection, or null when the count is allowed.
+ * Why Add Titles cannot submit this selection, or null when it is allowed.
  *
- * The server rejects more than `MAX_ADD_TO_LISTS_TITLES` titles. The sheet blocks
- * that submit so it does not load details for a batch that will be refused.
+ * The server rejects more than `MAX_ADD_TO_LISTS_TITLES` titles, and more than
+ * `MAX_ADD_TO_LISTS_MEMBERSHIPS` title and list pairs. The sheet blocks those
+ * submits so it does not load details for a batch that will be refused.
  *
  * @param selectedCount - Titles chosen on the search page
+ * @param checkedCount - Watchlists checked in the sheet
  * @returns The limit message, or null when the selection can be submitted
  */
-export function addToWatchlistsSelectionError(selectedCount: number): null | string {
-  if (selectedCount <= MAX_ADD_TO_LISTS_TITLES) {
-    return null
+export function addToWatchlistsSelectionError(
+  selectedCount: number,
+  checkedCount: number,
+): null | string {
+  if (selectedCount > MAX_ADD_TO_LISTS_TITLES) {
+    return `You can add up to ${MAX_ADD_TO_LISTS_TITLES} titles at a time.`
   }
 
-  return `You can add up to ${MAX_ADD_TO_LISTS_TITLES} titles at a time.`
+  if (selectedCount * checkedCount > MAX_ADD_TO_LISTS_MEMBERSHIPS) {
+    return `Titles times lists can't exceed ${MAX_ADD_TO_LISTS_MEMBERSHIPS}. Choose fewer titles or lists.`
+  }
+
+  return null
 }
 
 /**
@@ -252,7 +261,8 @@ export function overlapCountsForSelection(
  *
  * No library items means every list is already known to be clear. A query that
  * has data is ready, including data kept after a failed refetch. A failure
- * with no data is an error so the sheet can say the hints are missing.
+ * with no data is an error so the sheet can say the hints are missing, and it
+ * stays one while the query is retried.
  * Anything else is still loading, and hints stay hidden.
  *
  * @param libraryItemIds - Selected titles that already have a library item
@@ -412,31 +422,32 @@ export function toAddTitlesToWatchlistsInput(
 /**
  * Chooses what the sheet body renders for the watchlist query.
  *
- * Pending, including the moment before the request starts, is loading. A
- * failure with no data stays on the error state while a retry is in flight.
+ * A failure with no data stays on the error state while a retry is in flight,
+ * even though the query reports pending again. Otherwise pending, including the
+ * moment before the request starts, is loading.
  * Data from an earlier success stays on screen when a later refetch fails.
  * An empty list is empty. Any other list is split into sections.
  *
  * @param snapshot.data - Watchlists loaded so far, including data kept after a failed refetch
- * @param snapshot.isError - The latest fetch failed. Ignored when `data` is present
+ * @param snapshot.errorUpdateCount - Failed fetches so far. Ignored when `data` is present
  * @param snapshot.isFetching - A request is in flight, including a retry
  * @param snapshot.isPending - The query has no data yet
- * @returns The body state, in loading, error, empty, then ready order
+ * @returns The body state, in error, loading, empty, then ready order
  */
 export function toAddToWatchlistsListState<T extends object>(
   snapshot: WatchlistQuerySnapshot<T>,
 ): AddToWatchlistsListState<T> {
-  const { data, isError, isFetching, isPending } = snapshot
+  const { data, errorUpdateCount, isFetching, isPending } = snapshot
 
-  if (isPending) {
-    return { status: 'loading' }
-  }
-
-  if (isError && data == null) {
+  if (errorUpdateCount > 0 && data == null) {
     return {
       isRetrying: isFetching,
       status: 'error',
     }
+  }
+
+  if (isPending) {
+    return { status: 'loading' }
   }
 
   if (data == null || data.length === 0) {

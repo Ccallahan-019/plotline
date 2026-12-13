@@ -1,10 +1,10 @@
-import { MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
+import { MAX_ADD_TO_LISTS_MEMBERSHIPS, MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
 
 import { payloadFetch } from '@/lib/payload/payload-fetch'
 
 import type { AddToListInput } from '../../types/mutations'
 
-import { refreshFlatrateProviderKeysAfterWrite } from '../../services/refresh-flatrate-provider-keys-after-write'
+import { refreshFlatrateProviderKeysAfterBatchWrite } from '../../services/refresh-flatrate-provider-keys-after-write'
 import { enrichAddToListInput } from './enrich-add-to-list-input'
 
 export type AddTitlesToWatchlistsPayloadResult = {
@@ -23,8 +23,8 @@ type AddTitlesRequest = {
  * Adds many titles to many watchlists in one Payload request.
  *
  * TMDB references are filled from title details before the write, matching a
- * single add. After the batch succeeds, each resolved catalog row's flatrate
- * provider snapshot refresh is scheduled to run after the response is sent.
+ * single add. After the batch succeeds, one task is scheduled to refresh the
+ * resolved catalog rows' flatrate provider snapshots after the response is sent.
  * The add still succeeds when a snapshot cannot be refreshed. A body Payload
  * should reject is forwarded as-is so the endpoint returns the 400.
  *
@@ -49,11 +49,19 @@ export async function addTitlesToWatchlists(
   )
   const { mediaIds } = result
 
-  for (const mediaId of uniqueMediaIds(mediaIds)) {
-    refreshFlatrateProviderKeysAfterWrite(clerkUserId, mediaId)
-  }
+  refreshFlatrateProviderKeysAfterBatchWrite(clerkUserId, uniqueMediaIds(mediaIds))
 
   return result
+}
+
+// True when Payload will reject the batch for its size, so TMDB details are not needed.
+function exceedsAddCaps(titleCount: number, watchlistIds: unknown): boolean {
+  const watchlistCount = Array.isArray(watchlistIds) ? new Set(watchlistIds).size : 0
+
+  return (
+    titleCount > MAX_ADD_TO_LISTS_TITLES ||
+    titleCount * watchlistCount > MAX_ADD_TO_LISTS_MEMBERSHIPS
+  )
 }
 
 // True when the JSON has a titles array that can be enriched or forwarded.
@@ -71,8 +79,8 @@ function isAddToListTitle(value: unknown): value is AddToListInput {
 /**
  * Fills TMDB titles before the batch write.
  *
- * A body that is not a title list, or a list past the add cap, is returned unchanged
- * so Payload can reject it. Details are loaded a few titles at a time so one
+ * A body that is not a title list, or one past the title or membership cap, is
+ * returned unchanged so Payload can reject it. Details are loaded a few titles at a time so one
  * batch does not send every TMDB request at once.
  *
  * @param input - Request JSON
@@ -86,7 +94,7 @@ async function toAddTitlesRequestBody(input: unknown): Promise<unknown> {
 
   const { titles, watchlistIds } = input
 
-  if (!titles.every(isAddToListTitle) || titles.length > MAX_ADD_TO_LISTS_TITLES) {
+  if (!titles.every(isAddToListTitle) || exceedsAddCaps(titles.length, watchlistIds)) {
     return input
   }
 

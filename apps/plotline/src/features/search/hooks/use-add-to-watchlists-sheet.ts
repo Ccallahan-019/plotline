@@ -28,10 +28,11 @@ type SheetOpenChangeDetails = {
  * Watchlists load when the selection bar mounts so the list is ready when the
  * sheet opens. Overlap counts load while the sheet is open, and only for
  * selected titles that already have a library item. Until that query has data,
- * hints stay hidden. A failed refetch keeps the last lists and counts. Add
- * Titles stays disabled until a list is checked, while the add is in flight,
- * and when the selection is over the add cap. Success clears the search
- * selection, which closes the bar and the sheet.
+ * hints stay hidden. A failed refetch keeps the last lists and counts. A load
+ * that never succeeded stays on its error while it is retried. Add Titles stays
+ * disabled until a list is checked, while the add is in flight, and when the
+ * selection is over the title cap or the title and list pair cap. Success clears
+ * the search selection, which closes the bar and the sheet.
  *
  * @returns Sheet state, list rows, and the actions the sheet renders
  * @throws When called outside `SearchMultiSelectProvider`
@@ -47,21 +48,24 @@ export function useAddToWatchlistsSheet() {
     onSuccess: clearSelection,
   })
 
-  const { data, isError, isFetching, isPending } = watchlistsQuery
+  const { data, errorUpdateCount, isFetching, isPending } = watchlistsQuery
   const listState = useMemo(
     () =>
       toAddToWatchlistsListState({
         data,
-        isError,
+        errorUpdateCount,
         isFetching,
         isPending,
       }),
-    [data, isError, isFetching, isPending],
+    [data, errorUpdateCount, isFetching, isPending],
   )
   const countsData = countsQuery.data
   const countsHaveData = countsData != null
+  // `isError` clears while a query with no data refetches. The error count does not.
+  const countsFailed = countsQuery.errorUpdateCount > 0 && !countsHaveData
+  const countsStatus = overlapCountsStatus(libraryItemIds, countsFailed, countsHaveData)
   const isSubmitting = addTitlesMutation.isPending
-  const selectionError = addToWatchlistsSelectionError(selectedCount)
+  const selectionError = addToWatchlistsSelectionError(selectedCount, checkedIds.size)
   const canSubmit =
     listState.status === 'ready' && checkedIds.size > 0 && !isSubmitting && selectionError == null
 
@@ -89,7 +93,11 @@ export function useAddToWatchlistsSheet() {
 
   function handleRetry() {
     void watchlistsQuery.refetch()
-    void countsQuery.refetch()
+
+    // `refetch` ignores `enabled`, so only retry a count query that actually failed.
+    if (countsStatus === 'error') {
+      void countsQuery.refetch()
+    }
   }
 
   function openSheet() {
@@ -110,12 +118,8 @@ export function useAddToWatchlistsSheet() {
     canSubmit,
     checkedIds,
     counts: overlapCountsForSelection(libraryItemIds, countsData),
-    countsRetrying: countsQuery.isFetching && countsQuery.isError && !countsHaveData,
-    countsStatus: overlapCountsStatus(
-      libraryItemIds,
-      countsQuery.isError && !countsHaveData,
-      countsQuery.isSuccess || countsHaveData,
-    ),
+    countsRetrying: countsFailed && countsQuery.isFetching,
+    countsStatus,
     handleCheckedChange,
     handleOpenChange,
     handleRetry,

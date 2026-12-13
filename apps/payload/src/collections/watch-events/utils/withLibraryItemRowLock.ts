@@ -7,11 +7,11 @@ import { getTransactionalDrizzle } from '@/utilities/getTransactionalDrizzle'
 /**
  * Serializes find-or-create of one TMDB catalog row.
  *
- * Two batches can both miss `(tmdbId, mediaType)` and insert. The unique index
- * or `enforceUniqueTmdbMedia` then aborts the loser, and that batch rolls back
- * every membership. Taken before `resolveMedia` and held until commit, so the
- * waiter finds the committed row and updates it. The single-bigint key does not
- * collide with the `(profileId, mediaId)` lock above.
+ * Two requests can both miss `(tmdbId, mediaType)` and insert. The unique index
+ * or `enforceUniqueTmdbMedia` then aborts the loser, and a batch add would roll
+ * back every membership. `upsertMediaFromTmdb` takes this before its find and it
+ * is held until commit, so the waiter finds the committed row and updates it.
+ * The single-bigint key does not collide with the `(profileId, mediaId)` lock below.
  *
  * @param req - Payload request with an open transaction
  * @param mediaType - `movie` or `tv`

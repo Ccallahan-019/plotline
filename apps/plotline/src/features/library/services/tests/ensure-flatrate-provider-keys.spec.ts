@@ -7,6 +7,7 @@ import { payloadFetch } from '@/lib/payload/payload-fetch'
 import {
   ensureFlatrateProviderKeys,
   ensureFlatrateProviderKeysForMedia,
+  ensureFlatrateProviderKeysForMediaIds,
   type FlatrateProviderMediaRow,
   isWatchProvidersSnapshotFresh,
   refreshFlatrateProviderKeys,
@@ -59,6 +60,39 @@ describe('isWatchProvidersSnapshotFresh', () => {
 
   it('treats a future timestamp as stale', () => {
     expect(isWatchProvidersSnapshotFresh(new Date(now + 60_000).toISOString(), now)).toBe(false)
+  })
+})
+
+describe('ensureFlatrateProviderKeysForMediaIds', () => {
+  beforeEach(() => {
+    vi.mocked(payloadFetch).mockReset()
+  })
+
+  it('works through every id with at most four in flight', async () => {
+    let inFlight = 0
+    let peak = 0
+    vi.mocked(payloadFetch).mockImplementation(async () => {
+      inFlight += 1
+      peak = Math.max(peak, inFlight)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      inFlight -= 1
+
+      // A fresh snapshot, so the refresh stops after loading the row.
+      return {
+        id: 1,
+        mediaType: 'movie',
+        tmdbId: 1,
+        watchProvidersSyncedAt: new Date().toISOString(),
+      }
+    })
+
+    await ensureFlatrateProviderKeysForMediaIds(
+      'user_1',
+      Array.from({ length: 12 }, (_, index) => index + 1),
+    )
+
+    expect(payloadFetch).toHaveBeenCalledTimes(12)
+    expect(peak).toBe(4)
   })
 })
 

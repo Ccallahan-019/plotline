@@ -1,12 +1,9 @@
 import type { LibraryItem, Media, Watchlist } from '@plotline/payload-types'
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import { MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
+import { MAX_ADD_TO_LISTS_MEMBERSHIPS, MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
 
-import {
-  lockTmdbMedia,
-  withLibraryItemCreateLock,
-} from '../collections/watch-events/utils/withLibraryItemRowLock'
+import { withLibraryItemCreateLock } from '../collections/watch-events/utils/withLibraryItemRowLock'
 import {
   clearWatchlistSyncSkipFlags,
   SKIP_WATCHLIST_STATS_RECALC,
@@ -40,7 +37,8 @@ type PreparedTitle = {
  *
  * `POST /api/library/add-to-lists` accepts up to 100 titles, each as an existing
  * `mediaId` or the TMDB fields `resolveMedia` already accepts, plus the chosen
- * watchlist ids. Every watchlist must belong to the profile. One transaction
+ * watchlist ids. Titles times watchlists is capped at 500, since each pair is a
+ * membership write. Every watchlist must belong to the profile. One transaction
  * resolves media in catalog-id order, then locks titles in media-id order and
  * finds or creates each library item (`planned` only when creating). Every
  * selected watchlist is locked in id order before membership writes, including
@@ -382,7 +380,8 @@ function mediaInIdOrder(media: readonly Media[]): Media[] {
  * Checks the batch body.
  *
  * Titles are capped at 100. Watchlist ids must be positive integers. Duplicates
- * are removed and the rest are sorted so later locks run in one order.
+ * are removed and the rest are sorted so later locks run in one order. Titles
+ * multiplied by unique watchlists cannot exceed the membership cap.
  *
  * @param body - Parsed JSON body
  * @returns The titles and watchlist ids, or a 400 response
@@ -420,6 +419,15 @@ function parseAddToListsBody(body: unknown): AddToListsRequest | Response {
 
   if (ids instanceof Response) {
     return ids
+  }
+
+  if (titles.length * ids.length > MAX_ADD_TO_LISTS_MEMBERSHIPS) {
+    return Response.json(
+      {
+        error: `At most ${MAX_ADD_TO_LISTS_MEMBERSHIPS} title and watchlist pairs can be added at once`,
+      },
+      { status: 400 },
+    )
   }
 
   return {
@@ -468,9 +476,8 @@ function parseWatchlistIds(value: unknown): number[] | Response {
  * Resolves each distinct title, then finds or creates its library item under the media lock.
  *
  * The same catalog row is resolved once, in catalog-id order rather than
- * request order. Each TMDB identity is locked before that upsert, so a second
- * batch waits and reuses the committed row instead of inserting a duplicate and
- * aborting the whole transaction. Library locks then run from the lowest media
+ * request order. Each TMDB upsert locks its identity until commit, so the fixed
+ * order keeps two batches from deadlocking. Library locks then run from the lowest media
  * id to the highest and are still held when this returns, because they last
  * until commit.
  *
@@ -487,12 +494,6 @@ async function prepareTitles(
   const resolved: Media[] = []
 
   for (const title of titlesInResolveOrder(titles)) {
-    const rank = resolveLockRank(title)
-
-    if (rank?.kind === 1) {
-      await lockTmdbMedia(req, rank.mediaType, rank.id)
-    }
-
     const media = await resolveMedia(req, title)
 
     if (media instanceof Response) {

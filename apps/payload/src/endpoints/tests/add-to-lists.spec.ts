@@ -3,10 +3,7 @@ import type { PayloadRequest } from 'payload'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  lockTmdbMedia,
-  withLibraryItemCreateLock,
-} from '../../collections/watch-events/utils/withLibraryItemRowLock'
+import { withLibraryItemCreateLock } from '../../collections/watch-events/utils/withLibraryItemRowLock'
 import { SKIP_WATCHLIST_STATS_RECALC } from '../../collections/watchlists/context'
 import { lockWatchlistMemberships } from '../../utilities/lockWatchlistMemberships'
 import { recalculateWatchlistStatsById } from '../../utilities/recalculateWatchlistStatsById'
@@ -30,7 +27,6 @@ vi.mock('../resolve-media', () => ({
 }))
 
 vi.mock('../../collections/watch-events/utils/withLibraryItemRowLock', () => ({
-  lockTmdbMedia: vi.fn(async () => undefined),
   withLibraryItemCreateLock: vi.fn(
     async (
       _req: PayloadRequest,
@@ -207,7 +203,6 @@ describe('addToListsEndpoint', () => {
     vi.mocked(resolveMedia).mockReset()
     vi.mocked(runInPayloadTransaction).mockClear()
     vi.mocked(withLibraryItemCreateLock).mockClear()
-    vi.mocked(lockTmdbMedia).mockClear()
     vi.mocked(lockWatchlistMemberships).mockClear()
     vi.mocked(recalculateWatchlistStatsById).mockReset()
     vi.mocked(recalculateWatchlistStatsById).mockResolvedValue(undefined)
@@ -344,7 +339,6 @@ describe('addToListsEndpoint', () => {
     })
     expect(create).not.toHaveBeenCalled()
     expect(resolveMedia).toHaveBeenCalledOnce()
-    expect(lockTmdbMedia).not.toHaveBeenCalled()
     expect(lockWatchlistMemberships).toHaveBeenCalledWith(req, 3)
     expect(recalculateWatchlistStatsById).not.toHaveBeenCalled()
     expect(withLibraryItemCreateLock).toHaveBeenCalledOnce()
@@ -402,8 +396,6 @@ describe('addToListsEndpoint', () => {
     expect(vi.mocked(resolveMedia).mock.calls.map((call) => call[1]?.tmdbId)).toEqual([
       329865, 1398,
     ])
-    expect(lockTmdbMedia).toHaveBeenNthCalledWith(1, req, 'movie', 329865)
-    expect(lockTmdbMedia).toHaveBeenNthCalledWith(2, req, 'tv', 1398)
     expect(withLibraryItemCreateLock).toHaveBeenNthCalledWith(1, req, 22, 4, expect.any(Function))
     expect(withLibraryItemCreateLock).toHaveBeenNthCalledWith(2, req, 22, 9, expect.any(Function))
     expect(lockWatchlistMemberships).toHaveBeenNthCalledWith(1, req, 3)
@@ -451,11 +443,6 @@ describe('addToListsEndpoint', () => {
 
     expect(response.status).toBe(200)
     expect(resolvedIds).toEqual([10, 50])
-    expect(lockTmdbMedia).toHaveBeenNthCalledWith(1, req, 'movie', 10)
-    expect(lockTmdbMedia).toHaveBeenNthCalledWith(2, req, 'movie', 50)
-    expect(lockTmdbMedia.mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(resolveMedia).mock.invocationCallOrder[0] ?? 0,
-    )
   })
 
   it('recalculates only the list that gained a membership', async () => {
@@ -509,6 +496,20 @@ describe('addToListsEndpoint', () => {
     })
     expect(runInPayloadTransaction).not.toHaveBeenCalled()
     expect(resolveMedia).not.toHaveBeenCalled()
+  })
+
+  it('rejects more than 500 title and watchlist pairs before reading watchlists', async () => {
+    const titles = Array.from({ length: 100 }, (_value, index) => ({ mediaId: index + 1 }))
+    const { find, req } = createReq({ titles, watchlistIds: [1, 2, 3, 4, 5, 6] })
+
+    const response = await readResponse(req)
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({
+      error: 'At most 500 title and watchlist pairs can be added at once',
+    })
+    expect(find).not.toHaveBeenCalled()
+    expect(runInPayloadTransaction).not.toHaveBeenCalled()
   })
 
   it('rejects a watchlist id that is not a positive integer', async () => {

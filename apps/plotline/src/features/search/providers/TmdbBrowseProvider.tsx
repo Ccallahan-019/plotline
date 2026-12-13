@@ -74,6 +74,11 @@ export function TmdbBrowseProvider({ children }: PropsWithChildren) {
     ? browsablePageCount(capTmdbBrowseTotals(data).total_pages)
     : TMDB_MAX_BROWSE_PAGE
 
+  // Adjusted during render: the results can report fewer pages than the current one.
+  if (page > loadedPageCount) {
+    setPage(loadedPageCount)
+  }
+
   const setPageCallback = useCallback(
     (nextPage: number) => {
       const maxPage = data
@@ -125,12 +130,6 @@ export function TmdbBrowseProvider({ children }: PropsWithChildren) {
       setQuery('')
     }
   }, [isDiscoverMode])
-
-  useEffect(() => {
-    if (page > loadedPageCount) {
-      setPage(loadedPageCount)
-    }
-  }, [loadedPageCount, page])
 
   return <TmdbBrowseContext.Provider value={value}>{children}</TmdbBrowseContext.Provider>
 }

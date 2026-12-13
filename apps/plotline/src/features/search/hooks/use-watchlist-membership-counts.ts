@@ -1,5 +1,6 @@
 'use client'
 
+import { MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
 import { useQuery } from '@tanstack/react-query'
 
 import { watchlistOverlapCounts } from '../services/add-to-watchlists-sheet'
@@ -14,8 +15,10 @@ type UseWatchlistMembershipCountsOptions = {
  * Counts how many of the given library items are already on each watchlist.
  *
  * The query stays off until `enabled` is true and at least one id is present.
+ * It also stays off past the title cap, which the count route rejects.
  * Titles that are not in the library are omitted by the caller, so they count
- * as on no list. Cached per sorted id list.
+ * as on no list. Cached per sorted id list, and marked stale by any write that
+ * invalidates `watchlist-memberships`.
  *
  * @param libraryItemIds - Profile library item ids, unique and sorted
  * @param options.enabled - When `false`, the query does not run
@@ -25,7 +28,10 @@ export function useWatchlistMembershipCounts(
   libraryItemIds: readonly number[],
   options?: UseWatchlistMembershipCountsOptions,
 ) {
-  const enabled = (options?.enabled ?? true) && libraryItemIds.length > 0
+  const enabled =
+    (options?.enabled ?? true) &&
+    libraryItemIds.length > 0 &&
+    libraryItemIds.length <= MAX_ADD_TO_LISTS_TITLES
 
   return useQuery({
     enabled,
