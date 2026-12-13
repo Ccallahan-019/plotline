@@ -11,6 +11,11 @@ import {
 } from 'react'
 
 import { useFilters } from '@/features/media-grid/filters/providers/FiltersProvider'
+import {
+  browsablePageCount,
+  capTmdbBrowseTotals,
+  TMDB_MAX_BROWSE_PAGE,
+} from '@/features/search/services/cap-tmdb-browse-totals'
 import { discoverFiltersForCertificationList } from '@/features/search/services/certification-filter'
 import { isBrowseRequestEnabled } from '@/features/search/services/search-filters'
 import { getErrorMessage } from '@/utils/get-error-message'
@@ -56,17 +61,26 @@ export function TmdbBrowseProvider({ children }: PropsWithChildren) {
   const showPrompt = !isBrowseRequestEnabled(mode, trimmedQuery)
   const isDiscoverMode = mode === 'discover'
 
+  const browsePage = Math.min(page, TMDB_MAX_BROWSE_PAGE)
+
   const { data, error, isFetching, isLoading } = useTmdbBrowseHook(trimmedQuery, {
     filters: browseFilters,
     mediaType,
     mode,
-    page,
+    page: browsePage,
     sort,
   })
+  const loadedPageCount = data
+    ? browsablePageCount(capTmdbBrowseTotals(data).total_pages)
+    : TMDB_MAX_BROWSE_PAGE
 
   const setPageCallback = useCallback(
     (nextPage: number) => {
-      if (data && nextPage > data.total_pages) {
+      const maxPage = data
+        ? browsablePageCount(capTmdbBrowseTotals(data).total_pages)
+        : TMDB_MAX_BROWSE_PAGE
+
+      if (nextPage > maxPage) {
         return
       }
 
@@ -88,7 +102,8 @@ export function TmdbBrowseProvider({ children }: PropsWithChildren) {
   }
 
   const errorMessage = getErrorMessage(error)
-  const totalPages = showPrompt ? 1 : (data?.total_pages ?? 1)
+  const searchResults = showPrompt || data == null ? undefined : capTmdbBrowseTotals(data)
+  const totalPages = searchResults?.total_pages ?? 1
   const isInitialLoading = isLoading && !data
 
   const value: TmdbBrowseContextValue = {
@@ -96,9 +111,9 @@ export function TmdbBrowseProvider({ children }: PropsWithChildren) {
     handleClearQuery,
     isFetching,
     isInitialLoading,
-    page,
+    page: browsePage,
     query,
-    searchResults: showPrompt ? undefined : data,
+    searchResults,
     setPage: setPageCallback,
     setQuery: setQueryCallback,
     showPrompt,
@@ -110,6 +125,12 @@ export function TmdbBrowseProvider({ children }: PropsWithChildren) {
       setQuery('')
     }
   }, [isDiscoverMode])
+
+  useEffect(() => {
+    if (page > loadedPageCount) {
+      setPage(loadedPageCount)
+    }
+  }, [loadedPageCount, page])
 
   return <TmdbBrowseContext.Provider value={value}>{children}</TmdbBrowseContext.Provider>
 }

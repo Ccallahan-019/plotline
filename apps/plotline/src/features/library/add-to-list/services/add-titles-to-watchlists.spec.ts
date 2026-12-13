@@ -73,6 +73,25 @@ describe('addTitlesToWatchlists', () => {
     expect(ensureFlatrateProviderKeysForMedia).toHaveBeenNthCalledWith(2, 'user_1', 5)
   })
 
+  it('forwards a batch over the title cap without loading TMDB details', async () => {
+    vi.mocked(payloadFetch).mockResolvedValue(result)
+    const titles = Array.from({ length: 101 }, (_, index) => ({
+      mediaType: 'movie' as const,
+      title: `Title ${index}`,
+      tmdbId: index + 1,
+    }))
+
+    await addTitlesToWatchlists('user_1', { titles, watchlistIds: [3] })
+
+    expect(enrichAddToListInput).not.toHaveBeenCalled()
+    expect(payloadFetch).toHaveBeenCalledWith(
+      '/api/library/add-to-lists',
+      expect.objectContaining({
+        body: { titles, watchlistIds: [3] },
+      }),
+    )
+  })
+
   it('forwards a body without a title list so Payload can reject it', async () => {
     vi.mocked(payloadFetch).mockResolvedValue(result)
 

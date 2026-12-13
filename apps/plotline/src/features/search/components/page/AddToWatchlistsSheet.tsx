@@ -21,6 +21,7 @@ import { AddToWatchlistsSheetLists } from './AddToWatchlistsSheetLists'
 export function AddToWatchlistsSheet() {
   const {
     addError,
+    addErrorMessage,
     canSubmit,
     checkedIds,
     counts,
@@ -34,6 +35,7 @@ export function AddToWatchlistsSheet() {
     listState,
     openSheet,
     selectedCount,
+    selectionError,
     submitAddTitles,
   } = useAddToWatchlistsSheet()
 
@@ -55,7 +57,7 @@ export function AddToWatchlistsSheet() {
             <Separator />
           </div>
 
-          <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-4">
+          <div className="min-h-0 flex-1 scrollbar-thin overflow-y-auto px-4">
             <AddToWatchlistsSheetLists
               checkedIds={checkedIds}
               counts={counts}
@@ -70,8 +72,16 @@ export function AddToWatchlistsSheet() {
           </div>
 
           <SheetFooter>
-            {addError ? <FieldError>{"Couldn't add these titles. Try again."}</FieldError> : null}
-            <Button className="w-full" disabled={!canSubmit} onClick={submitAddTitles} type="button">
+            {selectionError && <FieldError>{selectionError}</FieldError>}
+            {addError && selectionError == null && (
+              <FieldError>{addErrorMessage ?? "Couldn't add these titles. Try again."}</FieldError>
+            )}
+            <Button
+              className="w-full"
+              disabled={!canSubmit}
+              onClick={submitAddTitles}
+              type="button"
+            >
               {isSubmitting ? 'Adding…' : 'Add Titles'}
             </Button>
           </SheetFooter>

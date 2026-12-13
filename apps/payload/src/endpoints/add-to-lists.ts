@@ -1,6 +1,8 @@
 import type { LibraryItem, Media, Watchlist } from '@plotline/payload-types'
 import type { Endpoint, PayloadRequest } from 'payload'
 
+import { MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
+
 import {
   lockTmdbMedia,
   withLibraryItemCreateLock,
@@ -15,8 +17,6 @@ import { getRelationId, relationIdsMatch } from '../utilities/relations'
 import { runInPayloadTransaction } from '../utilities/runInPayloadTransaction'
 import { parseId, parseJsonBody, requireProfileContext, requireServiceAuth } from './helpers'
 import { resolveMedia, type ResolveMediaBody } from './resolve-media'
-
-const MAX_ADD_TO_LISTS_TITLES = 100
 
 type AddToListsRequest = {
   titles: ResolveMediaBody[]

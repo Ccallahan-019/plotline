@@ -2,6 +2,10 @@ import { createTmdbClient } from '@plotline/shared/tmdb'
 import { NextResponse } from 'next/server'
 
 import { browseTmdb, BrowseValidationError } from '@/features/search/services/browse'
+import {
+  isBrowsableTmdbPage,
+  TMDB_MAX_BROWSE_PAGE,
+} from '@/features/search/services/cap-tmdb-browse-totals'
 import { getProfileWatchRegion } from '@/features/search/services/get-profile-watch-region'
 import {
   isBrowseRequestEnabled,
@@ -46,6 +50,13 @@ export async function GET(request: Request) {
     )
   }
 
+  if (!isBrowsableTmdbPage(page)) {
+    return NextResponse.json(
+      { error: `Page must be an integer from 1 to ${TMDB_MAX_BROWSE_PAGE}` },
+      { status: 400 },
+    )
+  }
+
   try {
     const client = createTmdbClient(accessToken)
     const watchRegion = await getProfileWatchRegion(authResult.clerkUserId)
@@ -56,7 +67,7 @@ export async function GET(request: Request) {
       mediaType,
       filters,
       sort,
-      Number.isNaN(page) ? 1 : page,
+      page,
       watchRegion,
     )
 

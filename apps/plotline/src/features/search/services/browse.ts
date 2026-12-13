@@ -8,6 +8,7 @@ import type {
   SearchSort,
 } from '@/features/search/types'
 
+import { capTmdbBrowseTotals } from '@/features/search/services/cap-tmdb-browse-totals'
 import { certificationDiscoverParams } from '@/features/search/services/certification-filter'
 import { getDiscoverSortParams } from '@/features/search/services/resolve-sort-by'
 import { MIN_TMDB_QUERY_LENGTH } from '@/features/search/services/search-filters'
@@ -19,6 +20,22 @@ export class BrowseValidationError extends Error {
   }
 }
 
+/**
+ * Loads one TMDB search or discover page for the browse UI.
+ *
+ * Totals above the page cap are reduced to the pages TMDB will actually serve.
+ *
+ * @param client - TMDB client
+ * @param mode - Title search or filtered discover
+ * @param query - Title text; required in search mode
+ * @param mediaType - Movie or TV
+ * @param filters - Discover filters; ignored in search mode
+ * @param sort - Discover sort
+ * @param page - Page number, starting at 1
+ * @param watchRegion - Region sent with watch providers and movie certifications
+ * @returns The tagged page, with totals limited to the fetchable window
+ * @throws BrowseValidationError when search mode has no usable query
+ */
 export async function browseTmdb(
   client: TmdbClient,
   mode: BrowseMode,
@@ -29,11 +46,12 @@ export async function browseTmdb(
   page: number,
   watchRegion: string,
 ): Promise<TmdbSearchResponse> {
-  if (mode === 'search') {
-    return searchByMediaType(client, query, mediaType, page)
-  }
+  const response =
+    mode === 'search'
+      ? await searchByMediaType(client, query, mediaType, page)
+      : await discoverByMediaType(client, mediaType, filters, sort, page, watchRegion)
 
-  return discoverByMediaType(client, mediaType, filters, sort, page, watchRegion)
+  return capTmdbBrowseTotals(response)
 }
 
 /**

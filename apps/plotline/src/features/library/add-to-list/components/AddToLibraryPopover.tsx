@@ -23,14 +23,14 @@ import { useOpenState } from '@/providers/OpenStateProvider'
 import { AddToLibraryForm } from './AddToLibraryForm'
 
 type AddToLibraryPopoverProps = {
-  appearance?: 'button' | 'icon'
+  appearance?: 'button' | 'icon-sm' | 'icon'
   className?: string
   existingLibraryItem?: LibraryItem
   media: MediaDisplay
 }
 
 export function AddToLibraryPopover({
-  appearance = 'icon',
+  appearance = 'icon-sm',
   className,
   existingLibraryItem,
   media,
@@ -95,7 +95,11 @@ export function AddToLibraryPopover({
             <PopoverTrigger
               aria-label={`Add ${media.title} to library`}
               render={
-                <Button className="shadow-sm backdrop-blur-sm" size="icon-sm" variant="secondary" />
+                <Button
+                  className="shadow-sm backdrop-blur-sm"
+                  size={appearance}
+                  variant="secondary"
+                />
               }
             >
               {triggerContent}

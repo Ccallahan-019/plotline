@@ -3,9 +3,11 @@
 import { useMemo, useState } from 'react'
 
 import { useWatchlists } from '@/features/watchlists/hooks/use-watchlists'
+import { getErrorMessage } from '@/utils/get-error-message'
 
 import { useSearchMultiSelect } from '../providers/SearchMultiSelectProvider'
 import {
+  addToWatchlistsSelectionError,
   overlapCountsForSelection,
   overlapCountsStatus,
   selectedLibraryItemIds,
@@ -27,9 +29,9 @@ type SheetOpenChangeDetails = {
  * sheet opens. Overlap counts load while the sheet is open, and only for
  * selected titles that already have a library item. Until that query has data,
  * hints stay hidden. A failed refetch keeps the last lists and counts. Add
- * Titles stays disabled until a list is checked, and while the add is in
- * flight. Success clears the search selection, which closes the bar and the
- * sheet.
+ * Titles stays disabled until a list is checked, while the add is in flight,
+ * and when the selection is over the add cap. Success clears the search
+ * selection, which closes the bar and the sheet.
  *
  * @returns Sheet state, list rows, and the actions the sheet renders
  * @throws When called outside `SearchMultiSelectProvider`
@@ -59,7 +61,9 @@ export function useAddToWatchlistsSheet() {
   const countsData = countsQuery.data
   const countsHaveData = countsData != null
   const isSubmitting = addTitlesMutation.isPending
-  const canSubmit = listState.status === 'ready' && checkedIds.size > 0 && !isSubmitting
+  const selectionError = addToWatchlistsSelectionError(selectedCount)
+  const canSubmit =
+    listState.status === 'ready' && checkedIds.size > 0 && !isSubmitting && selectionError == null
 
   function handleCheckedChange(watchlistId: number, checked: boolean) {
     setCheckedIds((current) => setWatchlistChecked(current, watchlistId, checked))
@@ -102,6 +106,7 @@ export function useAddToWatchlistsSheet() {
 
   return {
     addError: addTitlesMutation.isError,
+    addErrorMessage: getErrorMessage(addTitlesMutation.error),
     canSubmit,
     checkedIds,
     counts: overlapCountsForSelection(libraryItemIds, countsData),
@@ -119,6 +124,7 @@ export function useAddToWatchlistsSheet() {
     listState,
     openSheet,
     selectedCount,
+    selectionError,
     submitAddTitles,
   }
 }

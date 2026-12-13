@@ -5,6 +5,7 @@ import type { MediaDisplay } from '@/features/media-grid/types'
 import {
   addTitlesToWatchlistsToast,
   addToWatchlistsSections,
+  addToWatchlistsSelectionError,
   alreadyOnListCount,
   alreadyOnListHint,
   normalizeAddTitlesToWatchlistsResult,
@@ -25,6 +26,17 @@ const fightClub: MediaDisplay = {
   title: 'Fight Club',
   tmdbId: 550,
 }
+
+describe('addToWatchlistsSelectionError', () => {
+  it('allows a selection within the add cap', () => {
+    expect(addToWatchlistsSelectionError(0)).toBeNull()
+    expect(addToWatchlistsSelectionError(100)).toBeNull()
+  })
+
+  it('explains when the selection is past the add cap', () => {
+    expect(addToWatchlistsSelectionError(101)).toBe('You can add up to 100 titles at a time.')
+  })
+})
 
 describe('alreadyOnListHint', () => {
   it('stays quiet when none of the selection is on the list', () => {

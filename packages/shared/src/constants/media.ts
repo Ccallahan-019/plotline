@@ -31,6 +31,9 @@ export const VISIBILITIES = ['private', 'friends', 'public', 'unlisted'] as cons
 
 export type Visibility = (typeof VISIBILITIES)[number]
 
+/** Titles one add-to-lists request accepts. Larger batches are rejected before any write. */
+export const MAX_ADD_TO_LISTS_TITLES = 100
+
 export const WATCHLIST_DESCRIPTION_MAX_LENGTH = 500
 
 export const WATCHLIST_NAME_MAX_LENGTH = 120

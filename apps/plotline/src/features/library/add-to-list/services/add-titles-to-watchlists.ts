@@ -1,3 +1,5 @@
+import { MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
+
 import { payloadFetch } from '@/lib/payload/payload-fetch'
 
 import type { AddToListInput } from '../../types/mutations'
@@ -69,7 +71,9 @@ function isAddToListTitle(value: unknown): value is AddToListInput {
 /**
  * Fills TMDB titles before the batch write.
  *
- * A body that is not a title list is returned unchanged.
+ * A body that is not a title list, or a list past the add cap, is returned unchanged
+ * so Payload can reject it. Details are loaded a few titles at a time so one
+ * batch does not send every TMDB request at once.
  *
  * @param input - Request JSON
  * @returns The Payload body
@@ -82,14 +86,31 @@ async function toAddTitlesRequestBody(input: unknown): Promise<unknown> {
 
   const { titles, watchlistIds } = input
 
-  if (!titles.every(isAddToListTitle)) {
+  if (!titles.every(isAddToListTitle) || titles.length > MAX_ADD_TO_LISTS_TITLES) {
     return input
   }
 
   return {
-    titles: await Promise.all(titles.map((title) => enrichAddToListInput(title))),
+    titles: await enrichTitles(titles),
     watchlistIds,
   }
+}
+
+// How many title-detail requests to run at once. A full batch is 100 titles.
+const TITLE_DETAILS_CONCURRENCY = 4
+
+// Loads TMDB details for each title, preserving order. The first failure rejects the batch.
+async function enrichTitles(titles: readonly AddToListInput[]): Promise<AddToListInput[]> {
+  const enriched: AddToListInput[] = []
+
+  for (let index = 0; index < titles.length; index += TITLE_DETAILS_CONCURRENCY) {
+    const batch = titles.slice(index, index + TITLE_DETAILS_CONCURRENCY)
+    const details = await Promise.all(batch.map((title) => enrichAddToListInput(title)))
+
+    enriched.push(...details)
+  }
+
+  return enriched
 }
 
 // Positive media ids, each once, in first-seen order.

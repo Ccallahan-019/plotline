@@ -1,3 +1,5 @@
+import { MAX_ADD_TO_LISTS_TITLES } from '@plotline/shared/constants'
+
 import type { AddToListTmdbMediaInput } from '@/features/library/types/mutations'
 
 import { toAddToListTmdbMediaInput } from '@/features/library/add-to-list/services/to-add-to-list-media-input'
@@ -139,6 +141,23 @@ export function addToWatchlistsSections<T>(
   }
 
   return sections
+}
+
+/**
+ * Why Add Titles cannot submit this selection, or null when the count is allowed.
+ *
+ * The server rejects more than `MAX_ADD_TO_LISTS_TITLES` titles. The sheet blocks
+ * that submit so it does not load details for a batch that will be refused.
+ *
+ * @param selectedCount - Titles chosen on the search page
+ * @returns The limit message, or null when the selection can be submitted
+ */
+export function addToWatchlistsSelectionError(selectedCount: number): null | string {
+  if (selectedCount <= MAX_ADD_TO_LISTS_TITLES) {
+    return null
+  }
+
+  return `You can add up to ${MAX_ADD_TO_LISTS_TITLES} titles at a time.`
 }
 
 /**
