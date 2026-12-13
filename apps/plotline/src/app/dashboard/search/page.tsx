@@ -8,6 +8,7 @@ import { MediaTypeProvider } from '@/features/search/providers/MediaTypeProvider
 import { SearchFilterRegistryProvider } from '@/features/search/providers/SearchFilterRegistryProvider'
 import { SearchFiltersRootProvider } from '@/features/search/providers/SearchFiltersRootProvider'
 import { SearchLibraryItemsProvider } from '@/features/search/providers/SearchLibraryItemsProvider'
+import { SearchMultiSelectProvider } from '@/features/search/providers/SearchMultiSelectProvider'
 import { SearchSortProvider } from '@/features/search/providers/SearchSortProvider'
 import { TmdbBrowseProvider } from '@/features/search/providers/TmdbBrowseProvider'
 import { TmdbGenresProvider } from '@/features/search/providers/TmdbGenresProvider'
@@ -36,7 +37,9 @@ export default async function DashboardSearchPage() {
                 <TmdbWatchProvidersProvider>
                   <SearchFilterRegistryProvider>
                     <SearchLibraryItemsProvider initialData={initialLibraryItems}>
-                      <SearchPage />
+                      <SearchMultiSelectProvider>
+                        <SearchPage />
+                      </SearchMultiSelectProvider>
                     </SearchLibraryItemsProvider>
                   </SearchFilterRegistryProvider>
                 </TmdbWatchProvidersProvider>

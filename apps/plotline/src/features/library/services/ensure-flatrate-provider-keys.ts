@@ -73,6 +73,24 @@ export async function ensureFlatrateProviderKeysForMedia(
 }
 
 /**
+ * Refreshes several catalog rows after a batch write, four at a time.
+ *
+ * Each row follows `ensureFlatrateProviderKeysForMedia`, so a title that fails is
+ * logged and the rest still refresh.
+ *
+ * @param clerkUserId - Clerk user id forwarded to Payload
+ * @param mediaIds - Catalog ids to refresh
+ */
+export async function ensureFlatrateProviderKeysForMediaIds(
+  clerkUserId: string,
+  mediaIds: readonly number[],
+): Promise<void> {
+  await mapWithConcurrency(mediaIds, FLATRATE_PROVIDER_FETCH_CONCURRENCY, (mediaId) =>
+    ensureFlatrateProviderKeysForMedia(clerkUserId, mediaId),
+  )
+}
+
+/**
  * True when a flatrate snapshot was stored less than 24 hours ago.
  *
  * A missing, unparseable, or future timestamp is stale, so the title is fetched.

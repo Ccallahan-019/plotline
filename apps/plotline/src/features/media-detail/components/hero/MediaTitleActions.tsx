@@ -73,6 +73,7 @@ export function MediaTitleActions({
 
         <OpenStateProvider>
           <AddToLibraryPopover
+            appearance="icon"
             className="min-w-0 md:flex-none"
             existingLibraryItem={libraryItem ?? undefined}
             media={mediaDisplay}
