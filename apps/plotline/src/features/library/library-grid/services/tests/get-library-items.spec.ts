@@ -71,6 +71,46 @@ describe('getLibraryItems', () => {
     )
   })
 
+  it('limits the page to one catalog media id', async () => {
+    await getLibraryItems('user_1', undefined, { mediaId: 11, page: 1, pageSize: 1 })
+
+    expect(payloadFetch).toHaveBeenCalledWith(
+      '/api/library-items',
+      expect.objectContaining({
+        searchParams: expect.objectContaining({
+          limit: 1,
+          'where[media][in][0]': 11,
+        }),
+      }),
+    )
+  })
+
+  it('keeps a catalog media id when a streaming provider filter is also set', async () => {
+    mediaMatchIds = [11, 12]
+
+    await getLibraryItems('user_1', { providerIds: [8] }, { mediaId: 12, page: 1, pageSize: 1 })
+
+    expect(libraryFilteredCall()?.[1]?.searchParams).toMatchObject({
+      limit: 1,
+      page: 1,
+      'where[media][in][0]': 12,
+    })
+    expect(libraryFilteredCall()?.[1]?.searchParams).not.toHaveProperty('where[media][in][1]')
+  })
+
+  it('returns an empty page when that catalog media id is not on the selected provider', async () => {
+    mediaMatchIds = [11]
+
+    const result = await getLibraryItems(
+      'user_1',
+      { providerIds: [8] },
+      { mediaId: 50, page: 1, pageSize: 1 },
+    )
+
+    expect(result).toMatchObject({ docs: [], limit: 1, page: 1, totalDocs: 0, totalPages: 1 })
+    expect(libraryFilteredCalls()).toHaveLength(0)
+  })
+
   it('refreshes every library page, including an unpopulated media id, before matching keys', async () => {
     const result = await getLibraryItems(
       'user_1',

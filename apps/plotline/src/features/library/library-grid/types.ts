@@ -18,6 +18,8 @@ export const DEFAULT_LIBRARY_SORT: LibrarySort = 'recently-watched'
 
 export type LibraryItemsQuery = {
   filters?: MediaFilters
+  /** Catalog media id. Limits the page to that title's library row. */
+  mediaId?: number
   page?: number
   pageSize?: number
   sort?: LibrarySort

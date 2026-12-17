@@ -7,7 +7,7 @@ export type RatingSummary = {
   /** Mean community stars for titles that have `voteAverage`. `null` when none do. */
   communityMean: null | number
   count: number
-  /** `You're above the crowd.`, `You're below the crowd.`, or `You're in line with the crowd.` */
+  /** `You've rated above the crowd on average`, `You've rated below the crowd on average`, or `You're in line with the crowd`. */
   crowdCopy: null | string
   filmCount: number
   /**
@@ -36,9 +36,9 @@ export type RatingSummaryReview = {
 export type ReviewVisibility = 'friends' | 'private' | 'public'
 
 const CROWD_COPY = {
-  above: "You're above the crowd.",
-  below: "You're below the crowd.",
-  inline: "You're in line with the crowd.",
+  above: "You've rated above the crowd on average",
+  below: "You've rated below the crowd on average",
+  inline: "You're in line with the crowd",
 } as const
 
 type CrowdStanding = keyof typeof CROWD_COPY

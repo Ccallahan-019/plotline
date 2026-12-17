@@ -49,4 +49,10 @@ describe('parseLibraryItemsQuery', () => {
     expect(query.page).toBe(1)
     expect(query.pageSize).toBe(24)
   })
+
+  it('reads a catalog media id and ignores one that is not a positive integer', () => {
+    expect(parseLibraryItemsQuery(new URLSearchParams('mediaId=42')).mediaId).toBe(42)
+    expect(parseLibraryItemsQuery(new URLSearchParams('mediaId=0')).mediaId).toBeUndefined()
+    expect(parseLibraryItemsQuery(new URLSearchParams('mediaId=nope')).mediaId).toBeUndefined()
+  })
 })

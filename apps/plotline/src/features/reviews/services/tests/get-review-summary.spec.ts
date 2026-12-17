@@ -64,7 +64,7 @@ describe('getReviewSummary', () => {
     await expect(getReviewSummary('user_1')).resolves.toEqual({
       communityMean: 4,
       count: 2,
-      crowdCopy: "You're in line with the crowd.",
+      crowdCopy: "You're in line with the crowd",
       filmCount: 1,
       meanDelta: { label: '±0.0', stars: 0 },
       privateCount: 1,

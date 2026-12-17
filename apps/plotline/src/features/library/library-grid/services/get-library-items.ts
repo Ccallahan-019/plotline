@@ -107,7 +107,7 @@ export async function getAllLibraryItems(clerkUserId: string): Promise<LibraryIt
  *
  * @param clerkUserId - Clerk user id forwarded to Payload
  * @param filters - Library filters from the grid. Discover-only fields are ignored
- * @param pagination - Page, page size, and sort. Defaults to page 1 and 24 rows
+ * @param pagination - Page, page size, and sort. Defaults to page 1 and 24 rows. `mediaId` limits the page to that catalog row, including when a streaming filter is also set
  * @returns The Payload page, or an empty page when a watchlist or streaming filter matches nothing
  * @throws When the library query fails, or when a streaming filter still applies and
  * the profile region cannot be loaded, a catalog row is missing, or TMDB is not configured
@@ -115,7 +115,7 @@ export async function getAllLibraryItems(clerkUserId: string): Promise<LibraryIt
 export async function getLibraryItems(
   clerkUserId: string,
   filters?: MediaFilters,
-  pagination?: { page?: number; pageSize?: number; sort?: LibrarySort },
+  pagination?: { mediaId?: number; page?: number; pageSize?: number; sort?: LibrarySort },
 ): Promise<LibraryItemsResult> {
   const payloadFilters = toPayloadLibraryFilters(filters ?? {})
   const {
@@ -133,6 +133,7 @@ export async function getLibraryItems(
     yearMax,
     yearMin,
   } = payloadFilters
+  const mediaId = pagination?.mediaId
   const page = pagination?.page ?? 1
   const pageSize = pagination?.pageSize ?? 24
   const sort = pagination?.sort ?? DEFAULT_LIBRARY_SORT
@@ -178,6 +179,7 @@ export async function getLibraryItems(
     statuses,
     yearMax,
     yearMin,
+    ...(mediaId != null ? { mediaIds: [mediaId] } : {}),
   }
 
   if (selectedProviderIds.length === 0) {
@@ -188,11 +190,13 @@ export async function getLibraryItems(
     throw new Error('Profile watch region is unavailable')
   }
 
-  const mediaIds = await listMediaIdsMatchingFlatrateKeys(
+  const matchedMediaIds = await listMediaIdsMatchingFlatrateKeys(
     clerkUserId,
     refreshedRows.map((row) => row.id),
     selectedProviderIds.map((providerId) => flatrateProviderKey(providerRegion, providerId)),
   )
+  const mediaIds =
+    mediaId == null ? matchedMediaIds : matchedMediaIds.filter((id) => id === mediaId)
 
   if (mediaIds.length === 0) {
     return {

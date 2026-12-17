@@ -15,6 +15,24 @@ export function fetchAllLibraryItems(): Promise<LibraryItem[]> {
 }
 
 /**
+ * The signed-in user's library row for one catalog media id.
+ *
+ * One row, so a library larger than the lookup page still returns this title.
+ * The lookup page sorts undated rows first and stops at 1,000.
+ *
+ * @param mediaId - Payload media id
+ * @returns The library item, or `null` when the title is not in the library
+ * @throws {FetchJsonError} When the library request fails
+ */
+export function fetchLibraryItemByMediaId(mediaId: number): Promise<LibraryItem | null> {
+  return fetchLibraryItems({ mediaId, page: 1, pageSize: 1 }).then((result) => {
+    const { docs } = result
+
+    return docs[0] ?? null
+  })
+}
+
+/**
  * Loads one library page from the BFF.
  *
  * Genre, year, rating, runtime, and provider ids travel with the same query
@@ -29,6 +47,7 @@ export function fetchLibraryItems(query: LibraryItemsQuery = {}): Promise<Librar
   return fetchJson<LibraryItemsResponse>(
     `/api/library-items${buildSearchParams({
       genreIds: payloadFilters.genreIds?.join(','),
+      mediaId: query.mediaId,
       mediaTypes: payloadFilters.mediaTypes?.join(','),
       onWatchlist:
         payloadFilters.onWatchlist === undefined ? undefined : String(payloadFilters.onWatchlist),

@@ -99,8 +99,11 @@ export function parseLibraryItemsQuery(searchParams: URLSearchParams): LibraryIt
     filters.yearMin = yearMin
   }
 
+  const mediaId = parsePositiveId(searchParams.get('mediaId'))
+
   return {
     filters: normalizeMediaFilters(filters),
+    ...(mediaId != null ? { mediaId } : {}),
     page: parseOptionalNumber(searchParams.get('page')) ?? 1,
     pageSize: parseOptionalNumber(searchParams.get('pageSize')) ?? 24,
     sort: parseLibrarySort(searchParams.get('sort')),
@@ -160,4 +163,15 @@ function parseOptionalNumber(value: null | string): number | undefined {
   const parsed = Number(value)
 
   return Number.isNaN(parsed) ? undefined : parsed
+}
+
+// A positive integer id, or unset when the text is blank or not one.
+function parsePositiveId(value: null | string): number | undefined {
+  const parsed = parseOptionalNumber(value)
+
+  if (parsed == null || !Number.isSafeInteger(parsed) || parsed < 1) {
+    return undefined
+  }
+
+  return parsed
 }

@@ -1,5 +1,5 @@
 import { buildSearchParams } from '@/lib/api/build-search-params'
-import { fetchJson } from '@/lib/api/fetch-json'
+import { fetchJson, FetchJsonError } from '@/lib/api/fetch-json'
 
 import type {
   DeleteReviewResult,
@@ -7,9 +7,14 @@ import type {
   UpdateReviewInput,
   UpsertReviewInput,
 } from './parse-review-write'
-import type { RatingSummary } from './rating-summary'
 
-import { type ReviewListQuery, reviewListSearchParams, type ReviewsPage } from './review-list'
+import { ratingSummary, type RatingSummary } from './rating-summary'
+import {
+  EMPTY_REVIEWS_PAGE,
+  type ReviewListQuery,
+  reviewListSearchParams,
+  type ReviewsPage,
+} from './review-list'
 
 /**
  * Removes one review through the reviews BFF route.
@@ -28,11 +33,19 @@ export function deleteReview(reviewId: number): Promise<DeleteReviewResult> {
  * Loads one page of the signed-in user's reviews.
  *
  * @param filters - List filters. Omitted fields use the first page, 100 rows, and recently rated
- * @returns The page, including totals for the active filters
- * @throws {FetchJsonError} When the BFF rejects the query
+ * @returns The page, including totals for the active filters. A 403 is an empty page because the profile does not exist yet
+ * @throws {FetchJsonError} When the BFF rejects the query for another reason
  */
 export function fetchReviews(filters?: ReviewListQuery): Promise<ReviewsPage> {
-  return fetchJson<ReviewsPage>(`/api/reviews${buildSearchParams(reviewListSearchParams(filters))}`)
+  return fetchJson<ReviewsPage>(
+    `/api/reviews${buildSearchParams(reviewListSearchParams(filters))}`,
+  ).catch((error: unknown) => {
+    if (isMissingProfileResponse(error)) {
+      return EMPTY_REVIEWS_PAGE
+    }
+
+    throw error
+  })
 }
 
 /**
@@ -40,11 +53,17 @@ export function fetchReviews(filters?: ReviewListQuery): Promise<ReviewsPage> {
  *
  * List filters are not sent. The totals count every review on the profile.
  *
- * @returns Counts, means, and crowd copy
- * @throws {FetchJsonError} When the BFF rejects the summary
+ * @returns Counts, means, and crowd copy. A 403 is a zero summary because the profile does not exist yet
+ * @throws {FetchJsonError} When the BFF rejects the summary for another reason
  */
 export function fetchReviewSummary(): Promise<RatingSummary> {
-  return fetchJson<RatingSummary>('/api/reviews/summary')
+  return fetchJson<RatingSummary>('/api/reviews/summary').catch((error: unknown) => {
+    if (isMissingProfileResponse(error)) {
+      return ratingSummary([])
+    }
+
+    throw error
+  })
 }
 
 /**
@@ -81,6 +100,11 @@ export function putReview(input: UpsertReviewInput): Promise<ReviewWriteResult> 
     headers: { 'Content-Type': 'application/json' },
     method: 'PUT',
   })
+}
+
+// The reviews read returns 403 when this Clerk user has no profile row yet.
+function isMissingProfileResponse(error: unknown): error is FetchJsonError {
+  return error instanceof FetchJsonError && error.status === 403
 }
 
 // Same-origin BFF path for one review.

@@ -19,10 +19,13 @@ export async function GET(request: Request) {
   const query = parseLibraryItemsQuery(searchParams)
 
   try {
-    const result = await getLibraryItems(authResult.clerkUserId, query.filters, {
-      page: query.page,
-      pageSize: query.pageSize,
-      sort: query.sort,
+    const { clerkUserId } = authResult
+    const { filters, mediaId, page, pageSize, sort } = query
+    const result = await getLibraryItems(clerkUserId, filters, {
+      mediaId,
+      page,
+      pageSize,
+      sort,
     })
 
     return NextResponse.json(result)

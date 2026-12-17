@@ -10,12 +10,10 @@ import {
   ListChecks,
   MonitorPlay,
   Sparkles,
-  SquareChartGantt,
-  StarHalf,
+  Star,
   StepForward,
   Swords,
   Users,
-  UserStar,
 } from 'lucide-react'
 
 import type { SidebarMenuItem } from '../types'
@@ -70,24 +68,10 @@ export const watchlistsChallengesItems: SidebarMenuItem[] = [
 
 export const reviewsAndRatingsItems: SidebarMenuItem[] = [
   {
-    href: '/dashboard/reviews',
-    icon: <UserStar />,
-    id: 'reviews',
-    label: 'All Reviews',
-    type: 'standard',
-  },
-  {
-    href: '/dashboard/reviews/rated',
-    icon: <StarHalf />,
-    id: 'reviews-rated',
-    label: 'Rating Only',
-    type: 'standard',
-  },
-  {
-    href: '/dashboard/reviews/written',
-    icon: <SquareChartGantt />,
-    id: 'reviews-written',
-    label: 'Written Reviews',
+    href: '/dashboard/ratings',
+    icon: <Star />,
+    id: 'ratings',
+    label: 'My Ratings',
     type: 'standard',
   },
 ]

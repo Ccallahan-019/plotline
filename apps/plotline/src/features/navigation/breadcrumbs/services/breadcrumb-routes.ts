@@ -28,7 +28,7 @@ const navigationSections: NavigationSection[] = [
   {
     items: reviewsAndRatingsItems,
     section: 'Reviews & Ratings',
-    sectionHref: '/dashboard/reviews',
+    sectionHref: '/dashboard/ratings',
   },
   {
     items: statsInsightsItems,
@@ -48,13 +48,18 @@ const navigationSections: NavigationSection[] = [
   { items: socialItems, section: 'Social', sectionHref: '/dashboard/social/feed' },
 ]
 
+// First link in a section, used when that section has no landing page of its own.
 function getFirstHref(items: SidebarMenuItem[]): string | undefined {
   for (const item of items) {
     if (item.type === 'standard') {
-      return item.href
+      const { href } = item
+
+      return href
     }
 
-    const childHref = item.items[0]?.href
+    const { items: children } = item
+    const childHref = children[0]?.href
+
     if (childHref) {
       return childHref
     }
@@ -63,24 +68,32 @@ function getFirstHref(items: SidebarMenuItem[]): string | undefined {
   return undefined
 }
 
+// Stores each sidebar link under its section so breadcrumbs can name the trail.
 function registerSectionRoutes(map: Map<string, BreadcrumbRoute>, section: NavigationSection) {
-  const sectionHref = section.sectionHref ?? getFirstHref(section.items)
+  const { items, section: sectionLabel, sectionHref: landingHref } = section
+  const sectionHref = landingHref ?? getFirstHref(items)
 
-  for (const item of section.items) {
+  for (const item of items) {
     if (item.type === 'standard') {
-      map.set(item.href, {
-        label: item.label,
-        section: section.section,
+      const { href, label } = item
+
+      map.set(href, {
+        label,
+        section: sectionLabel,
         sectionHref,
       })
       continue
     }
 
-    for (const child of item.items) {
-      map.set(child.href, {
-        groupLabel: item.label,
-        label: child.label,
-        section: section.section,
+    const { items: children, label: groupLabel } = item
+
+    for (const child of children) {
+      const { href, label } = child
+
+      map.set(href, {
+        groupLabel,
+        label,
+        section: sectionLabel,
         sectionHref,
       })
     }
@@ -144,6 +157,7 @@ export const dynamicBreadcrumbRoutes: {
   },
 ]
 
+// Title-cases a URL slug, splitting on hyphens.
 export function formatSlugLabel(slug: string) {
   return slug
     .split('-')

@@ -50,7 +50,7 @@ describe('ratingSummary', () => {
     expect(summary.yourMean).toBe(3.3)
     expect(summary.communityMean).toBe(4)
     expect(summary.meanDelta).toEqual({ label: '+0.5', stars: 0.5 })
-    expect(summary.crowdCopy).toBe("You're above the crowd.")
+    expect(summary.crowdCopy).toBe("You've rated above the crowd on average")
   })
 
   it('leaves the crowd empty when no title has a vote average', () => {
@@ -67,17 +67,17 @@ describe('ratingSummary', () => {
 
   it('says you are above, below, or in line with the crowd from the rounded mean delta', () => {
     expect(ratingSummary([ratedTitle({ rating: 10, voteAverage: 8 })]).crowdCopy).toBe(
-      "You're above the crowd.",
+      "You've rated above the crowd on average",
     )
     expect(ratingSummary([ratedTitle({ rating: 6, voteAverage: 8 })]).crowdCopy).toBe(
-      "You're below the crowd.",
+      "You've rated below the crowd on average",
     )
     expect(ratingSummary([ratedTitle({ rating: 8, voteAverage: 8 })]).meanDelta).toEqual({
       label: '±0.0',
       stars: 0,
     })
     expect(ratingSummary([ratedTitle({ rating: 8, voteAverage: 8 })]).crowdCopy).toBe(
-      "You're in line with the crowd.",
+      "You're in line with the crowd",
     )
   })
 
@@ -87,7 +87,7 @@ describe('ratingSummary', () => {
     expect(summary.yourMean).toBe(4)
     expect(summary.communityMean).toBe(4)
     expect(summary.meanDelta).toEqual({ label: '±0.0', stars: 0 })
-    expect(summary.crowdCopy).toBe("You're in line with the crowd.")
+    expect(summary.crowdCopy).toBe("You're in line with the crowd")
   })
 
   it('rounds a repeating mean to one decimal', () => {
@@ -100,7 +100,7 @@ describe('ratingSummary', () => {
     expect(summary.yourMean).toBe(3.8)
     expect(summary.communityMean).toBe(4)
     expect(summary.meanDelta).toEqual({ label: '-0.2', stars: -0.2 })
-    expect(summary.crowdCopy).toBe("You're below the crowd.")
+    expect(summary.crowdCopy).toBe("You've rated below the crowd on average")
   })
 
   it('does not keep counts from an earlier summary', () => {

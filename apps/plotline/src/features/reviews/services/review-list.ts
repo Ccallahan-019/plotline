@@ -70,6 +70,16 @@ export type ReviewsPage = {
   totalPages: number
 }
 
+/** First page for a profile that has no reviews. */
+export const EMPTY_REVIEWS_PAGE: ReviewsPage = {
+  docs: [],
+  hasNextPage: false,
+  limit: DEFAULT_REVIEW_PAGE_SIZE,
+  page: DEFAULT_REVIEW_PAGE,
+  totalDocs: 0,
+  totalPages: 1,
+}
+
 /**
  * True when a query-key entry is a normalized reviews filter.
  *
